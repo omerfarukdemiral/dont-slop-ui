@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-bedroom flat to rent in Leith, Edinburgh, £1,450 per month | Sinclair Lettings</title>
+<meta name="description" content="Unfurnished 2-bedroom flat in Leith, 71 square metres, 3rd floor with lift. £1,450 per month, available from 1 February 2027.">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #15191c;
+    --soft: #50595f;
+    --line: #cfd6d9;
+    --tile: #dbe4e7;
+    --board: #ffcf24;
+    --error: #8a0f12;
+    --pad: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 400 17px/1.5 "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3, p, dl, dd, fieldset, figure { margin: 0; padding: 0; }
+  h1, h2 { line-height: 1.12; text-wrap: balance; }
+  h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .wrap { max-width: 1272px; margin: 0 auto; padding-inline: var(--pad); }
+  .site { padding-block: 18px; font-weight: 600; }
+
+  main { display: grid; gap: 32px; padding-bottom: 104px; }
+  main > * { min-width: 0; }
+
+  /* Title and price */
+  h1 { font-size: 38px; font-weight: 600; letter-spacing: -.025em; }
+  .price { margin-top: 16px; font-size: 26px; font-weight: 600; line-height: 1.25; }
+  .price span { font-size: 17px; font-weight: 400; }
+  .summary { margin-top: 6px; color: var(--soft); max-width: 56ch; }
+
+  /* Booking board */
+  .board { background: var(--board); padding: 24px 20px; margin-inline: calc(var(--pad) * -1); scroll-margin-top: 0; }
+  .board h2 { font-size: 28px; }
+  fieldset { border: 0; min-width: 0; }
+  .slots { margin-top: 14px; }
+  .slots legend { padding: 0; }
+  .day { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid rgb(21 25 28 / .3); }
+  .day:first-of-type { margin-top: 12px; }
+  .day-name { font-weight: 600; line-height: 1.25; }
+  .day-name span { display: block; font-weight: 400; }
+  .times { display: flex; gap: 8px; }
+  .time { position: relative; }
+  .time input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .time span {
+    display: grid; place-items: center; min-width: 84px; height: 52px; padding-inline: 12px;
+    border: 2px solid var(--ink); border-radius: 4px;
+    font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .time input:hover:not(:checked):not(:disabled) + span { background: rgb(255 255 255 / .55); }
+  .time input:checked + span { background: var(--ink); color: #fff; }
+  .time input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .time input:disabled { cursor: not-allowed; }
+  .time input:disabled + span { border-style: dashed; font-weight: 400; text-decoration: line-through; }
+
+  .field { margin-top: 12px; }
+  .field label { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; }
+  .field label span { font-weight: 400; }
+  .field input {
+    display: block; width: 100%; height: 48px; padding: 0 12px;
+    border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: inherit;
+  }
+  .field input[aria-invalid="true"] { border-color: var(--error); }
+  .error { margin-top: 4px; color: var(--error); font-size: 16px; font-weight: 600; line-height: 1.35; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 52px; padding: 10px 20px; border: 2px solid var(--ink); border-radius: 4px;
+    background: var(--ink); color: #fff; font: inherit; font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { background: #333b40; }
+  .btn.plain { background: transparent; color: var(--ink); }
+  .btn.plain:hover { background: rgb(255 255 255 / .55); }
+  .submit { width: 100%; margin-top: 20px; }
+
+  .done h2:focus { outline: none; }
+  .done-time { margin-top: 20px; font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .done-date { margin-top: 6px; font-size: 22px; font-weight: 600; }
+  .done-text { margin-top: 16px; overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+  /* Floor area, drawn in one-metre squares */
+  .details { display: grid; gap: 48px; }
+  .area > p { margin-top: 8px; max-width: 60ch; }
+  .plot { container-type: inline-size; margin-top: 20px; }
+  .metres {
+    --cols: 9; --rows: 8;
+    --m: calc(100cqw / var(--cols));
+    position: relative;
+    height: calc(var(--m) * var(--rows));
+    background:
+      linear-gradient(#fff 2px, transparent 2px) 0 -1px / var(--m) var(--m),
+      linear-gradient(90deg, #fff 2px, transparent 2px) -1px 0 / var(--m) var(--m),
+      var(--tile);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--m)), calc(100% - var(--m)) calc(100% - var(--m)), calc(100% - var(--m)) 100%, 0 100%);
+  }
+  .item {
+    position: absolute; display: grid; place-items: center; text-align: center;
+    left: calc(var(--x) * var(--m)); top: calc(var(--y) * var(--m));
+    width: calc(var(--w) * var(--m)); height: calc(var(--h) * var(--m));
+    background: #fff; border: 2px solid var(--ink); border-radius: 3px;
+    font-size: 13px; font-weight: 600; line-height: 1.15;
+  }
+  figcaption { margin-top: 12px; color: var(--soft); font-size: 16px; max-width: 64ch; }
+
+  /* Facts */
+  .facts { display: grid; gap: 40px; }
+  .facts dl { margin-top: 14px; }
+  .facts dl div { display: flex; justify-content: space-between; gap: 20px; padding-block: 10px; border-top: 1px solid var(--line); }
+  .facts dt { color: var(--soft); }
+  .facts dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .agent p { margin-top: 8px; }
+
+  /* Phone shortcut, shown once the booking board has scrolled away */
+  .bar {
+    position: fixed; inset: auto 0 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line);
+  }
+  .bar p { font-weight: 600; line-height: 1.25; }
+  .bar p span { display: block; font-size: 15px; font-weight: 400; }
+
+  @media (min-width: 640px) {
+    :root { --pad: 32px; }
+    h1 { font-size: 52px; }
+    .board { margin-inline: 0; padding: 28px; border-radius: 6px; scroll-margin-top: 24px; }
+    .metres { --cols: 12; --rows: 6; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .item { font-size: 14px; }
+  }
+  @media (min-width: 1000px) {
+    .site { padding-block: 24px; }
+    main { grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto 1fr; gap: 44px 64px; padding-block: 16px 80px; }
+    h1 { font-size: clamp(48px, 4.7vw, 66px); }
+    .price { margin-top: 24px; font-size: 32px; }
+    .board { grid-column: 2; grid-row: 1 / 3; align-self: start; }
+    .details { grid-column: 1; gap: 56px; }
+    .bar { display: none; }
+  }
+  @media (min-width: 1000px) and (min-height: 740px) {
+    .board { position: sticky; top: 24px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header class="wrap site">Sinclair Lettings</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>2-bedroom flat in Leith, Edinburgh</h1>
+    <p class="price">£1,450 <span>per month</span></p>
+    <p class="summary">71 square metres on the 3rd floor, with lift. Unfurnished, cats allowed. Available from 1 February 2027.</p>
+  </div>
+
+  <section class="board" id="book" aria-labelledby="book-title">
+    <form id="form" novalidate>
+      <h2 id="book-title">Book a viewing</h2>
+      <fieldset class="slots" id="slots" aria-describedby="slot-error">
+        <legend>Choose a time in January 2027</legend>
+        <div class="day">
+          <p class="day-name">Saturday <span>9 January</span></p>
+          <div class="times">
+            <label class="time"><input type="radio" name="slot" value="2027-01-09T10:00" data-date="Saturday 9 January" aria-label="Saturday 9 January, 10:00"><span>10:00</span></label>
+            <label class="time"><input type="radio" name="slot" value="2027-01-09T11:30" data-date="Saturday 9 January" aria-label="Saturday 9 January, 11:30"><span>11:30</span></label>
+          </div>
+        </div>
+        <div class="day">
+          <p class="day-name">Tuesday <span>12 January</span></p>
+          <div class="times">
+            <label class="time"><input type="radio" name="slot" value="2027-01-12T17:30" data-date="Tuesday 12 January" aria-label="Tuesday 12 January, 17:30"><span>17:30</span></label>
+          </div>
+        </div>
+        <p class="error" id="slot-error" hidden></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+        <p class="error" id="name-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone <span>(optional)</span></label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+      </div>
+      <button class="btn submit" id="submit" type="submit">Book viewing</button>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2 id="done-title" tabindex="-1">Your viewing is booked</h2>
+      <p class="done-time" id="done-time"></p>
+      <p class="done-date" id="done-date"></p>
+      <p class="done-text" id="done-text"></p>
+      <div class="actions">
+        <a class="btn" id="ics" download="leith-flat-viewing.ics">Add to calendar</a>
+        <button class="btn plain" id="change" type="button">Change time</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="details">
+    <section class="area" aria-labelledby="area-title">
+      <h2 id="area-title">How big is 71 square metres?</h2>
+      <p>There are no photos of this flat yet. Until there are, this is its floor area with some furniture at the same scale.</p>
+      <figure>
+        <div class="plot">
+          <div class="metres" role="img" aria-label="71 one-metre squares, with a double bed, a sofa and a table drawn at the same scale.">
+            <div class="item" style="--x:1;--y:1;--w:1.35;--h:1.9">Double bed</div>
+            <div class="item" style="--x:4;--y:1;--w:2;--h:.9">Sofa</div>
+            <div class="item" style="--x:4;--y:3;--w:1.5;--h:.8">Table</div>
+          </div>
+        </div>
+        <figcaption>Each square is 1 m by 1 m. This shows total area, not the room layout. The flat is unfurnished. Example sizes: bed 135 × 190 cm, sofa 200 × 90 cm, table 150 × 80 cm.</figcaption>
+      </figure>
+    </section>
+
+    <div class="facts">
+      <section aria-labelledby="flat-title">
+        <h2 id="flat-title">The flat</h2>
+        <dl>
+          <div><dt>Bedrooms</dt><dd>2</dd></div>
+          <div><dt>Floor area</dt><dd>71 m²</dd></div>
+          <div><dt>Floor</dt><dd>3rd, with lift</dd></div>
+          <div><dt>Furnishing</dt><dd>Unfurnished</dd></div>
+          <div><dt>Pets</dt><dd>Cats allowed</dd></div>
+          <div><dt>EPC rating</dt><dd>C</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="terms-title">
+        <h2 id="terms-title">Costs and terms</h2>
+        <dl>
+          <div><dt>Rent per month</dt><dd>£1,450</dd></div>
+          <div><dt>Deposit</dt><dd>£1,670</dd></div>
+          <div><dt>Deposit plus one month’s rent</dt><dd>£3,120</dd></div>
+          <div><dt>Council tax</dt><dd>Band D</dd></div>
+          <div><dt>Available from</dt><dd>1 February 2027</dd></div>
+          <div><dt>Minimum stay</dt><dd>12 months</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="agent" aria-labelledby="agent-title">
+      <h2 id="agent-title">Letting agent</h2>
+      <p>Morag Sinclair, Sinclair Lettings</p>
+    </section>
+  </div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <p>£1,450 per month <span>2-bedroom flat, Leith</span></p>
+  <a class="btn" href="#book">Book a viewing</a>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const form = $('form'), done = $('done'), board = $('book'), bar = $('bar');
+  const slots = [...form.querySelectorAll('input[name="slot"]')];
+  let icsUrl = null;
+
+  // Edinburgh is on GMT in January, so slot times equal UTC.
+  const toDate = slot => new Date(slot.value + ':00Z');
+  const timeOf = slot => slot.value.slice(11);
+  const chosen = () => slots.find(s => s.checked);
+
+  function setError(id, message) {
+    const el = $(id + '-error');
+    el.textContent = message;
+    el.hidden = !message;
+    if (id !== 'slot') $(id).setAttribute('aria-invalid', String(Boolean(message)));
+  }
+
+  function updateButton() {
+    const s = chosen();
+    $('submit').textContent = s ? `Book ${s.dataset.date}, ${timeOf(s)}` : 'Book viewing';
+  }
+
+  function checkName() {
+    const ok = $('name').value.trim() !== '';
+    setError('name', ok ? '' : 'Enter your full name.');
+    return ok;
+  }
+  function checkEmail() {
+    const el = $('email');
+    const ok = el.value.trim() !== '' && el.validity.valid;
+    setError('email', ok ? '' : 'Enter an email address, such as name@example.com.');
+    return ok;
+  }
+
+  // Times that have already passed cannot be booked.
+  slots.forEach(s => {
+    if (toDate(s) <= new Date()) {
+      s.disabled = true;
+      s.checked = false;
+      s.setAttribute('aria-label', s.getAttribute('aria-label') + ', no longer available');
+    }
+    s.addEventListener('change', () => { setError('slot', ''); updateButton(); });
+  });
+  if (slots.every(s => s.disabled)) {
+    setError('slot', 'All of these viewing times have passed.');
+    $('submit').disabled = true;
+    $('submit').hidden = true;
+    form.querySelectorAll('.field').forEach(f => { f.hidden = true; });
+  }
+  updateButton();
+
+  // Once an error is showing, clear it as soon as the field is right.
+  $('name').addEventListener('input', () => { if (!$('name-error').hidden) checkName(); });
+  $('email').addEventListener('input', () => { if (!$('email-error').hidden) checkEmail(); });
+
+  function calendarFile(slot) {
+    const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sinclair Lettings//Viewing//EN',
+      'BEGIN:VEVENT',
+      `UID:leith-flat-${stamp(toDate(slot))}@viewing`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(toDate(slot))}`,
+      'SUMMARY:Flat viewing in Leith',
+      'LOCATION:Leith\\, Edinburgh',
+      'DESCRIPTION:2-bedroom flat\\, £1\\,450 per month. Agent: Morag Sinclair\\, Sinclair Lettings.',
+      'END:VEVENT', 'END:VCALENDAR', ''
+    ].join('\r\n');
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const slot = chosen();
+    setError('slot', slot ? '' : 'Choose a viewing time.');
+    const nameOk = checkName(), emailOk = checkEmail();
+    if (!slot) { slots.find(s => !s.disabled)?.focus(); return; }
+    if (!nameOk) { $('name').focus(); return; }
+    if (!emailOk) { $('email').focus(); return; }
+
+    // TODO: send new FormData(form) to the booking system here,
+    // and show the confirmation only after it accepts the booking.
+    $('done-time').textContent = timeOf(slot);
+    $('done-date').textContent = `${slot.dataset.date} 2027`;
+    $('done-text').textContent =
+      `2-bedroom flat in Leith, Edinburgh. Booked for ${$('name').value.trim()} (${$('email').value.trim()}) with Sinclair Lettings.`;
+    if (icsUrl) URL.revokeObjectURL(icsUrl);
+    icsUrl = URL.createObjectURL(new Blob([calendarFile(slot)], { type: 'text/calendar' }));
+    $('ics').href = icsUrl;
+
+    form.hidden = true;
+    done.hidden = false;
+    board.setAttribute('aria-labelledby', 'done-title');
+    bar.hidden = true;
+    $('done-title').focus({ preventScroll: true });
+    board.scrollIntoView({ block: 'nearest' });
+  });
+
+  $('change').addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    board.setAttribute('aria-labelledby', 'book-title');
+    (chosen() || slots[0]).focus();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      bar.hidden = !scrolledPast || !done.hidden;
+    }).observe(board);
+  }
+})();
+</script>
+</body>
+</html>

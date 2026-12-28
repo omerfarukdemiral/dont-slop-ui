@@ -1,0 +1,5 @@
+{
+  "name": "dont-slop-ui",
+  "owner": { "name": "Ömer Faruk Demiral" },
+  "plugins": [{ "name": "dont-slop-ui", "source": "./", "description": "30 rules and a checklist that keep an interface from looking AI-generated." }]
+}

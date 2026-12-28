@@ -1,0 +1,10 @@
+[
+  {"rule": 28, "change": "Services and dentists are now plain rows instead of bordered cards."},
+  {"rule": 4, "change": "Replaced the marketing headline with a plain one: Dental clinic in Bristol."},
+  {"rule": 8, "change": "Service and dentist rows are fully clickable, with a chevron on the right."},
+  {"rule": 6, "change": "Removed the Accepting new patients tag from each dentist."},
+  {"rule": 14, "change": "Removed the small uppercase labels above every heading."},
+  {"rule": 2, "change": "Removed section intro paragraphs and the repeated status list."},
+  {"rule": 5, "change": "Removed the repeated Book an appointment button from the visit section."},
+  {"rule": 18, "change": "Replaced dashes, curly quotes, ellipses and the copyright sign with plain text."}
+]

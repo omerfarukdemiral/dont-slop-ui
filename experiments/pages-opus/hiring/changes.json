@@ -1,0 +1,10 @@
+[
+  {"rule": 6, "change": "Stage is plain text; only the late reply and today's interview get badges."},
+  {"rule": 24, "change": "Green now marks only the primary button, and red only the overdue reply."},
+  {"rule": 5, "change": "One line in the header replaces the \"AI summary\" label on all nine rows."},
+  {"rule": 28, "change": "The message box and the lines between experience and activity entries are gone."},
+  {"rule": 17, "change": "Six font sizes became three: 24, 16 and 14 pixels."},
+  {"rule": 8, "change": "Each clickable candidate row now has a small chevron on the right."},
+  {"rule": 15, "change": "The candidate panel no longer has its own scrollbar; the page scrolls once."},
+  {"rule": 7, "change": "Moving a candidate no longer pushes down the content below the button."}
+]

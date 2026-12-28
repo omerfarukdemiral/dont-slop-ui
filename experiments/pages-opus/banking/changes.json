@@ -1,0 +1,10 @@
+[
+  {"rule": 24, "change": "Removed the yellow header band; yellow now marks only the main action button."},
+  {"rule": 17, "change": "Cut the many text sizes to three, with a smaller balance figure."},
+  {"rule": 5, "change": "Removed the in and out bars, the status icons and the date range line."},
+  {"rule": 20, "change": "Invoices, pots, totals and payment review now share one row layout."},
+  {"rule": 23, "change": "Every written date now uses one format, such as 4 Jan 2027."},
+  {"rule": 2, "change": "Removed the days countdown and the hints under the payment form fields."},
+  {"rule": 7, "change": "Payment form errors now have reserved space, so fields do not jump."},
+  {"rule": 18, "change": "Replaced the special minus sign on outgoing amounts with a plain keyboard hyphen."}
+]

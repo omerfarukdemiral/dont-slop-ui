@@ -1,0 +1,11 @@
+{
+  "name": "dont-slop-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

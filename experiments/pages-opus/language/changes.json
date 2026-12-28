@@ -1,0 +1,10 @@
+[
+  {"rule": 5, "change": "Removed the hero course links, teacher banner and flower tiles; the form moved up."},
+  {"rule": 24, "change": "Replaced green and pink backgrounds with white; green marks actions, red marks alerts."},
+  {"rule": 26, "change": "Left one filled button, on the form; the other reserve buttons are gone or links."},
+  {"rule": 17, "change": "Cut the text to three sizes: page heading, section heading and body."},
+  {"rule": 28, "change": "Removed the frame around the course options, leaving thin dividers between rows."},
+  {"rule": 4, "change": "Renamed \"How far down can you read?\" to \"Find your level\"."},
+  {"rule": 2, "change": "Deleted the comment beside each level sentence and kept one instruction above."},
+  {"rule": 7, "change": "Reserved a line for each error message so the form does not jump."}
+]

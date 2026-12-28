@@ -1,0 +1,28 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "installCommand": "true",
+    "buildCommand": "node scripts/build.mjs",
+    "outputDirectory": "dist",
+    "cleanUrls": true,
+    "headers": [
+        {
+            "source": "/(SKILL|SKILL.tr).md",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "text/plain; charset=utf-8"
+                }
+            ]
+        },
+        {
+            "source": "/(media|fonts)/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400"
+                }
+            ]
+        }
+    ]
+}

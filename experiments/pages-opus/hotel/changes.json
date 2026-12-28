@@ -1,0 +1,10 @@
+[
+  {"rule": 24, "change": "Removed the blue panel and yellow text, leaving blue for the pay button and focus."},
+  {"rule": 21, "change": "Removed the drawn tile pattern that stood in for the three nights."},
+  {"rule": 9, "change": "Moved the price breakdown and total directly above the pay button."},
+  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
+  {"rule": 2, "change": "Removed the second free cancellation note and kept the one beside the stay dates."},
+  {"rule": 7, "change": "Reserved a line under every field so error messages do not move the form."},
+  {"rule": 28, "change": "Removed the box around the declined card message and the lines between receipt rows."},
+  {"rule": 18, "change": "Replaced curly quotes, the ellipsis and title dashes with plain keyboard characters."}
+]

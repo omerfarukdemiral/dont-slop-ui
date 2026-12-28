@@ -1,0 +1,10 @@
+[
+  {"rule": 21, "change": "Removed the drawn photo placeholder; one plain line now says no photos yet."},
+  {"rule": 5, "change": "Removed the four stat boxes; the details list keeps every fact."},
+  {"rule": 28, "change": "Merged the price and booking cards into one and removed the details box."},
+  {"rule": 2, "change": "Removed repeated text, the form intro, the footer and an unverified payment note."},
+  {"rule": 24, "change": "Removed the coloured initials badge; the agent's name stays in the details list."},
+  {"rule": 7, "change": "Reserved space under each field for error text, so fields keep even spacing."},
+  {"rule": 17, "change": "Reduced the page to three font sizes: heading, body and small."},
+  {"rule": 26, "change": "Made the mobile booking button outlined so the form button is the only filled one."}
+]

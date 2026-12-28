@@ -1,0 +1,12 @@
+{
+"dental":["8:00","18:00","9:00","13:00","14 Welsh Back","BS1 4SP","0117 496 0142","55","68","110","420","650","85","Osei","Whitlock","Fischer","same.day","new patients"],
+"banking":["Fenwick Joinery","48,216\\.40|48216\\.4","9,840|9840","12,500|12500","Travis Timber","2,140|2140","4 Jan|Jan(uary)? 4|2027-01-04","failed|declined","pending"],
+"freight":["on time","delayed","3 ?h","customs","delivered","border"],
+"rental":["Leith","71","3rd|third","lift","1,450|1450","1,670|1670","1 Feb|Feb(ruary)? 1","12.months?","unfurnished","band D|council tax[^.]{0,80}D","EPC","cats?","Morag Sinclair","9 Jan|Jan(uary)? 9|2027-01-09","10:00","11:30","12 Jan|Jan(uary)? 12|2027-01-12","17:30"],
+"restaurant":["Olmo","48","nut","birthday","wheelchair","seated","20 min|late","walk.in"],
+"language":["Calle School","10 weeks|ten weeks","18:30","20:30","12","240","book","18 Jan|Jan(uary)? 18","19 Jan|Jan(uary)? 19","20 Jan|Jan(uary)? 20","3 places|3 left|three places","Luc(í|&iacute;)a Romero","Diego Paz","22 Tib Street","M4 1LN"],
+"hotel":["Miramar","Porto","river view","2 adults","12 Mar|Mar(ch)? 12","15 Mar|Mar(ch)? 15","3 nights","128","12\\.00","396","free cancellation|cancel[^.]{0,20}free","10 Mar|Mar(ch)? 10","arrival","card"],
+"gym":["Northside Strength","5 Jan|Jan(uary)? 5","full","waiting list|waitlist","booked","now|in progress|running"],
+"inventory":["Stockroom","barcode","camera","low","purchase order","Shopify","Square","19","14.day","no card|without a card|card"],
+"hiring":["Senior Backend Engineer","New","Phone screen","Interview","Offer","12 days","15:00","summar|AI"]
+}

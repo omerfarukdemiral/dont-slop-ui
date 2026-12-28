@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a class – Northside Strength</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --pine: #12382b;
+  --pine-soft: #b9d3c6;
+  --green: #0a7446;
+  --green-dark: #075735;
+  --mint: #dff2e6;
+  --yellow: #ffd23f;
+  --ink: #14211b;
+  --muted: #52615a;
+  --line: #d3dcd7;
+  --bg: #f1f5f2;
+  --surface: #fff;
+  --gutter: 16px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.45 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  padding-bottom: 104px;
+}
+ul { list-style: none; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.wrap { max-width: 1216px; margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Header */
+.top, .days { background: var(--pine); color: #fff; }
+.top :focus-visible, .days :focus-visible, .toast :focus-visible { outline-color: var(--yellow); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; }
+.brand { font-weight: 700; font-size: 17px; }
+.bar a { color: #fff; font-size: 15px; font-weight: 600; padding-block: 11px; text-underline-offset: 4px; }
+h1 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin-top: 12px; text-wrap: balance; }
+.summary { color: var(--pine-soft); margin-top: 8px; }
+
+/* Day switcher */
+.days { position: sticky; top: 0; z-index: 2; padding-block: 16px; }
+.days ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day {
+  width: 100%; min-height: 62px; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 8px; color: #fff; line-height: 1.2;
+}
+.day .dow { font-size: 14px; color: var(--pine-soft); }
+.day .num { font-size: 20px; font-weight: 700; }
+.day .mark { width: 14px; height: 3px; margin-top: 3px; background: transparent; }
+.day.has .mark { background: var(--yellow); }
+.day:hover { background: #1f4c3c; }
+.day[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.day[aria-pressed="true"] .dow { color: var(--muted); }
+.day.has[aria-pressed="true"] .mark { background: var(--green); }
+
+/* Schedule */
+.layout { padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.list { background: var(--surface); border-radius: 10px; overflow: hidden; }
+.row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px; row-gap: 14px;
+  padding: 18px 16px; position: relative; scroll-margin-top: 110px;
+}
+.row + .row { border-top: 1px solid var(--line); }
+.time { font-size: 20px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); font-size: 15px; }
+h3 { font-size: 19px; line-height: 1.35; font-weight: 700; }
+.state { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; margin-top: 4px; color: var(--green-dark); }
+.state svg { flex: none; }
+.foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 8px; }
+.pips { display: flex; gap: 2px; height: 18px; margin-bottom: 4px; }
+.pips i { width: 4px; border-radius: 1px; background: #9aa8a1; }
+.pips .open { background: none; border: 1px solid var(--green); }
+.pips .me { background: var(--green); }
+.left { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.closed { font-size: 14px; font-weight: 600; }
+
+.btn {
+  min-height: 44px; padding: 8px 11px; border-radius: 8px; border: 1.5px solid var(--green);
+  background: var(--green); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap;
+}
+.btn:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.btn.line { background: none; color: var(--green-dark); }
+.btn.line:hover { background: var(--mint); }
+.btn.quiet { background: none; border-color: #84968d; color: var(--ink); }
+.btn.quiet:hover { background: #fff; border-color: var(--ink); }
+.btn:active { transform: translateY(1px); }
+
+.row.mine { background: var(--mint); }
+.row.live { background: var(--yellow); }
+.live .sub, .live .state { color: var(--ink); }
+.live .pips i { background: var(--ink); }
+.live .pips .open { background: none; border-color: var(--ink); }
+.progress { position: absolute; inset: auto 0 0; height: 5px; background: #d9a900; }
+.progress b { display: block; height: 100%; background: var(--ink); }
+
+/* Member's bookings */
+h2 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.mybook { scroll-margin-top: 110px; }
+.mybook ul { margin-top: 8px; }
+.mybook li { border-top: 1px solid var(--line); }
+.jump { display: block; width: 100%; padding: 14px 0; text-align: left; background: none; border: 0; }
+.jump strong { display: block; font-weight: 700; }
+.jump:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.jump span { display: block; color: var(--muted); font-size: 15px; }
+.empty { margin-top: 8px; color: var(--muted); }
+
+/* Confirmation */
+.toast {
+  position: fixed; z-index: 3; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 460px; margin-inline: auto; padding: 10px 10px 10px 18px; min-height: 60px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--ink); color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgb(20 33 27 / .28);
+}
+.toast button { min-height: 44px; padding: 0 14px; background: none; border: 0; border-radius: 6px; color: var(--yellow); font-weight: 700; }
+.toast button:hover { background: #2c3b34; }
+
+@media (min-width: 700px) {
+  :root { --gutter: 32px; }
+  h1 { font-size: 44px; margin-top: 20px; }
+  .bar { min-height: 72px; }
+  .brand { font-size: 19px; }
+  .days { padding-block: 20px; }
+  .days ul { gap: 8px; }
+  .row { grid-template-columns: 88px minmax(0, 1fr) 336px; column-gap: 20px; align-items: center; padding: 18px 24px; }
+  .foot { grid-column: 3; flex-wrap: nowrap; }
+  .time { font-size: 24px; }
+  h3 { font-size: 20px; }
+  .pips i { width: 6px; }
+  .pips { gap: 3px; }
+  .btn { min-width: 152px; }
+  .closed { width: 152px; text-align: center; }
+}
+@media (min-width: 1080px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 272px; gap: 48px; padding-top: 24px; align-items: start; }
+  .mybook { position: sticky; top: 126px; padding-top: 16px; }
+  .bar a { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .day { transition: background-color .15s, border-color .15s; }
+  .just .pips .me { animation: load .35s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes load { from { transform: translateY(-14px); opacity: 0; } }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <p class="brand">Northside Strength</p>
+      <a href="#mybook" id="toBookings">Your bookings</a>
+    </div>
+    <h1 id="title"></h1>
+    <p class="summary" id="summary"></p>
+  </div>
+</header>
+
+<nav class="days" aria-label="Choose a day"><ul class="wrap" id="days"></ul></nav>
+
+<main class="wrap layout">
+  <ul class="list" id="list" aria-labelledby="title"></ul>
+  <section class="mybook" id="mybook" aria-labelledby="mybookTitle" tabindex="-1">
+    <h2 id="mybookTitle">Your bookings</h2>
+    <div id="bookings"></div>
+  </section>
+</main>
+
+<div role="status" id="status"></div>
+
+<script>
+// Sample data. The clock is fixed so that one class is always under way.
+const TODAY = '2027-01-05';
+const NOW = 6 * 60 + 50; // 06:50
+
+// [start, minutes, name, coach, capacity, places taken by others, waiting, member's status]
+const RAW = {
+  '2027-01-05': [
+    ['06:30', 60, 'Early Barbell', 'Marit Solheim', 12, 10],
+    ['08:00', 45, 'Strength Foundations', 'Callum Reid', 10, 4],
+    ['09:30', 45, 'Mobility and Core', 'Priya Nair', 14, 5],
+    ['12:15', 40, 'Lunch Lift', 'Tomasz Wilk', 12, 11],
+    ['16:30', 45, 'Kettlebells', 'Priya Nair', 14, 8],
+    ['17:30', 60, 'Squat and Press', 'Marit Solheim', 12, 12, 3],
+    ['18:45', 60, 'Deadlift Technique', 'Callum Reid', 10, 6, 0, 'booked'],
+    ['20:00', 75, 'Olympic Lifting', 'Tomasz Wilk', 8, 5]
+  ],
+  '2027-01-06': [
+    ['06:30', 60, 'Early Barbell', 'Callum Reid', 12, 7],
+    ['09:30', 45, 'Strength Foundations', 'Marit Solheim', 10, 6],
+    ['12:15', 40, 'Lunch Lift', 'Tomasz Wilk', 12, 9],
+    ['17:30', 60, 'Bench Press Club', 'Callum Reid', 12, 12, 5],
+    ['18:45', 45, 'Kettlebells', 'Priya Nair', 14, 6]
+  ],
+  '2027-01-07': [
+    ['06:30', 60, 'Early Barbell', 'Marit Solheim', 12, 8],
+    ['08:00', 45, 'Mobility and Core', 'Priya Nair', 14, 3],
+    ['12:15', 40, 'Lunch Lift', 'Tomasz Wilk', 12, 6],
+    ['17:30', 60, 'Squat and Press', 'Marit Solheim', 12, 9, 0, 'booked'],
+    ['18:45', 75, 'Olympic Lifting', 'Tomasz Wilk', 8, 7]
+  ],
+  '2027-01-08': [
+    ['06:30', 60, 'Early Barbell', 'Callum Reid', 12, 5],
+    ['09:30', 45, 'Kettlebells', 'Priya Nair', 14, 4],
+    ['12:15', 40, 'Lunch Lift', 'Tomasz Wilk', 12, 8],
+    ['17:00', 60, 'Deadlift Technique', 'Callum Reid', 10, 7]
+  ],
+  '2027-01-09': [
+    ['08:30', 60, 'Strength Foundations', 'Marit Solheim', 10, 10, 2],
+    ['10:00', 75, 'Olympic Lifting', 'Tomasz Wilk', 8, 4],
+    ['11:30', 60, 'Strongman Basics', 'Callum Reid', 12, 9]
+  ],
+  '2027-01-10': [
+    ['09:30', 60, 'Squat and Press', 'Marit Solheim', 12, 5],
+    ['11:00', 45, 'Mobility and Core', 'Priya Nair', 14, 2]
+  ],
+  '2027-01-11': [
+    ['06:30', 60, 'Early Barbell', 'Marit Solheim', 12, 3],
+    ['09:30', 45, 'Strength Foundations', 'Callum Reid', 10, 2],
+    ['12:15', 40, 'Lunch Lift', 'Tomasz Wilk', 12, 4],
+    ['17:30', 60, 'Bench Press Club', 'Callum Reid', 12, 7],
+    ['18:45', 45, 'Kettlebells', 'Priya Nair', 14, 3]
+  ]
+};
+
+const classes = Object.entries(RAW).flatMap(([date, rows]) =>
+  rows.map(([time, mins, name, coach, cap, taken, waiting = 0, me = null], i) =>
+    ({ id: date + '-' + i, date, time, mins, name, coach, cap, taken, waiting, me })));
+
+let selected = TODAY;
+let toastTimer;
+
+const $ = id => document.getElementById(id);
+const fmt = (date, opts) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...opts }).format(new Date(date + 'T00:00:00Z'));
+const longDate = d => (fmt(d, { weekday: 'long' }) + ' ' + fmt(d, { day: 'numeric', month: 'long', year: 'numeric' }));
+const shortDate = d => d === TODAY ? 'Today' : fmt(d, { weekday: 'short' }) + ' ' + fmt(d, { day: 'numeric', month: 'short' });
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const ordinal = n => n + ({ one: 'st', two: 'nd', few: 'rd' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)] || 'th');
+
+const startMins = c => { const [h, m] = c.time.split(':').map(Number); return h * 60 + m; };
+const isLive = c => c.date === TODAY && startMins(c) <= NOW && NOW < startMins(c) + c.mins;
+const left = c => c.cap - c.taken - (c.me === 'booked' ? 1 : 0);
+const TICK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2.5 8.5 6.5 12.5 13.5 4"/></svg>';
+
+function rowHTML(c, just) {
+  const live = isLive(c), free = left(c);
+  let state = '', action;
+
+  if (live) {
+    state = `Running now, ${startMins(c) + c.mins - NOW} min to go`;
+    action = '<span class="closed">Booking closed</span>';
+  } else {
+    let text, style;
+    if (c.me === 'booked') { state = TICK + 'You’re booked'; text = 'Cancel booking'; style = 'quiet'; }
+    else if (c.me === 'waiting') { state = `You’re ${ordinal(c.waiting + 1)} on the waiting list`; text = 'Leave list'; style = 'quiet'; }
+    else if (free > 0) { text = 'Book'; style = ''; }
+    else { text = 'Join waiting list'; style = 'line'; }
+    action = `<button class="btn ${style}" data-act="${c.id}" aria-label="${text}: ${c.name}, ${c.time}">${text}</button>`;
+  }
+
+  const queue = c.waiting + (c.me === 'waiting' ? 1 : 0);
+  const places = free > 0 ? plural(free, 'place left', 'places left') : 'Full' + (queue ? `, ${queue} waiting` : '');
+  const pips = Array.from({ length: c.cap }, (_, i) =>
+    i < c.taken ? '<i></i>' : i === c.taken && c.me === 'booked' ? '<i class="me"></i>' : '<i class="open"></i>').join('');
+
+  return `<li class="row ${live ? 'live' : ''} ${c.me ? 'mine' : ''} ${just ? 'just' : ''}" id="c${c.id}" tabindex="-1">
+    <div><p class="time">${c.time}</p><p class="sub">${c.mins} min</p></div>
+    <div><h3>${c.name}</h3><p class="sub">${c.coach}</p>${state ? `<p class="state">${state}</p>` : ''}</div>
+    <div class="foot"><div><div class="pips" aria-hidden="true">${pips}</div><p class="left">${places}</p></div>${action}</div>
+    ${live ? `<div class="progress" aria-hidden="true"><b style="width:${(NOW - startMins(c)) / c.mins * 100}%"></b></div>` : ''}
+  </li>`;
+}
+
+function render(justId) {
+  const today = classes.filter(c => c.date === selected);
+  const open = today.filter(c => !isLive(c) && !c.me && left(c) > 0).length;
+  $('title').textContent = longDate(selected);
+  $('summary').textContent = (selected === TODAY ? 'Today: ' : '') +
+    `${plural(today.length, 'class', 'classes')}, ${open} open to book`;
+  $('list').innerHTML = today.map(c => rowHTML(c, c.id === justId)).join('');
+
+  $('days').innerHTML = Object.keys(RAW).map(d => {
+    const has = classes.some(c => c.date === d && c.me === 'booked');
+    const label = fmt(d, { weekday: 'long' }) + ' ' + fmt(d, { day: 'numeric', month: 'long' }) +
+      (d === TODAY ? ', today' : '') + (has ? ', you have a booking' : '');
+    return `<li><button class="day ${has ? 'has' : ''}" data-day="${d}" aria-pressed="${d === selected}" aria-label="${label}">
+      <span class="dow">${d === TODAY ? 'Today' : fmt(d, { weekday: 'short' })}</span><span class="num">${+d.slice(8)}</span><span class="mark"></span></button></li>`;
+  }).join('');
+
+  const mine = classes.filter(c => c.me);
+  $('toBookings').textContent = `Your bookings (${mine.length})`;
+  $('bookings').innerHTML = mine.length
+    ? '<ul>' + mine.map(c => `<li><button class="jump" data-jump="${c.id}"><strong>${c.name}</strong>
+        <span>${shortDate(c.date)}, ${c.time}, ${c.mins} min</span>${c.me === 'waiting' ? `<span>${ordinal(c.waiting + 1)} on the waiting list</span>` : ''}</button></li>`).join('') + '</ul>'
+    : '<p class="empty">Nothing booked yet. Classes you book will show here.</p>';
+}
+
+function hideToast() { clearTimeout(toastTimer); $('status').innerHTML = ''; }
+function armToast() {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('status').querySelector(':hover, :focus') ? armToast() : hideToast(), 7000);
+}
+function toast(message, undo) {
+  $('status').innerHTML = `<div class="toast"><span>${message}</span>${undo ? '<button>Undo</button>' : ''}</div>`;
+  if (undo) $('status').querySelector('button').onclick = undo;
+  armToast();
+}
+
+const focusAction = id => document.querySelector(`[data-act="${id}"]`)?.focus({ preventScroll: true });
+
+function act(c) {
+  const before = c.me;
+  if (before) {
+    c.me = null;
+    render();
+    toast(before === 'booked' ? `${c.name} cancelled` : `You left the waiting list for ${c.name}`, () => {
+      c.me = before;
+      selected = c.date;
+      render(c.id);
+      focusAction(c.id);
+      toast(before === 'booked' ? `${c.name} booked again` : `Back on the waiting list for ${c.name}`);
+    });
+  } else {
+    c.me = left(c) > 0 ? 'booked' : 'waiting';
+    render(c.id);
+    toast(c.me === 'booked'
+      ? `Booked: ${c.name}, ${shortDate(c.date)} at ${c.time}`
+      : `You’re ${ordinal(c.waiting + 1)} on the waiting list for ${c.name}`);
+  }
+  focusAction(c.id);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.act) act(classes.find(c => c.id === b.dataset.act));
+  if (b.dataset.day) {
+    selected = b.dataset.day;
+    render();
+    document.querySelector(`[data-day="${selected}"]`).focus({ preventScroll: true });
+    // Start the new day at its first class if the list was scrolled.
+    const top = document.querySelector('.top').offsetHeight;
+    if (scrollY > top) scrollTo(0, top);
+  }
+  if (b.dataset.jump) {
+    selected = classes.find(c => c.id === b.dataset.jump).date;
+    render();
+    const row = $('c' + b.dataset.jump);
+    row.scrollIntoView({ block: 'nearest' });
+    focusAction(b.dataset.jump);
+  }
+});
+
+render();
+</script>
+</body>
+</html>

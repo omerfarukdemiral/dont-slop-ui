@@ -1,0 +1,10 @@
+[
+  {"rule": 21, "change": "Removed the drawn harbour street, the bobbing boat and the three illustrated doors."},
+  {"rule": 5, "change": "Removed the second price list; all six prices now appear once, in the booking form."},
+  {"rule": 24, "change": "Replaced the blue and yellow blocks; strong blue now marks only primary buttons and focus."},
+  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
+  {"rule": 8, "change": "Each dentist is now a fully clickable row with a chevron, not a separate button."},
+  {"rule": 4, "change": "The main heading now says what to do: book a dentist on Welsh Back, Bristol."},
+  {"rule": 26, "change": "Made the header, call and directions buttons outlined, so filled buttons only mean booking."},
+  {"rule": 7, "change": "Reserved space for form error messages so fields stay put when one appears."}
+]

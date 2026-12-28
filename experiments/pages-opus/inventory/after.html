@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stockroom: inventory software for small shops</title>
+<meta name="description" content="Count stock by barcode with your phone camera, get low-stock warnings and create purchase orders. £19 per month per shop. 14-day free trial, no card needed.">
+<link rel="icon" href="data:,">
+<style>
+/* Purpose of the page: the visitor starts the free trial. */
+:root{
+  --action:#1f55b5; --action-hover:#153c84;  /* blue: primary action only */
+  --low:#ffdd2e;                             /* yellow: low stock only */
+  --error:#b3261e;
+  --ink:#0e1b33; --muted:#4c5a73; --line:#d5dce7; --field:#76839a; --pale:#eef2f7;
+  --heading:44px; --text:18px; --small:15px; /* the only three sizes */
+  --side:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 var(--text)/1.5 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+h1,h2,p,ul,table{margin:0;padding:0}
+h1,h2,.count{font-family:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;font-size:var(--heading);font-weight:700;line-height:1.08}
+h1,h2{letter-spacing:-.01em;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.small{font-size:var(--small);color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;background:#fff;color:var(--ink);padding:12px 16px;z-index:1}
+.skip:focus{top:12px}
+
+/* One width and one pair of left lines for every section */
+.wrap{max-width:1168px;margin:0 auto;padding-left:var(--side);padding-right:var(--side)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:start}
+section.split{padding-top:64px;padding-bottom:64px}
+.hero.split{padding-top:48px}
+.copy p{margin-top:16px;max-width:32em}
+
+.nav{display:flex;flex-wrap:wrap;align-items:center;column-gap:32px;padding-top:16px;padding-bottom:16px}
+.nav a{color:inherit;text-decoration:none;padding:8px 0}
+.nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.brand{font-weight:700;margin-right:auto}
+.links{display:flex;gap:32px;font-size:var(--small)}
+
+.btn{height:52px;padding:0 24px;border:1px solid var(--field);border-radius:6px;background:#fff;font-weight:600;white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--pale)}
+.btn.primary{background:var(--action);border-color:var(--action);color:#fff}
+.btn.primary:hover{background:var(--action-hover)}
+.btn[aria-disabled=true]{background:#fff;border-color:var(--line);color:var(--muted);cursor:default}
+#addCoffee{margin-top:24px;width:248px;padding:0}
+
+/* Trial form, the same component in both places */
+.trial label{display:block;font-weight:600;margin-bottom:8px}
+.hero .trial{margin-top:32px}
+.fields{display:flex;gap:8px}
+.fields input{flex:1;min-width:0;height:52px;padding:0 16px;border:1px solid var(--field);border-radius:6px;background:#fff}
+.fields input[aria-invalid=true]{border-color:var(--error)}
+.trial .msg{margin-top:8px;min-height:48px;font-size:var(--small);max-width:none} /* reserved, so nothing jumps */
+.trial .msg.error{color:var(--error)}
+
+/* Example count */
+.scan{background:var(--pale);border-radius:6px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.code{text-align:center;font-size:var(--small);font-variant-numeric:tabular-nums}
+.code svg{display:block;width:100%;height:88px;margin-bottom:4px}
+.scan .name{font-weight:600;white-space:nowrap}
+.count{font-variant-numeric:tabular-nums;margin:4px 0}
+.warn{display:flex;align-items:center;gap:8px;min-height:28px;white-space:nowrap}
+.badge{background:var(--low);color:var(--ink);border-radius:4px;padding:2px 8px;font-size:var(--small);font-weight:600;line-height:1.4}
+.hint{margin:16px 0 4px}
+.items{list-style:none}
+.items li+li{border-top:1px solid var(--line)}
+/* Bleeds 12px so the highlight is full width while text stays on the left line */
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:12px;align-items:center;width:calc(100% + 24px);height:48px;margin:0 -12px;padding:0 12px;border:0;background:none;text-align:left;cursor:pointer}
+.item:hover,.item[aria-current=true]{background:var(--pale)}
+.item .value{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.item.done .value{color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:600;padding-bottom:8px}
+th,td{padding:12px 0 12px 12px;text-align:right}
+thead th{font-size:var(--small);font-weight:400;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tbody th{font-weight:400}
+tbody tr{border-top:1px solid var(--line)}
+tr.waiting{visibility:hidden} /* keeps the space for the coffee row */
+
+footer{padding-top:32px;padding-bottom:32px}
+
+@media (max-width:900px){
+  .split{grid-template-columns:minmax(0,1fr);gap:32px}
+  section.split{padding-top:40px;padding-bottom:40px}
+  .hero.split{padding-top:24px}
+}
+@media (max-width:640px){
+  :root{--heading:36px;--side:20px}
+  .nav{padding-top:12px;padding-bottom:0}
+  .brand{width:100%}
+  .links{width:100%;justify-content:space-between;gap:12px}
+  .links a{padding:12px 0;white-space:nowrap}
+  .fields{flex-direction:column}
+  .fields input{flex:none;width:100%}
+  .scan{grid-template-columns:128px minmax(0,1fr);gap:20px;padding:16px}
+  #addCoffee{width:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#email">Skip to free trial</a>
+
+<header>
+  <nav class="nav wrap" aria-label="Main">
+    <a class="brand" href="#">Stockroom</a>
+    <div class="links">
+      <a href="#orders">Purchase orders</a>
+      <a href="#sync">Shopify and Square</a>
+      <a href="#price">Price</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero split wrap">
+    <div class="copy">
+      <h1>Inventory software for small shops</h1>
+      <p>Count stock by barcode with your phone camera. Get a warning when an item is low, then create the purchase order to your supplier.</p>
+      <p>Free for 14 days, no card needed. Then £19 per month per shop.</p>
+      <!-- Set data-endpoint on both trial forms to your sign-up URL to connect them. -->
+      <form class="trial" data-endpoint="" method="post" novalidate>
+        <label for="email">Email address</label>
+        <div class="fields">
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="msg">
+          <button class="btn primary" type="submit">Start free trial</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </div>
+
+    <div role="group" aria-label="Example stock count">
+      <div class="scan">
+        <div class="code" aria-hidden="true">
+          <svg id="ean" viewBox="0 0 95 40" preserveAspectRatio="none"></svg>
+          <span id="digits"></span>
+        </div>
+        <div>
+          <div class="name" id="pName"></div>
+          <div class="count" id="pNum"></div>
+          <div class="warn"><span class="small" id="pLow"></span><span class="badge" id="pBadge" hidden>Low</span></div>
+        </div>
+      </div>
+      <p class="small hint">Example stock. Choose an item to count it.</p>
+      <ul class="items" id="items"></ul>
+      <div class="sr" id="live" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="split wrap" id="orders">
+    <div class="copy">
+      <h2>Purchase orders</h2>
+      <p>When an item is low, Stockroom creates the purchase order to its supplier. Count the coffee to add it to this example.</p>
+      <button class="btn" id="addCoffee" type="button">Count ground coffee</button>
+    </div>
+    <table>
+      <caption>To: Example Tea &amp; Coffee Supplier</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">In stock</th><th scope="col">Low at</th><th scope="col">Order</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Loose-leaf tea</th><td>2</td><td>4</td><td>10</td></tr>
+        <tr class="waiting" id="coffeeRow"><th scope="row">Ground coffee</th><td>1</td><td>3</td><td>8</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="split wrap" id="sync">
+    <div class="copy">
+      <h2>Shopify and Square sync</h2>
+      <p>Count once in Stockroom. You don't have to type the same number into Shopify and Square.</p>
+    </div>
+    <table>
+      <caption>Example: <span id="syncName"></span></caption>
+      <thead><tr><th scope="col">Where</th><th scope="col">In stock</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stockroom</th><td class="same"></td></tr>
+        <tr><th scope="row">Shopify</th><td class="same"></td></tr>
+        <tr><th scope="row">Square</th><td class="same"></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="split wrap" id="price">
+    <div class="copy">
+      <h2>£19 per month per shop</h2>
+      <p>Includes barcode counting, low-stock warnings, purchase orders, and Shopify and Square sync.</p>
+      <p>Try it free for 14 days, no card needed. Stockroom launched this month, so there are no customer reviews yet.</p>
+    </div>
+    <form class="trial" data-endpoint="" method="post" novalidate>
+      <label for="email2">Email address</label>
+      <div class="fields">
+        <input id="email2" name="email" type="email" autocomplete="email" required aria-describedby="msg2">
+        <button class="btn primary" type="submit">Start free trial</button>
+      </div>
+      <p class="msg" id="msg2" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap small">Stockroom</footer>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  // n: units in stock, low: warning level
+  var items = [
+    {id:'jam',    name:'Plum jam',        n:5, low:3, code:'200417300152'},
+    {id:'tea',    name:'Loose-leaf tea',  n:2, low:4, code:'200417300169'},
+    {id:'oil',    name:'Olive oil',       n:6, low:3, code:'200417300176'},
+    {id:'candle', name:'Beeswax candles', n:6, low:4, code:'200417300183'},
+    {id:'coffee', name:'Ground coffee',   n:1, low:3, code:'200417300190'},
+    {id:'soap',   name:'Oat soap',        n:8, low:5, code:'200417300206'}
+  ];
+  var tea = items[1], coffee = items[4];
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var timer;
+
+  // Real EAN-13 encoding, using the in-store prefix (20)
+  function ean(d){
+    var L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+    var P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+    var sum=0, i;
+    for(i=0;i<12;i++) sum += +d[i]*(i%2?3:1);
+    d += (10-sum%10)%10;
+    var inv=function(s){ return s.replace(/./g,function(c){ return c==='1'?'0':'1'; }); };
+    var bits='101';
+    for(i=1;i<7;i++) bits += P[+d[0]][i-1]==='L' ? L[+d[i]] : inv(L[+d[i]]).split('').reverse().join('');
+    bits += '01010';
+    for(i=7;i<13;i++) bits += inv(L[+d[i]]);
+    bits += '101';
+    var path='';
+    for(i=0;i<95;i++) if(bits[i]==='1') path += 'M'+i+' 0h1.02v40h-1.02z';
+    return {digits:d, svg:'<path fill="#0e1b33" d="'+path+'"/>'};
+  }
+
+  items.forEach(function(p){
+    var li=document.createElement('li'), b=document.createElement('button');
+    b.type='button'; b.className='item';
+    b.innerHTML='<span>'+p.name+'</span><span class="badge" hidden>Low</span><span class="value">Count</span>';
+    b.addEventListener('click',function(){ scan(p); });
+    p.el=b; li.appendChild(b); $('items').appendChild(li);
+  });
+
+  function show(p){
+    var code=ean(p.code);
+    items.forEach(function(q){
+      if (q===p) q.el.setAttribute('aria-current','true'); else q.el.removeAttribute('aria-current');
+    });
+    $('ean').innerHTML=code.svg; $('digits').textContent=code.digits;
+    $('pName').textContent=p.name; $('pLow').textContent='Warns at '+p.low;
+    $('pBadge').hidden=true;
+  }
+
+  function finish(p){
+    var low=p.n<=p.low;
+    p.el.classList.add('done');
+    p.el.querySelector('.value').textContent=p.n;
+    p.el.querySelector('.badge').hidden=!low;
+    $('pNum').textContent=p.n; $('pBadge').hidden=!low;
+    $('syncName').textContent=p.name;
+    document.querySelectorAll('.same').forEach(function(e){ e.textContent=p.n; });
+    if (p===coffee){
+      $('coffeeRow').classList.remove('waiting');
+      $('addCoffee').setAttribute('aria-disabled','true');
+      $('addCoffee').textContent='Ground coffee added';
+    }
+  }
+
+  function scan(p){
+    var k=0;
+    clearTimeout(timer);
+    show(p);
+    (function step(){
+      if (still.matches || k===p.n){
+        finish(p);
+        $('live').textContent=p.name+': '+p.n+' counted.'+(p.n<=p.low?' Low stock.':'');
+        return;
+      }
+      $('pNum').textContent=++k;
+      timer=setTimeout(step,160);
+    })();
+  }
+
+  show(tea); finish(tea);
+
+  $('addCoffee').addEventListener('click',function(){
+    if (this.getAttribute('aria-disabled')!=='true') scan(coffee);
+  });
+
+  document.querySelectorAll('.trial').forEach(function(form){
+    form.addEventListener('submit',function(e){
+      var input=form.querySelector('input'), msg=form.querySelector('.msg'), url=form.dataset.endpoint;
+      var ok=input.value.trim()!=='' && input.checkValidity();
+      input.setAttribute('aria-invalid',ok?'false':'true');
+      msg.classList.toggle('error',!ok);
+      if (!ok){ e.preventDefault(); msg.textContent='Enter an email address, like name@shop.co.uk.'; input.focus(); return; }
+      if (!url){ e.preventDefault(); msg.textContent='Sign-up isn\'t connected on this preview, so nothing was sent.'; return; }
+      msg.textContent='';
+      form.action=url;
+    });
+  });
+})();
+</script>
+</body>
+</html>

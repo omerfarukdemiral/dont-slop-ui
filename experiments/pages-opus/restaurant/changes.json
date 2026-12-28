@@ -1,0 +1,10 @@
+[
+  {"rule": 28, "change": "Removed the card around the floor plan and the outlines on ordinary buttons."},
+  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
+  {"rule": 26, "change": "On desktop, Add walk-in is now secondary, so seating the selected party stands out."},
+  {"rule": 24, "change": "Seated tables are now sage green, so cream no longer means both seated and primary."},
+  {"rule": 30, "change": "Booking times and group headings now line up with the Olmo name above."},
+  {"rule": 8, "change": "Every booking row now ends in a chevron showing that it opens."},
+  {"rule": 5, "change": "Removed the separate Late heading, since the yellow row already says 20 min late."},
+  {"rule": 2, "change": "Deleted the hints telling the host to tap a table or booking."}
+]

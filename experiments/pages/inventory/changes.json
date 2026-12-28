@@ -1,0 +1,10 @@
+[
+  {"rule": 19, "change": "Removed the three made-up stock panels with invented counts from the features."},
+  {"rule": 24, "change": "The trial section no longer has a full green background."},
+  {"rule": 14, "change": "Removed the small uppercase eyebrow labels above every heading."},
+  {"rule": 28, "change": "Steps and features lost their boxes; thin dividers now separate them."},
+  {"rule": 4, "change": "Headline now plainly reads Inventory software for small shops."},
+  {"rule": 29, "change": "The FAQ now uses the same full content width as other sections."},
+  {"rule": 17, "change": "Text now uses three font sizes: heading, body and small."},
+  {"rule": 11, "change": "Removed the glowing scan line and the phone's drop shadow."}
+]

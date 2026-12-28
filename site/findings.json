@@ -1,0 +1,62 @@
+{
+ "hero": "restaurant",
+ "rows": [
+  [
+   "words",
+   "Visible words"
+  ],
+  [
+   "fontSizes",
+   "Font sizes"
+  ],
+  [
+   "eyebrows",
+   "Small uppercase labels"
+  ],
+  [
+   "boxes",
+   "Bordered boxes"
+  ],
+  [
+   "pills",
+   "Coloured labels"
+  ],
+  [
+   "oddCharacters",
+   "Arrows, dashes, dots"
+  ]
+ ],
+ "pros": [
+  [
+   "Work screens",
+   "Bookings, shipments and candidates got easier to scan. Late guests, delayed trucks and people waiting for a reply are now the only things that stand out."
+  ],
+  [
+   "Invented content",
+   "On the Stockroom page the skill removed three stock panels with made-up counts. On the hiring page it removed a remote-work claim that was not in the brief."
+  ],
+  [
+   "Smaller models",
+   "Haiku 5.5 repeats the familiar habits, and the skill removes most of them. Small uppercase labels went from 55 on ten pages to none."
+  ]
+ ],
+ "cons": [
+  [
+   "Character",
+   "On landing pages it also removes what made them memorable. The Spanish school lost its serif type and warm background and now looks like any other page."
+  ],
+  [
+   "Stronger models",
+   "Opus 5.6 rarely made these mistakes on its own. There the skill mostly deleted custom illustration, so use it for review, not on every page."
+  ],
+  [
+   "Useful hints",
+   "Deleting text can go too far. The hotel checkout lost its note about the card security code, and the dental page lost its treatment descriptions."
+  ],
+  [
+   "Main action",
+   "The one-filled-button rule turned every Book class button in the gym timetable into an outline. They are now harder to spot."
+  ]
+ ],
+ "method": "One run per brief and model, no reruns. We tried four Claude models on two briefs and chose Haiku 5.5 for the examples because its pages showed the habits the rules describe. Haiku also got a second pass with screenshots, Opus did not. The model listed its own changes, and we removed one entry that did not hold up. Facts were searched for in the page source and text, so the count does not show how easy they are to find."
+}

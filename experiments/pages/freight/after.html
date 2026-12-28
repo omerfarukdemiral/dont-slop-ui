@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipments - Freight Ops</title>
+<style>
+  /* Type scale: 20px heading, 15px body, 13px small. Spacing in multiples of 4. */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --ink: #1b2430;
+    --ink-2: #4a5566;
+    --ink-3: #6b7585;
+    --line: #dfe3ea;
+    --line-2: #eceff3;
+    --accent: #1d4ed8;
+    --warn-bg: #fff3d6; --warn-ink: #8a5300;
+    --hold-bg: #fde6e4; --hold-ink: #9b2a20;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    background: #111a27; color: #e9edf3;
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-width: 0;
+  }
+  .brand { font-weight: 700; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 7px; background: #2f6bff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: none;
+  }
+
+  /* ---------- page ---------- */
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 20px; }
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 20px; margin: 0; line-height: 1.3; font-weight: 700; }
+
+  .search { position: relative; flex: 0 1 300px; min-width: 0; width: 100%; max-width: 300px; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 12px 0 36px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  }
+  .search input::placeholder { color: var(--ink-3); }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+    height: 36px; padding: 0 12px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center;
+  }
+  .chip .n { font-size: 13px; font-variant-numeric: tabular-nums; background: var(--line-2); border-radius: 999px; padding: 0 8px; color: var(--ink-2); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip[aria-pressed="true"] .n { background: rgba(255,255,255,.2); color: #fff; }
+
+  /* ---------- layout ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: stretch; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    min-width: 0; overflow: hidden;
+  }
+
+  /* ---------- list ---------- */
+  .list-head, .row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1.25fr) minmax(0, 1.5fr) minmax(0, 1fr) 104px 124px 16px;
+    gap: 12px; align-items: center; padding: 0 16px;
+  }
+  .list-head {
+    height: 40px; background: #f8f9fb; border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-3); font-weight: 600;
+  }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li + li { border-top: 1px solid var(--line-2); }
+  .row {
+    width: 100%; min-height: 60px; padding-top: 12px; padding-bottom: 12px;
+    background: none; border: 0; text-align: left; position: relative;
+  }
+  .row:hover { background: #f7f9fc; }
+  .row[aria-selected="true"] { background: #eef4ff; }
+
+  .c-ref { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .c-cust { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .c-route, .c-driver { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+  .c-eta { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-eta > span { display: block; }
+  .c-eta .muted { color: var(--ink-3); font-size: 13px; }
+  .c-status { justify-self: start; color: var(--ink-2); }
+  .c-chev { display: grid; place-items: center; color: var(--ink-3); }
+
+  .pill {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  }
+  .s-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .s-hold { background: var(--hold-bg); color: var(--hold-ink); }
+
+  .empty { padding: 32px 16px; text-align: center; color: var(--ink-3); }
+
+  /* ---------- detail ---------- */
+  .detail { position: sticky; top: 20px; }
+  .detail > .panel { height: 100%; }
+  .detail-inner { padding: 20px; }
+  .detail-empty { padding: 40px 20px; text-align: center; color: var(--ink-3); }
+  .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .d-status { margin-top: 8px; }
+  .d-title { margin: 0; font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+  .close {
+    display: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+    width: 40px; height: 40px; place-items: center; flex: none; padding: 0;
+  }
+  .alert {
+    margin: 16px 0 0; padding: 12px 16px; border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  .alert strong { display: block; margin-bottom: 4px; }
+  .alert.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .alert.hold { background: var(--hold-bg); color: var(--hold-ink); }
+
+  .facts { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .facts div { min-width: 0; }
+  .facts dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .facts dd { margin: 4px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .facts .full { grid-column: 1 / -1; }
+  .facts .late { color: var(--hold-ink); font-weight: 600; }
+
+  h3 { font-size: 13px; color: var(--ink-3); font-weight: 600; margin: 24px 0 8px; }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+  .timeline li { position: relative; padding: 0 0 16px 16px; overflow-wrap: anywhere; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -10px; top: 5px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface); border: 2px solid #9aa5b5;
+  }
+  .timeline li.hot::before { border-color: #c8443a; background: #c8443a; }
+  .timeline time { display: block; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .btn {
+    height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); font-weight: 600;
+  }
+  .btn:hover { background: #f5f7fa; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1941b8; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+    background: #111a27; color: #fff; padding: 10px 16px; border-radius: 8px;
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100vw - 40px);
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- up to 1280px: narrower columns, driver hidden in the list (still shown in details) ---------- */
+  @media (max-width: 1280px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+    .list-head, .row { grid-template-columns: 104px minmax(0, 1.2fr) minmax(0, 1.4fr) 104px 124px 16px; }
+    .c-driver, .list-head .h-driver { display: none; }
+  }
+  @media (max-width: 1180px) {
+    .list-head { display: none; }
+    .list-panel .list li + li { border-top: 1px solid var(--line-2); }
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto 16px;
+      grid-template-areas:
+        "ref    status chev"
+        "cust   cust   chev"
+        "route  route  chev"
+        "driver eta    chev";
+      gap: 4px 12px; padding: 14px 16px; min-height: 0;
+    }
+    .c-ref    { grid-area: ref; }
+    .c-status { grid-area: status; justify-self: end; }
+    .c-cust   { grid-area: cust; }
+    .c-route  { grid-area: route; }
+    .c-driver { display: block; grid-area: driver; }
+    .c-eta    { grid-area: eta; justify-self: end; text-align: right; }
+    .c-chev   { grid-area: chev; }
+  }
+
+  /* up to 859px: single column; detail becomes a full-screen sheet */
+  @media (max-width: 859px) {
+    .page-head { flex-direction: column; align-items: stretch; }
+    .chips { display: grid; grid-template-columns: 1fr 1fr; }
+    .chip { width: 100%; justify-content: center; }
+    .search { max-width: none; flex-basis: auto; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+
+    .detail {
+      display: none; position: fixed; inset: 0; z-index: 40; background: var(--surface);
+      overflow-y: auto; overscroll-behavior: contain; top: auto; scrollbar-width: thin;
+    }
+    .detail.open { display: block; }
+    .detail .panel { border: 0; border-radius: 0; min-height: 100%; }
+    .detail-inner { padding: 20px; }
+    .close { display: inline-grid; }
+    .detail-empty { display: none; }
+    .btn { flex: 1 1 auto; }
+  }
+  @media (max-width: 380px) {
+    .facts { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">F</span>
+    <span>Freight Ops</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>Shipments</h1>
+    <div class="search" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="q">Search shipments</label>
+      <input id="q" type="search" placeholder="Search ref, customer, driver, city" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="chips" role="group" aria-label="Filter shipments" id="chips"></div>
+
+  <div class="layout">
+    <section class="panel list-panel" aria-label="Shipment list">
+      <div class="list-head" aria-hidden="true">
+        <span>Ref</span><span>Customer</span><span>Route</span><span class="h-driver">Driver</span><span>ETA</span><span>Status</span>
+      </div>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <aside class="detail" id="detail" aria-label="Shipment details">
+      <div class="panel">
+        <div class="detail-empty" id="detail-empty">Select a shipment to see its details.</div>
+        <div class="detail-inner" id="detail-body" hidden></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- data ----------
+  var SHIPMENTS = [
+    { ref: "SF-24001", customer: "Northwind Foods", origin: "Hamburg", destination: "Vienna", driver: "Jan Kowalski",
+      eta: "14:20", status: "ontime",
+      events: [
+        { t: "06:10", text: "Loaded at Hamburg DC" },
+        { t: "11:45", text: "On schedule at Regensburg", ok: true }
+      ] },
+    { ref: "SF-24002", customer: "Atlas Pharma", origin: "Antwerp", destination: "Lyon", driver: "Sophie Laurent",
+      eta: "17:45", status: "ontime",
+      events: [
+        { t: "07:20", text: "Loaded at Antwerp cold store" },
+        { t: "12:05", text: "Temperature log normal, 2 to 8 degrees", ok: true }
+      ] },
+    { ref: "SF-24003", customer: "Brightline Retail", origin: "Gdańsk", destination: "Prague", driver: "Tomasz Nowak",
+      eta: "19:10", planned: "16:10", status: "delayed",
+      alert: { title: "Running 3 h late at the border", text: "Queue at the Bohumín crossing. Revised ETA 19:10. Confirm with the customer's receiving dock." },
+      events: [
+        { t: "05:30", text: "Departed Gdańsk depot" },
+        { t: "12:20", text: "Queued at Bohumín border crossing (+3 h)", hot: true },
+        { t: "12:40", text: "Revised ETA sent to Prague DC: 19:10", hot: true }
+      ] },
+    { ref: "SF-24004", customer: "Kestrel Auto Parts", origin: "Turin", destination: "Zurich", driver: "Luca Romano",
+      eta: "Not set", planned: "15:30", status: "customs",
+      alert: { title: "Waiting for customs papers", text: "Export declaration missing at Chiasso. Truck cannot cross until the broker files it." },
+      events: [
+        { t: "07:00", text: "Loaded at Turin plant" },
+        { t: "13:15", text: "Held at Chiasso customs: export declaration missing", hot: true }
+      ] },
+    { ref: "SF-24005", customer: "Verdant Produce", origin: "Valencia", destination: "Paris", driver: "Ana Ruiz",
+      eta: "09:30", status: "ontime",
+      events: [
+        { t: "18:00", text: "Loaded at Valencia packhouse" },
+        { t: "06:15", text: "Overnight rest completed", ok: true }
+      ] },
+    { ref: "SF-24006", customer: "Halden Steel", origin: "Ostrava", destination: "Bratislava", driver: "Petr Dvořák",
+      eta: "20:15", status: "ontime",
+      events: [
+        { t: "09:00", text: "Loaded at Ostrava mill" },
+        { t: "12:10", text: "On schedule at Žilina", ok: true }
+      ] },
+    { ref: "SF-24007", customer: "Oakfield Dairy", origin: "Ghent", destination: "Cologne", driver: "Lars Jensen",
+      eta: "15:00", status: "ontime",
+      events: [
+        { t: "08:40", text: "Loaded at Ghent dairy" },
+        { t: "11:55", text: "On schedule at Liège", ok: true }
+      ] },
+    { ref: "SF-24008", customer: "Summit Electronics", origin: "Madrid", destination: "Porto", driver: "Diego Álvarez",
+      eta: "13:40", status: "ontime",
+      events: [
+        { t: "06:30", text: "Loaded at Madrid warehouse" },
+        { t: "11:20", text: "On schedule at Salamanca", ok: true }
+      ] },
+    { ref: "SF-24009", customer: "Pinecrest Textiles", origin: "Milan", destination: "Zurich", driver: "Elena Russo",
+      eta: "08:55", status: "delivered",
+      events: [
+        { t: "05:10", text: "Loaded at Milan hub" },
+        { t: "08:55", text: "Delivered and signed by receiver", ok: true }
+      ] }
+  ];
+
+  var FILTERS = [
+    { id: "all", label: "All" },
+    { id: "attn", label: "Needs action" },
+    { id: "ontime", label: "On time" },
+    { id: "delivered", label: "Delivered" }
+  ];
+
+  var STATUS = {
+    ontime:    { label: "On time",      cls: "" },
+    delayed:   { label: "Delayed",      cls: "s-warn" },
+    customs:   { label: "Customs hold", cls: "s-hold" },
+    delivered: { label: "Delivered",    cls: "" }
+  };
+
+  var state = { filter: "all", query: "", selected: null };
+  var mobileQuery = window.matchMedia("(max-width: 859px)");
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    chips: $("chips"), q: $("q"), list: $("list"),
+    detail: $("detail"), empty: $("detail-empty"), body: $("detail-body"), toast: $("toast")
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function needsAction(s) { return s.status === "delayed" || s.status === "customs"; }
+  function rank(s) { return needsAction(s) ? 0 : (s.status === "ontime" ? 1 : 2); }
+  function find(ref) {
+    for (var i = 0; i < SHIPMENTS.length; i++) if (SHIPMENTS[i].ref === ref) return SHIPMENTS[i];
+    return null;
+  }
+  // Badge only for exceptions; normal states are plain text.
+  function statusHtml(s) {
+    var st = STATUS[s.status];
+    return st.cls ? '<span class="pill ' + st.cls + '">' + st.label + '</span>' : '<span>' + st.label + '</span>';
+  }
+  function resolveLabel(s) {
+    return s.status === "customs" ? "Mark papers received" : "Accept revised ETA";
+  }
+
+  // ---------- filtering ----------
+  function matchesFilter(s) {
+    if (state.filter === "attn") return needsAction(s);
+    if (state.filter === "ontime") return s.status === "ontime";
+    if (state.filter === "delivered") return s.status === "delivered";
+    return true;
+  }
+  function matchesQuery(s) {
+    if (!state.query) return true;
+    var hay = [s.ref, s.customer, s.origin, s.destination, s.driver].join(" ").toLowerCase();
+    return hay.indexOf(state.query) !== -1;
+  }
+  function visibleShipments() {
+    return SHIPMENTS
+      .filter(function (s) { return matchesFilter(s) && matchesQuery(s); })
+      .sort(function (a, b) { return rank(a) - rank(b); });
+  }
+
+  // ---------- render: chips ----------
+  function renderChips() {
+    el.chips.innerHTML = FILTERS.map(function (f) {
+      var n = SHIPMENTS.filter(function (s) {
+        return f.id === "all" ? true :
+               f.id === "attn" ? needsAction(s) :
+               f.id === "ontime" ? s.status === "ontime" : s.status === "delivered";
+      }).length;
+      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' +
+             (state.filter === f.id) + '">' + esc(f.label) +
+             ' <span class="n">' + n + '</span></button>';
+    }).join("");
+  }
+
+  // ---------- render: list ----------
+  function eta(s) {
+    if (s.status === "customs") return '<span>Not set</span><span class="muted">Planned ' + esc(s.planned) + '</span>';
+    return '<span>' + esc(s.eta) + '</span>';
+  }
+  function renderList() {
+    var items = visibleShipments();
+    if (!items.length) {
+      el.list.innerHTML = '<li class="empty">No shipments match this view.</li>';
+      return;
+    }
+    el.list.innerHTML = items.map(function (s) {
+      var st = STATUS[s.status];
+      var sel = state.selected === s.ref;
+      return '<li>' +
+        '<button type="button" class="row" data-ref="' + esc(s.ref) +
+        '" role="option" aria-selected="' + sel + '" aria-label="' + esc(s.ref + ', ' + s.customer + ', ' + st.label) + '">' +
+          '<span class="c-ref">' + esc(s.ref) + '</span>' +
+          '<span class="c-cust">' + esc(s.customer) + '</span>' +
+          '<span class="c-route">' + esc(s.origin) + ' to ' + esc(s.destination) + '</span>' +
+          '<span class="c-driver">' + esc(s.driver) + '</span>' +
+          '<span class="c-eta">' + eta(s) + '</span>' +
+          '<span class="c-status">' + statusHtml(s) + '</span>' +
+          '<span class="c-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>' +
+        '</button></li>';
+    }).join("");
+  }
+
+  // ---------- render: detail ----------
+  function renderDetail() {
+    var s = find(state.selected);
+    if (!s) {
+      el.body.hidden = true;
+      el.empty.style.display = "";
+      el.body.innerHTML = "";
+      return;
+    }
+    var alertHtml = "";
+    if (s.alert) {
+      alertHtml = '<div class="alert ' + (s.status === "customs" ? "hold" : "warn") + '" role="note">' +
+        '<strong>' + esc(s.alert.title) + '</strong>' + esc(s.alert.text) + '</div>';
+    }
+    var etaHtml = s.status === "delayed"
+      ? esc(s.eta) + ' <span class="late">(was ' + esc(s.planned) + ')</span>'
+      : s.status === "customs" ? 'Not set, planned ' + esc(s.planned)
+      : esc(s.eta);
+
+    var events = s.events.map(function (e) {
+      var cls = e.hot ? ' class="hot"' : "";
+      return '<li' + cls + '><time>' + esc(e.t) + '</time>' + esc(e.text) + '</li>';
+    }).join("");
+
+    var resolveBtn = needsAction(s)
+      ? '<button type="button" class="btn primary" data-act="resolve">' + resolveLabel(s) + '</button>'
+      : "";
+
+    el.empty.style.display = "none";
+    el.body.hidden = false;
+    el.body.innerHTML =
+      '<div class="d-top">' +
+        '<h2 class="d-title">' + esc(s.customer) + '</h2>' +
+        '<button type="button" class="close" data-act="close" aria-label="Close details">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="d-status">' + statusHtml(s) + '</div>' +
+      alertHtml +
+      '<dl class="facts">' +
+        '<div><dt>Reference</dt><dd>' + esc(s.ref) + '</dd></div>' +
+        '<div><dt>Driver</dt><dd>' + esc(s.driver) + '</dd></div>' +
+        '<div class="full"><dt>Route</dt><dd>' + esc(s.origin) + ' to ' + esc(s.destination) + '</dd></div>' +
+        '<div class="full"><dt>ETA</dt><dd>' + etaHtml + '</dd></div>' +
+      '</dl>' +
+      '<h3>Timeline</h3>' +
+      '<ol class="timeline">' + events + '</ol>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn" data-act="log">Log driver contact</button>' +
+        resolveBtn +
+      '</div>';
+  }
+
+  // ---------- actions ----------
+  function nowStamp() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.toast.classList.remove("show"); }, 2400);
+  }
+  function act(name) {
+    var s = find(state.selected);
+    if (!s) return;
+    if (name === "log") {
+      s.events.push({ t: nowStamp(), text: "Driver contacted by ops" });
+      toast("Driver contact logged on " + s.ref);
+    } else if (name === "resolve") {
+      var msg = s.status === "customs" ? "Customs papers received, cleared to proceed" : "Revised ETA accepted by customer";
+      s.status = "ontime";
+      if (s.eta === "Not set") s.eta = s.planned;
+      s.planned = null;
+      s.alert = null;
+      s.events.push({ t: nowStamp(), text: msg, ok: true });
+      toast(s.ref + " marked resolved");
+    }
+    refresh();
+  }
+
+  function refresh() {
+    renderChips();
+    renderList();
+    renderDetail();
+    el.detail.classList.toggle("open", !!state.selected && mobileQuery.matches);
+  }
+
+  function select(ref) {
+    state.selected = ref;
+    refresh();
+    if (mobileQuery.matches) {
+      el.detail.classList.add("open");
+      var c = el.detail.querySelector(".close");
+      if (c) c.focus();
+    }
+  }
+  function closeSheet(returnFocus) {
+    el.detail.classList.remove("open");
+    if (returnFocus && state.selected) {
+      var row = el.list.querySelector('[data-ref="' + state.selected + '"]');
+      if (row) row.focus();
+    }
+  }
+
+  // ---------- events ----------
+  el.chips.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filter]");
+    if (!b) return;
+    state.filter = b.getAttribute("data-filter");
+    refresh();
+  });
+  el.list.addEventListener("click", function (e) {
+    var row = e.target.closest("[data-ref]");
+    if (row) select(row.getAttribute("data-ref"));
+  });
+  el.body.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var a = b.getAttribute("data-act");
+    if (a === "close") closeSheet(true);
+    else act(a);
+  });
+  el.q.addEventListener("input", function () {
+    state.query = el.q.value.trim().toLowerCase();
+    renderList();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && el.detail.classList.contains("open")) closeSheet(true);
+  });
+  mobileQuery.addEventListener && mobileQuery.addEventListener("change", function () {
+    el.detail.classList.toggle("open", !!state.selected && mobileQuery.matches);
+    if (!mobileQuery.matches) el.detail.classList.remove("open");
+  });
+
+  // ---------- init ----------
+  // Desktop: preselect the first shipment that needs action so the panel is useful immediately.
+  var first = SHIPMENTS.filter(needsAction)[0];
+  state.selected = (!mobileQuery.matches && first) ? first.ref : null;
+  refresh();
+})();
+</script>
+</body>
+</html>

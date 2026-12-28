@@ -1,0 +1,8 @@
+{
+  "name": "dont-slop-ui",
+  "version": "1.0.0",
+  "description": "30 rules and a checklist that keep an interface from looking AI-generated.",
+  "author": { "name": "Ömer Faruk Demiral", "url": "https://ofd.works" },
+  "homepage": "https://dont-ui-slop.ofd.works",
+  "license": "MIT"
+}

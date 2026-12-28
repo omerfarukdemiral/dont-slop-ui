@@ -1,0 +1,10 @@
+[
+  {"rule": 5, "change": "Removed the dark facts strip, which repeated the course details."},
+  {"rule": 28, "change": "Removed card borders, shadows and dashed boxes; sections use spacing and dividers."},
+  {"rule": 21, "change": "Removed the drawn map; the address now appears as plain text."},
+  {"rule": 11, "change": "Removed the cream background, gradients and glows; the page is flat white."},
+  {"rule": 14, "change": "Removed the small uppercase labels above each heading."},
+  {"rule": 2, "change": "Removed level descriptions, teacher filler, the hero sentence and payment note."},
+  {"rule": 24, "change": "Removed coloured avatars and green panels; terracotta marks only actions and warnings."},
+  {"rule": 30, "change": "Aligned the desktop form in three columns that fill the page width."}
+]

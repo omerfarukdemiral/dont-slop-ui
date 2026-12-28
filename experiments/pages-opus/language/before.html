@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evening Spanish courses in Manchester | Calle School</title>
+<meta name="description" content="10-week evening Spanish courses at 22 Tib Street, Manchester. Beginner, Elementary and Intermediate, from 18 January 2027. £240 including the book.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --green: #0a4b3c;
+  --green-deep: #06332a;
+  --green-mid: #1c7a62;
+  --glaze: #f4faf7;
+  --tint: #e3efe9;
+  --pink: #f6a6b8;
+  --ink: #0d2a23;
+  --ink-soft: #3d5c53;
+  --rule: #b4cbc1;
+  --error: #a8183a;
+  --gutter: clamp(20px, 5vw, 72px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 400 1.1875rem/1.5 "Gill Sans", "Gill Sans Nova", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+}
+h1, h2, h3, p, dl, dd, ul, fieldset { margin: 0; padding: 0; }
+h1, h2 { font-weight: 600; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(2.125rem, 4vw, 3.25rem); line-height: 1.08; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--green-mid); outline-offset: 4px; }
+.top :focus-visible, .hero :focus-visible, footer :focus-visible { outline-color: var(--pink); }
+.option input:focus-visible { outline: 0; }
+.wrap { max-width: 1384px; margin: 0 auto; padding-inline: var(--gutter); }
+.defs { position: absolute; width: 0; height: 0; }
+
+.button {
+  display: inline-block;
+  padding: .8em 1.5em;
+  border: 0;
+  border-radius: 3px;
+  background: var(--pink);
+  color: var(--green-deep);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+.button:hover { background: #ffc3d0; }
+.button:active { background: #ee90a5; }
+
+/* Hero */
+.on-green { background: var(--green); color: var(--glaze); }
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 20px;
+}
+.brand { font-size: 1.5rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.top nav { display: flex; gap: 32px; }
+.top nav a { padding-block: 10px; text-decoration: none; white-space: nowrap; }
+.top nav a:hover { text-decoration: underline; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+  padding-block: clamp(32px, 5vw, 72px) clamp(56px, 7vw, 104px);
+}
+h1 { font-size: clamp(2.75rem, 4.9vw, 4.5rem); line-height: 1; }
+.hero-copy p { margin: 24px 0 32px; max-width: 30em; font-size: 1.375rem; line-height: 1.42; }
+
+.wall { display: grid; gap: 26px; list-style: none; }
+.night { display: block; text-decoration: none; }
+.night svg { display: block; width: 100%; height: auto; }
+.night .face { fill: var(--glaze); transition: fill .2s; }
+.night .letters {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 12.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.night:hover .face, .night:focus-visible .face { fill: var(--pink); }
+.grout { stroke: var(--green); stroke-width: 4; }
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding-top: 8px;
+}
+.caption b { font-weight: 600; }
+.night:hover .caption b { text-decoration: underline; }
+.few { color: var(--pink); font-weight: 600; }
+
+/* Level check */
+.levels { padding-block: clamp(64px, 8vw, 120px); }
+.levels > p { margin-top: 16px; max-width: 34em; color: var(--ink-soft); }
+.lines { list-style: none; margin-top: clamp(32px, 4vw, 56px); }
+.lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 16px clamp(32px, 6vw, 96px);
+  padding-block: clamp(24px, 3vw, 40px);
+  border-top: 1px solid var(--rule);
+}
+.spanish { font-size: clamp(1.625rem, 3vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+details { margin-top: 10px; color: var(--ink-soft); }
+summary {
+  width: fit-content;
+  padding-block: 8px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+.advice a { display: inline-block; padding-block: 8px; color: var(--green); font-weight: 600; }
+.advice a:hover { text-decoration-thickness: 2px; }
+
+/* Teachers */
+.teachers { background: var(--pink); color: var(--green-deep); }
+.teachers .wrap { padding-block: clamp(56px, 7vw, 104px); }
+.teachers h2 { font-size: clamp(2.5rem, 6.4vw, 5.75rem); line-height: 1; }
+.teachers p { margin-top: 24px; font-size: 1.375rem; }
+
+/* Reserve */
+.reserve { background: var(--tint); }
+.reserve .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 56px clamp(40px, 7vw, 112px);
+  align-items: start;
+  padding-block: clamp(64px, 8vw, 120px);
+}
+form { margin-top: 32px; }
+fieldset { min-width: 0; border: 0; }
+legend, .field label { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.options { border: 1px solid #6d8d81; border-radius: 3px; background: #fff; overflow: hidden; }
+.option {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: center;
+  padding: 16px 18px;
+  cursor: pointer;
+}
+.option + .option { border-top: 1px solid var(--rule); }
+.option:hover { background: #f3f9f6; }
+.option:has(:checked) { background: var(--green); color: var(--glaze); }
+.option:has(:focus-visible) { outline: 3px solid var(--green-mid); outline-offset: -3px; }
+.option:has(:checked:focus-visible) { outline-color: var(--pink); }
+.option input { width: 22px; height: 22px; margin: 0; accent-color: var(--green-mid); }
+.option:has(:checked) input { accent-color: var(--pink); }
+.option b { display: block; font-size: 1.3125rem; font-weight: 600; line-height: 1.25; }
+.left { color: var(--error); font-weight: 600; }
+.option:has(:checked) .left { color: var(--pink); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-block: 28px 32px; }
+.field label { display: block; }
+.field input {
+  width: 100%;
+  height: 54px;
+  padding: 0 14px;
+  border: 1px solid #6d8d81;
+  border-radius: 3px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.field input:focus-visible { outline-offset: 0; }
+[aria-invalid="true"] { border-color: var(--error) !important; }
+.error { margin-top: 6px; color: var(--error); }
+.reserve .button { background: var(--green); color: var(--glaze); }
+.reserve .button:hover { background: var(--green-mid); }
+.reserve .button:active { background: var(--green-deep); }
+
+.facts dl > div { padding-block: 14px; border-top: 1px solid var(--rule); }
+.facts dl > div:first-child { border-top: 0; padding-top: 0; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { font-size: 1.3125rem; line-height: 1.35; }
+.facts .price { font-size: 2.75rem; font-weight: 600; line-height: 1.1; }
+
+.done:focus { outline: 0; }
+.done p { margin-top: 18px; max-width: 32em; font-size: 1.3125rem; overflow-wrap: anywhere; }
+.done .preview { padding: 14px 18px; background: #fff; font-size: 1.125rem; }
+
+/* Footer */
+.strip { display: block; width: 100%; height: 72px; }
+footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: clamp(48px, 6vw, 80px);
+}
+address { font-style: normal; font-size: 1.375rem; line-height: 1.4; }
+address strong { display: block; font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -.012em; }
+
+@media (max-width: 960px) {
+  .hero, .reserve .wrap { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 24px; }
+}
+@media (max-width: 640px) {
+  .top { padding-block: 12px; }
+  .top nav a:not(:last-child) { display: none; }
+  .hero-copy p { margin: 18px 0 24px; font-size: 1.25rem; }
+  .wall { gap: 22px; }
+  .lines li, .fields { grid-template-columns: minmax(0, 1fr); }
+  .option { padding: 14px; }
+  .option .left { grid-column: 2; }
+  form .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hand-drawn tile lettering, so the signs look the same on every device -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="L" d="M36 24V76H67"/>
+    <path id="U" d="M31 24V57a19 19 0 0 0 38 0V24"/>
+    <path id="N" d="M31 76V24L69 76V24"/>
+    <path id="E" d="M67 24H35V76H67M35 50H61"/>
+    <path id="S" d="M66 33C62 26 56 24 50 24C40 24 34 30 34 37C34 52 67 47 67 63C67 71 60 76 50 76C42 76 36 73 32 66"/>
+    <path id="M" d="M27 76V24L50 58L73 24V76"/>
+    <path id="A" d="M28 76L50 24L72 76M36 59H64"/>
+    <path id="R" d="M35 76V24H52a14 14 0 0 1 0 28H35M52 52L68 76"/>
+    <path id="T" d="M29 24H71M50 24V76"/>
+    <path id="I" d="M50 24V76"/>
+    <path id="EA" d="M67 37H35V80H67M35 58H61M48 21L58 13"/>
+    <path id="C" d="M69 35A24 26 0 1 0 69 65"/>
+    <path id="O" d="M50 24a24 26 0 1 0 0 52a24 26 0 1 0 0-52z"/>
+    <g id="flower">
+      <path fill="#1c7a62" d="M0 0H100V100H0z"/>
+      <path fill="#f4faf7" d="M0 0H36A36 36 0 0 1 0 36zM100 0V36A36 36 0 0 1 64 0zM100 100H64A36 36 0 0 1 100 64zM0 100V64A36 36 0 0 1 36 100z"/>
+      <path fill="#f6a6b8" d="M50 12Q57 43 88 50Q57 57 50 88Q43 57 12 50Q43 43 50 12z"/>
+    </g>
+    <path id="grout" d="M100 0V100M200 0V100M300 0V100M400 0V100M500 0V100M600 0V100M700 0V100M800 0V100"/>
+    <pattern id="strip" width="72" height="72" patternUnits="userSpaceOnUse">
+      <g transform="scale(.72)"><use href="#flower"/><path d="M0 0V100" stroke="#0a4b3c" stroke-width="6"/></g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="on-green">
+  <header class="wrap top">
+    <a class="brand" href="#top" id="top">Calle School</a>
+    <nav aria-label="Main">
+      <a href="#levels">Find your level</a>
+      <a href="#where">Where we are</a>
+      <a href="#reserve">Reserve a place</a>
+    </nav>
+  </header>
+
+  <main>
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <h1>Evening Spanish courses in Manchester</h1>
+      <p>One evening a week for 10 weeks, 18:30 to 20:30, in a group of up to 12. £240, including the book.</p>
+      <a class="button" href="#reserve">Reserve a place</a>
+    </div>
+
+    <ul class="wall" aria-label="Choose your evening">
+      <li><a class="night" href="#reserve" data-level="beginner">
+        <svg viewBox="0 0 900 100" aria-hidden="true">
+          <path class="face" d="M0 0H500V100H0z"/>
+          <use href="#flower" x="500"/><use href="#flower" x="600"/><use href="#flower" x="700"/><use href="#flower" x="800"/>
+          <g class="letters"><use href="#L"/><use href="#U" x="100"/><use href="#N" x="200"/><use href="#E" x="300"/><use href="#S" x="400"/></g>
+          <use class="grout" href="#grout"/>
+        </svg>
+        <span class="caption"><span><b>Beginner</b>, Mondays from 18 January</span> <span class="few">3 places left</span></span>
+      </a></li>
+      <li><a class="night" href="#reserve" data-level="elementary">
+        <svg viewBox="0 0 900 100" aria-hidden="true">
+          <path class="face" d="M0 0H600V100H0z"/>
+          <use href="#flower" x="600"/><use href="#flower" x="700"/><use href="#flower" x="800"/>
+          <g class="letters"><use href="#M"/><use href="#A" x="100"/><use href="#R" x="200"/><use href="#T" x="300"/><use href="#E" x="400"/><use href="#S" x="500"/></g>
+          <use class="grout" href="#grout"/>
+        </svg>
+        <span class="caption"><span><b>Elementary</b>, Tuesdays from 19 January</span></span>
+      </a></li>
+      <li><a class="night" href="#reserve" data-level="intermediate">
+        <svg viewBox="0 0 900 100" aria-hidden="true">
+          <path class="face" d="M0 0H900V100H0z"/>
+          <g class="letters"><use href="#M"/><use href="#I" x="100"/><use href="#EA" x="200"/><use href="#R" x="300"/><use href="#C" x="400"/><use href="#O" x="500"/><use href="#L" x="600"/><use href="#E" x="700"/><use href="#S" x="800"/></g>
+          <use class="grout" href="#grout"/>
+        </svg>
+        <span class="caption"><span><b>Intermediate</b>, Wednesdays from 20 January</span></span>
+      </a></li>
+    </ul>
+  </section>
+
+  <div style="background:#fff;color:var(--ink)">
+  <section class="wrap levels" id="levels">
+    <h2>How far down can you read?</h2>
+    <p>Start at the top and stop at the first line you can’t follow. The level beside it is a good place to start.</p>
+    <ul class="lines">
+      <li>
+        <div>
+          <p class="spanish" lang="es">Los sábados voy al mercado con mi hermana.</p>
+          <details><summary>Show the English</summary>On Saturdays I go to the market with my sister.</details>
+        </div>
+        <div class="advice">
+          <p>Lost already? Start from the beginning.</p>
+          <a href="#reserve" data-level="beginner">Choose Beginner, Mondays</a>
+        </div>
+      </li>
+      <li>
+        <div>
+          <p class="spanish" lang="es">Cuando era pequeña, íbamos a la playa todos los veranos.</p>
+          <details><summary>Show the English</summary>When I was little, we used to go to the beach every summer.</details>
+        </div>
+        <div class="advice">
+          <p>Fine with the first line, stuck on this one?</p>
+          <a href="#reserve" data-level="elementary">Choose Elementary, Tuesdays</a>
+        </div>
+      </li>
+      <li>
+        <div>
+          <p class="spanish" lang="es">Si tuviera más tiempo, aprendería a cocinar como mi abuela.</p>
+          <details><summary>Show the English</summary>If I had more time, I’d learn to cook like my grandmother.</details>
+        </div>
+        <div class="advice">
+          <p>Got this far, with or without this one?</p>
+          <a href="#reserve" data-level="intermediate">Choose Intermediate, Wednesdays</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+  </div>
+
+  <section class="teachers">
+    <div class="wrap">
+      <h2>Your teachers are Lucía&nbsp;Romero and Diego&nbsp;Paz</h2>
+      <p>There are never more than 12 people in a group.</p>
+    </div>
+  </section>
+
+  <section class="reserve" id="reserve" style="color:var(--ink)">
+    <div class="wrap">
+      <div>
+        <div id="booking">
+          <h2>Reserve a place</h2>
+          <form id="form" method="post">
+            <fieldset id="level-group" aria-describedby="level-error">
+              <legend>Which course?</legend>
+              <div class="options">
+                <label class="option"><input type="radio" name="level" value="beginner" required>
+                  <span><b>Beginner</b>Mondays, starts 18 January 2027</span><span class="left">3 places left</span></label>
+                <label class="option"><input type="radio" name="level" value="elementary">
+                  <span><b>Elementary</b>Tuesdays, starts 19 January 2027</span></label>
+                <label class="option"><input type="radio" name="level" value="intermediate">
+                  <span><b>Intermediate</b>Wednesdays, starts 20 January 2027</span></label>
+              </div>
+              <p class="error" id="level-error" hidden>Choose a course.</p>
+            </fieldset>
+            <div class="fields">
+              <div class="field">
+                <label for="name">Your name</label>
+                <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+                <p class="error" id="name-error" hidden>Enter your name.</p>
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+                <p class="error" id="email-error" hidden>Enter an email address, like ana@example.com.</p>
+              </div>
+            </div>
+            <button class="button" type="submit">Reserve a place</button>
+            <p class="error" id="send-error" role="alert" hidden>That didn’t send. Check your connection and try again.</p>
+          </form>
+        </div>
+        <div class="done" id="done" tabindex="-1" hidden>
+          <h2 id="done-title"></h2>
+          <p id="done-text"></p>
+          <p class="preview" id="preview" hidden>Preview only: this form isn’t connected yet, so no reservation was sent.</p>
+        </div>
+      </div>
+
+      <aside class="facts" aria-label="Course details">
+        <dl>
+          <div><dt>Price per course</dt><dd class="price">£240</dd><dd>The book is included</dd></div>
+          <div><dt>Time</dt><dd>18:30 to 20:30, one evening a week</dd></div>
+          <div><dt>Length</dt><dd>10 weeks</dd></div>
+          <div><dt>Group</dt><dd>Up to 12 people</dd></div>
+          <div><dt>Place</dt><dd>22 Tib Street, Manchester M4 1LN</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+  </main>
+
+  <footer id="where">
+    <svg class="strip" aria-hidden="true"><rect width="100%" height="72" fill="url(#strip)"/></svg>
+    <div class="wrap">
+      <address><strong>22 Tib Street</strong>Calle School, Manchester M4 1LN</address>
+      <a class="button" href="#reserve">Reserve a place</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // Set this to the URL that receives reservations (POST, form data).
+  // While it is empty nothing is sent, and the confirmation says so.
+  var ENDPOINT = '';
+
+  var COURSES = {
+    beginner: 'Beginner course, Mondays from 18 January 2027',
+    elementary: 'Elementary course, Tuesdays from 19 January 2027',
+    intermediate: 'Intermediate course, Wednesdays from 20 January 2027'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), button = form.querySelector('button');
+  var radios = Array.from(form.elements.level);
+  form.noValidate = true;
+
+  // Links that name a course select it in the form.
+  document.querySelectorAll('[data-level]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      radios.forEach(function (r) { r.checked = r.value === link.dataset.level; });
+      $('level-error').hidden = true;
+    });
+  });
+
+  function check(input) {
+    input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.setAttribute('aria-invalid', String(!ok));
+    $(input.id + '-error').hidden = ok;
+    return ok;
+  }
+  [$('name'), $('email')].forEach(function (input) {
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true' && input.checkValidity()) {
+        input.setAttribute('aria-invalid', 'false');
+        $(input.id + '-error').hidden = true;
+      }
+    });
+  });
+  radios.forEach(function (r) {
+    r.addEventListener('change', function () { $('level-error').hidden = true; });
+  });
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var chosen = radios.find(function (r) { return r.checked; });
+    $('level-error').hidden = !!chosen;
+    var nameOk = check($('name')), emailOk = check($('email'));
+    if (!chosen) return radios[0].focus();
+    if (!nameOk) return $('name').focus();
+    if (!emailOk) return $('email').focus();
+
+    $('send-error').hidden = true;
+    if (ENDPOINT) {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        var response = await fetch(ENDPOINT, { method: 'POST', body: new FormData(form) });
+        if (!response.ok) throw new Error(response.status);
+      } catch (e) {
+        $('send-error').hidden = false;
+        return;
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Reserve a place';
+      }
+    }
+    $('done-title').textContent = 'Gracias, ' + $('name').value;
+    $('done-text').textContent = 'You asked for a place on the ' + COURSES[chosen.value] +
+      ', 18:30 to 20:30 at 22 Tib Street. Your email: ' + $('email').value + '.';
+    $('preview').hidden = !!ENDPOINT;
+    $('booking').hidden = true;
+    $('done').hidden = false;
+    $('done').focus();
+  });
+})();
+</script>
+</body>
+</html>

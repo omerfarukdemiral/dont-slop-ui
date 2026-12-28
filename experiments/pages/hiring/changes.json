@@ -1,0 +1,10 @@
+[
+  {"rule": 5, "change": "Header alert pills removed; row flags already show the same facts."},
+  {"rule": 6, "change": "Stage pills became plain text; only interview and waiting flags stay badges."},
+  {"rule": 28, "change": "AI summary no longer sits in a bordered box."},
+  {"rule": 19, "change": "Removed the subtitle, including the unverified remote-friendly claim."},
+  {"rule": 5, "change": "Removed the Jobs / Engineering breadcrumb above the title."},
+  {"rule": 18, "change": "Removed arrows and middle dots; commas now separate role, city and interview details."},
+  {"rule": 1, "change": "Selected row lost its coloured left stripe."},
+  {"rule": 14, "change": "Detail section labels are sentence case, not small uppercase."}
+]

@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.DS_Store
+dist/
+.tmp/
+.env*
+experiments/.pilot/
+experiments/**/*.png
+experiments/**/*.log.txt

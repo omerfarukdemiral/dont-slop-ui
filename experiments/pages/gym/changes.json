@@ -1,0 +1,10 @@
+[
+  {"rule": 26, "change": "Row booking buttons are outlined now, not filled orange."},
+  {"rule": 28, "change": "Removed the frames around the week picker, day tiles and class list."},
+  {"rule": 2, "change": "Removed the intro line, day summary and demo clock footnote."},
+  {"rule": 1, "change": "Removed the coloured stripes on the left of booked and running rows."},
+  {"rule": 24, "change": "Running class is no longer blue, and its badge is neutral grey."},
+  {"rule": 6, "change": "Finished classes show plain text in the action column, not a badge."},
+  {"rule": 23, "change": "Week range and day heading now share one spelled-out date format."},
+  {"rule": 30, "change": "Name, coach, length and places now start on one top line."}
+]

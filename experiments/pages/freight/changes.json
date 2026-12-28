@@ -1,0 +1,10 @@
+[
+  {"rule": 6, "change": "Status badges now appear only on delayed and customs shipments."},
+  {"rule": 28, "change": "On narrow screens, shipments form one divided list, not separate cards."},
+  {"rule": 5, "change": "Removed the summary sentence and header timestamp; counts stay on the filter chips."},
+  {"rule": 1, "change": "Removed the coloured left stripes from rows and the alert."},
+  {"rule": 8, "change": "Each shipment row now ends with a chevron showing it opens."},
+  {"rule": 16, "change": "Resolve buttons now read Accept revised ETA and Mark papers received."},
+  {"rule": 18, "change": "Replaced arrows, middle dots, dashes and degree signs with plain words."},
+  {"rule": 17, "change": "Cut text sizes to three: 20, 15 and 13 pixels."}
+]

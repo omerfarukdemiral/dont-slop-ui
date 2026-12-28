@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evening Spanish courses in Manchester | Calle School</title>
+<meta name="description" content="10-week evening Spanish courses at 22 Tib Street, Manchester. Beginner, Elementary and Intermediate, from 18 January 2027. £240 including the book.">
+<link rel="icon" href="data:,">
+<!-- Purpose: the visitor picks a course and reserves a place. -->
+<style>
+:root {
+  --action: #0a4b3c;       /* links, the selected course, the one filled button */
+  --action-hover: #1c7a62;
+  --ink: #0d2a23;
+  --ink-soft: #3d5c53;
+  --rule: #cddbd5;
+  --field: #6d8d81;
+  --hover: #f1f7f4;
+  --selected: #e6f1ec;
+  --tile: #cfe2d9;
+  --alert: #a8183a;        /* errors and the course that is nearly full */
+  --alert-bg: #fbe6eb;
+  /* Three text sizes: page heading, section heading, body */
+  --title: clamp(2.25rem, 3.4vw, 2.75rem);
+  --heading: 1.5rem;
+  --body: 1.125rem;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 400 var(--body)/1.5 "Gill Sans", "Gill Sans Nova", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+}
+h1, h2, p, dl, dd, ul, fieldset { margin: 0; padding: 0; }
+h1, h2 { font-weight: 600; text-wrap: balance; }
+h1 { font-size: var(--title); line-height: 1.1; letter-spacing: -.012em; }
+h2 { font-size: var(--heading); line-height: 1.3; }
+a { color: var(--action); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--action-hover); outline-offset: 4px; }
+.wrap { max-width: 1248px; margin: 0 auto; padding-inline: 24px; }
+.defs { position: absolute; width: 0; height: 0; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 16px; }
+.top a { padding-block: 8px; white-space: nowrap; }
+.brand { color: inherit; font-weight: 600; text-decoration: none; }
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 48px 80px;
+  align-items: start;
+  padding-block: 48px 80px;
+}
+
+/* Course facts */
+.facts { margin-top: 32px; }
+.facts div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; padding-block: 8px; }
+.facts dt { color: var(--ink-soft); }
+.facts b { font-weight: 600; }
+
+/* Reserve */
+#reserve { scroll-margin-top: 24px; }
+.form-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; }
+.form-head a { padding-block: 8px; }
+form { margin-top: 16px; }
+fieldset { min-width: 0; border: 0; }
+legend, .field label { display: block; padding: 0; margin-bottom: 8px; font-weight: 600; }
+/* The row background bleeds 12px so its text stays on the same left line as the headings */
+.options { margin-inline: -12px; }
+.option {
+  --row: #fff;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px 12px;
+  background: var(--row);
+  cursor: pointer;
+}
+.option + .option { border-top: 1px solid var(--rule); }
+.option:hover { --row: var(--hover); }
+.option:has(:checked) { --row: var(--selected); }
+.option:has(:focus-visible) { outline: 3px solid var(--action-hover); outline-offset: -3px; }
+.option input { width: 24px; height: 24px; margin: 0; accent-color: var(--action); }
+.option input:focus-visible { outline: 0; }
+.option b { font-weight: 600; }
+.option .date { display: block; }
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--alert-bg);
+  color: var(--alert);
+  font-weight: 600;
+}
+.sign { display: block; max-width: 100%; height: auto; }
+.sign .face { fill: var(--tile); }
+.sign .letters { fill: none; stroke: var(--ink); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+.sign .grout { stroke: var(--row); stroke-width: 7; }
+
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 8px; }
+.field input {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--field);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.field input:focus-visible { outline-offset: 0; }
+.field input[aria-invalid="true"] { border-color: var(--alert); }
+/* Always one line tall, so an error never pushes the form down */
+.error { min-height: 1.5em; margin-top: 4px; color: var(--alert); }
+
+.pay { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 16px; }
+.button {
+  min-width: 208px;
+  min-height: 56px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--action);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.button:hover { background: var(--action-hover); }
+.button:disabled { background: var(--ink-soft); cursor: default; }
+
+.done:focus { outline: 0; }
+.done p { margin-top: 16px; max-width: 34em; overflow-wrap: anywhere; }
+
+/* Level check */
+.levels { padding-block: 32px 80px; }
+.levels > p { margin-top: 8px; max-width: 38em; }
+.lines { list-style: none; margin-top: 24px; }
+.lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 8px 48px;
+  align-items: start;
+  padding-block: 24px;
+}
+.lines li + li { border-top: 1px solid var(--rule); }
+.spanish { font-size: var(--heading); line-height: 1.3; }
+details { margin-top: 4px; color: var(--ink-soft); }
+summary { width: fit-content; padding-block: 8px; cursor: pointer; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.lines li > a { justify-self: start; padding-block: 4px; font-weight: 600; }
+
+footer { border-top: 1px solid var(--rule); }
+footer .wrap { padding-block: 32px; }
+address { font-style: normal; }
+
+@media (max-width: 1080px) {
+  .main { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+}
+@media (max-width: 640px) {
+  .wrap { padding-inline: 20px; }
+  .main { gap: 40px; padding-block: 24px 56px; }
+  .facts { margin-top: 24px; }
+  .option { grid-template-columns: 24px minmax(0, 1fr); }
+  .sign { grid-column: 2; }
+  .fields, .lines li { grid-template-columns: minmax(0, 1fr); }
+  .button { width: 100%; }
+  .levels { padding-block: 16px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Rule 5 kept open on purpose: the tiled signs are the school's own street-sign
+     lettering and name each course's evening in Spanish. The flower tiles, which
+     said nothing, are gone. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="L" d="M36 24V76H67"/>
+    <path id="U" d="M31 24V57a19 19 0 0 0 38 0V24"/>
+    <path id="N" d="M31 76V24L69 76V24"/>
+    <path id="E" d="M67 24H35V76H67M35 50H61"/>
+    <path id="S" d="M66 33C62 26 56 24 50 24C40 24 34 30 34 37C34 52 67 47 67 63C67 71 60 76 50 76C42 76 36 73 32 66"/>
+    <path id="M" d="M27 76V24L50 58L73 24V76"/>
+    <path id="A" d="M28 76L50 24L72 76M36 59H64"/>
+    <path id="R" d="M35 76V24H52a14 14 0 0 1 0 28H35M52 52L68 76"/>
+    <path id="T" d="M29 24H71M50 24V76"/>
+    <path id="I" d="M50 24V76"/>
+    <path id="EA" d="M67 37H35V80H67M35 58H61M48 21L58 13"/>
+    <path id="C" d="M69 35A24 26 0 1 0 69 65"/>
+    <path id="O" d="M50 24a24 26 0 1 0 0 52a24 26 0 1 0 0-52z"/>
+    <path id="grout" d="M100 0V100M200 0V100M300 0V100M400 0V100M500 0V100M600 0V100M700 0V100M800 0V100"/>
+  </defs>
+</svg>
+
+<header class="wrap top">
+  <a class="brand" href="#top" id="top">Calle School</a>
+  <a href="#reserve">Reserve a place</a>
+</header>
+
+<main>
+  <div class="wrap main">
+    <div>
+      <h1>Evening Spanish courses in Manchester</h1>
+      <dl class="facts">
+        <div><dt>Price</dt><dd><b>£240</b> per course, including the book</dd></div>
+        <div><dt>Time</dt><dd>18:30 to 20:30, one evening a week</dd></div>
+        <div><dt>Length</dt><dd>10 weeks</dd></div>
+        <div><dt>Group</dt><dd>Up to 12 people</dd></div>
+        <div><dt>Teachers</dt><dd>Lucía Romero and Diego Paz</dd></div>
+        <div><dt>Address</dt><dd>22 Tib Street, Manchester M4 1LN</dd></div>
+      </dl>
+    </div>
+
+    <section id="reserve" aria-label="Reserve a place">
+      <div id="booking">
+        <div class="form-head">
+          <h2>Reserve a place</h2>
+          <a href="#levels">Find your level</a>
+        </div>
+        <form id="form" method="post">
+          <fieldset aria-describedby="level-error">
+            <legend>Course</legend>
+            <div class="options">
+              <label class="option">
+                <input type="radio" name="level" value="beginner" required>
+                <span><b>Beginner</b> <span class="badge">3 places left</span><span class="date">Mondays, starts 18 January 2027</span></span>
+                <svg class="sign" width="140" height="28" viewBox="0 0 500 100" aria-hidden="true">
+                  <path class="face" d="M0 0H500V100H0z"/>
+                  <g class="letters"><use href="#L"/><use href="#U" x="100"/><use href="#N" x="200"/><use href="#E" x="300"/><use href="#S" x="400"/></g>
+                  <use class="grout" href="#grout"/>
+                </svg>
+              </label>
+              <label class="option">
+                <input type="radio" name="level" value="elementary">
+                <span><b>Elementary</b><span class="date">Tuesdays, starts 19 January 2027</span></span>
+                <svg class="sign" width="168" height="28" viewBox="0 0 600 100" aria-hidden="true">
+                  <path class="face" d="M0 0H600V100H0z"/>
+                  <g class="letters"><use href="#M"/><use href="#A" x="100"/><use href="#R" x="200"/><use href="#T" x="300"/><use href="#E" x="400"/><use href="#S" x="500"/></g>
+                  <use class="grout" href="#grout"/>
+                </svg>
+              </label>
+              <label class="option">
+                <input type="radio" name="level" value="intermediate">
+                <span><b>Intermediate</b><span class="date">Wednesdays, starts 20 January 2027</span></span>
+                <svg class="sign" width="252" height="28" viewBox="0 0 900 100" aria-hidden="true">
+                  <path class="face" d="M0 0H900V100H0z"/>
+                  <g class="letters"><use href="#M"/><use href="#I" x="100"/><use href="#EA" x="200"/><use href="#R" x="300"/><use href="#C" x="400"/><use href="#O" x="500"/><use href="#L" x="600"/><use href="#E" x="700"/><use href="#S" x="800"/></g>
+                  <use class="grout" href="#grout"/>
+                </svg>
+              </label>
+            </div>
+            <p class="error" id="level-error"></p>
+          </fieldset>
+          <div class="fields">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+              <p class="error" id="name-error"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+              <p class="error" id="email-error"></p>
+            </div>
+          </div>
+          <!-- The price is repeated here because it belongs next to the button that commits to it -->
+          <div class="pay">
+            <button class="button" type="submit">Reserve a place</button>
+            <p>£240, including the book</p>
+          </div>
+          <p class="error" id="send-error" role="alert"></p>
+        </form>
+      </div>
+      <div class="done" id="done" tabindex="-1" hidden>
+        <h2 id="done-title"></h2>
+        <p id="done-text"></p>
+        <p id="preview" hidden>This form is not connected yet, so the school has not received your details.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap levels" id="levels">
+    <h2>Find your level</h2>
+    <p>Read from the top. Choose the course beside the first sentence you cannot follow. If you can follow all three, choose Intermediate.</p>
+    <ul class="lines">
+      <li>
+        <div>
+          <p class="spanish" lang="es">Los sábados voy al mercado con mi hermana.</p>
+          <details><summary>Show the English</summary>On Saturdays I go to the market with my sister.</details>
+        </div>
+        <a href="#reserve" data-level="beginner">Choose Beginner</a>
+      </li>
+      <li>
+        <div>
+          <p class="spanish" lang="es">Cuando era pequeña, íbamos a la playa todos los veranos.</p>
+          <details><summary>Show the English</summary>When I was little, we used to go to the beach every summer.</details>
+        </div>
+        <a href="#reserve" data-level="elementary">Choose Elementary</a>
+      </li>
+      <li>
+        <div>
+          <p class="spanish" lang="es">Si tuviera más tiempo, aprendería a cocinar como mi abuela.</p>
+          <details><summary>Show the English</summary>If I had more time, I would learn to cook like my grandmother.</details>
+        </div>
+        <a href="#reserve" data-level="intermediate">Choose Intermediate</a>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <address>Calle School, 22 Tib Street, Manchester M4 1LN</address>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Set this to the URL that receives reservations (POST, form data).
+  // While it is empty nothing is sent, and the confirmation says so.
+  var ENDPOINT = '';
+
+  var COURSES = {
+    beginner: 'Beginner course, Mondays, starts 18 January 2027',
+    elementary: 'Elementary course, Tuesdays, starts 19 January 2027',
+    intermediate: 'Intermediate course, Wednesdays, starts 20 January 2027'
+  };
+  var MESSAGES = {
+    level: 'Choose a course.',
+    name: 'Enter your name.',
+    email: 'Enter a valid email address.',
+    send: 'Not sent. Check your connection and try again.'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), button = form.querySelector('button');
+  var radios = Array.from(form.elements.level);
+  form.noValidate = true;
+
+  function showError(key, show) {
+    $(key + '-error').textContent = show ? MESSAGES[key] : '';
+  }
+
+  // Links that name a course select it in the form.
+  document.querySelectorAll('[data-level]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      radios.forEach(function (r) { r.checked = r.value === link.dataset.level; });
+      showError('level', false);
+    });
+  });
+
+  function check(input) {
+    input.value = input.value.trim();
+    var ok = input.checkValidity();
+    input.setAttribute('aria-invalid', String(!ok));
+    showError(input.id, !ok);
+    return ok;
+  }
+  [$('name'), $('email')].forEach(function (input) {
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true' && input.checkValidity()) {
+        input.setAttribute('aria-invalid', 'false');
+        showError(input.id, false);
+      }
+    });
+  });
+  radios.forEach(function (r) {
+    r.addEventListener('change', function () { showError('level', false); });
+  });
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var chosen = radios.find(function (r) { return r.checked; });
+    showError('level', !chosen);
+    var nameOk = check($('name')), emailOk = check($('email'));
+    if (!chosen) return radios[0].focus();
+    if (!nameOk) return $('name').focus();
+    if (!emailOk) return $('email').focus();
+
+    showError('send', false);
+    if (ENDPOINT) {
+      button.disabled = true;
+      button.textContent = 'Sending';
+      try {
+        var response = await fetch(ENDPOINT, { method: 'POST', body: new FormData(form) });
+        if (!response.ok) throw new Error(response.status);
+      } catch (e) {
+        showError('send', true);
+        return;
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Reserve a place';
+      }
+    }
+    $('done-title').textContent = ENDPOINT ? 'Reservation request sent' : 'Preview only, no reservation sent';
+    $('done-text').textContent = COURSES[chosen.value] +
+      ', 18:30 to 20:30 at 22 Tib Street. Name: ' + $('name').value + '. Email: ' + $('email').value + '.';
+    $('preview').hidden = !!ENDPOINT;
+    $('booking').hidden = true;
+    $('done').hidden = false;
+    $('done').focus();
+  });
+})();
+</script>
+</body>
+</html>

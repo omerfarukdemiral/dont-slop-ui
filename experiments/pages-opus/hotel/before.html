@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for your stay – Hotel Miramar, Porto</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --cobalt: #163d8c;
+    --cobalt-deep: #0f2d6b;
+    --cobalt-line: #5475b8;
+    --on-cobalt: #ffffff;
+    --on-cobalt-soft: #cfdcf5;
+    --glaze-yellow: #f3c13a;
+    --ink: #14203a;
+    --ink-soft: #51607c;
+    --field-line: #7d8aa3;
+    --rule: #d8dfeb;
+    --error: #b0221c;
+    --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f3f7fd'/%3E%3Cg fill='none' stroke='%232a5dbd' stroke-width='4'%3E%3Ccircle r='21'/%3E%3Ccircle cx='80' r='21'/%3E%3Ccircle cy='80' r='21'/%3E%3Ccircle cx='80' cy='80' r='21'/%3E%3C/g%3E%3Cg fill='%232a5dbd'%3E%3Ccircle r='11'/%3E%3Ccircle cx='80' r='11'/%3E%3Ccircle cy='80' r='11'/%3E%3Ccircle cx='80' cy='80' r='11'/%3E%3C/g%3E%3Cdefs%3E%3Cg id='q'%3E%3Cpath d='M40 40C27 32 29 18 40 7C51 18 53 32 40 40Z' fill='%232a5dbd'/%3E%3Cpath d='M40 32C36 27 37 21 40 16C43 21 44 27 40 32Z' fill='%23f3f7fd'/%3E%3Cpath d='M42 38C44 28 50 22 59 21C58 30 52 36 42 38Z' fill='%238fb0e8'/%3E%3C/g%3E%3C/defs%3E%3Cuse xlink:href='%23q'/%3E%3Cuse xlink:href='%23q' transform='rotate(90 40 40)'/%3E%3Cuse xlink:href='%23q' transform='rotate(180 40 40)'/%3E%3Cuse xlink:href='%23q' transform='rotate(270 40 40)'/%3E%3Ccircle cx='40' cy='40' r='5.5' fill='%23f3c13a'/%3E%3C/svg%3E");
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 400 1rem/1.5 "Avenir Next", Avenir, "Segoe UI", "Noto Sans", Ubuntu, sans-serif;
+  }
+  h1, h2, p, dl, dd, ol, fieldset { margin: 0; padding: 0; }
+  fieldset { border: 0; min-width: 0; }
+
+  /* ---------- Stay ---------- */
+  .stay {
+    background: var(--cobalt);
+    color: var(--on-cobalt);
+    padding: 1.5rem 1.25rem 1.75rem;
+  }
+  .hotel { font-size: 1.75rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; }
+  .room { margin-top: .4rem; color: var(--on-cobalt-soft); }
+
+  .nights {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 1.25rem;
+  }
+  .nights li { font-size: .9375rem; font-weight: 500; }
+  .nights li::before {
+    content: "";
+    display: block;
+    height: 54px;
+    margin-bottom: .4rem;
+    background: var(--tile) 0 0 / 54px 54px round;
+  }
+
+  .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .dates dt { font-size: .875rem; color: var(--on-cobalt-soft); }
+  .dates dd { font-weight: 600; }
+
+  .price {
+    margin-top: 1.125rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--cobalt-line);
+    font-variant-numeric: tabular-nums;
+  }
+  .price div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .price div + div { margin-top: .25rem; }
+  .price .total { margin-top: .625rem; font-weight: 600; }
+  .price .total dd { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.01em; }
+
+  .cancel { margin-top: 1rem; font-weight: 500; color: var(--glaze-yellow); }
+
+  /* ---------- Form ---------- */
+  .checkout { padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+  h1:focus { outline: none; }
+  .group { margin-top: 1.75rem; }
+  .group + .group { margin-top: 2.25rem; }
+  legend { padding: 0; margin-bottom: 1rem; font-size: 1.1875rem; font-weight: 600; }
+
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem 1rem; }
+  .field { grid-column: 1 / -1; min-width: 0; }
+  .field.half { grid-column: auto; }
+  label { display: block; margin-bottom: .375rem; font-weight: 500; }
+
+  .control { position: relative; }
+  input, select {
+    display: block;
+    width: 100%;
+    height: 3.25rem;
+    padding: 0 .875rem;
+    border: 1px solid var(--field-line);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input::placeholder { color: #68758e; opacity: 1; }
+  input:hover, select:hover { border-color: var(--ink); }
+  input:focus, select:focus {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 0;
+    border-color: var(--cobalt);
+  }
+  [aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+  select { padding-right: 2.75rem; text-overflow: ellipsis; }
+  .chevron {
+    position: absolute; right: 1rem; top: 50%;
+    width: 14px; height: 9px; margin-top: -4px;
+    pointer-events: none;
+  }
+  #card { padding-right: 6.75rem; }
+  .num { font-variant-numeric: tabular-nums; }
+  .brand {
+    position: absolute; right: .875rem; top: 0;
+    line-height: 3.25rem; font-size: .9375rem; font-weight: 600; color: var(--cobalt);
+    pointer-events: none;
+  }
+  .hint { margin-top: .375rem; font-size: .875rem; color: var(--ink-soft); }
+  .error { margin-top: .375rem; font-size: .9375rem; line-height: 1.4; font-weight: 500; color: var(--error); }
+  .error:empty { display: none; }
+
+  .failure {
+    margin-top: 1.75rem;
+    padding: .875rem 1rem;
+    border: 1px solid var(--error);
+    border-radius: 4px;
+    background: #fdf3f2;
+    color: #8c1813;
+    font-weight: 500;
+  }
+  .pay {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    margin-top: 1.75rem;
+    padding: .75rem 1.5rem;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cobalt);
+    color: #fff;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .pay:hover { background: var(--cobalt-deep); }
+  .pay:active { background: #0a2150; }
+  .pay:focus-visible { outline: 3px solid var(--glaze-yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+  .pay[aria-disabled="true"] { background: var(--ink-soft); cursor: progress; }
+  .after { margin-top: .75rem; font-size: .9375rem; color: var(--ink-soft); }
+
+  /* ---------- Paid ---------- */
+  .receipt { margin-top: 1.75rem; border-top: 1px solid var(--rule); }
+  .receipt div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: .875rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .receipt dt { color: var(--ink-soft); }
+  .receipt dd { font-weight: 500; overflow-wrap: anywhere; }
+
+  @media (min-width: 600px) and (max-width: 959px) {
+    .stay, .checkout { padding-left: max(2rem, calc(50% - 300px)); padding-right: max(2rem, calc(50% - 300px)); }
+  }
+
+  @media (min-width: 960px) {
+    main { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); min-height: 100vh; }
+    .stay { grid-column: 2; grid-row: 1; padding: 0; }
+    .stay-inner { position: sticky; top: 0; max-width: 34rem; padding: 3.5rem clamp(2rem, 5vw, 4.5rem); }
+    .checkout {
+      grid-column: 1; grid-row: 1;
+      justify-self: end;
+      width: 100%;
+      max-width: calc(37rem + clamp(2rem, 6vw, 6rem) + 2rem);
+      padding: 3.5rem clamp(2rem, 6vw, 6rem) 4rem 2rem;
+    }
+    .hotel { font-size: 2.75rem; line-height: 1.08; letter-spacing: -0.025em; }
+    .room { font-size: 1.125rem; margin-top: .75rem; }
+    .nights { margin-top: 2rem; }
+    .nights li::before { height: 124px; background-size: 62px 62px; margin-bottom: .5rem; }
+    .dates { margin-top: 1.5rem; }
+    .dates dd { font-size: 1.125rem; }
+    .price { margin-top: 1.75rem; padding-top: 1.5rem; }
+    .price .total { margin-top: 1rem; }
+    .price .total dd { font-size: 2.25rem; }
+    .cancel { margin-top: 1.5rem; }
+    h1 { font-size: 2rem; }
+    .email, .phone { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="stay" aria-labelledby="hotel">
+    <div class="stay-inner">
+      <h2 class="hotel" id="hotel">Hotel Miramar, Porto</h2>
+      <p class="room">Double room with river view, 2 adults</p>
+
+      <ol class="nights" aria-label="3 nights">
+        <li>Fri 12</li>
+        <li>Sat 13</li>
+        <li>Sun 14</li>
+      </ol>
+
+      <dl class="dates">
+        <div><dt>Check-in</dt><dd>12 March 2027</dd></div>
+        <div><dt>Check-out</dt><dd>15 March 2027</dd></div>
+      </dl>
+
+      <dl class="price">
+        <div><dt>3 nights at €128.00</dt><dd>€384.00</dd></div>
+        <div><dt>City tax</dt><dd>€12.00</dd></div>
+        <div class="total"><dt id="total-label">Total</dt><dd>€396.00</dd></div>
+      </dl>
+
+      <p class="cancel">Free cancellation until 10 March 2027</p>
+    </div>
+  </section>
+
+  <section class="checkout" aria-labelledby="title">
+    <h1 id="title" tabindex="-1">Your details and payment</h1>
+
+    <form id="form" method="post" novalidate>
+      <fieldset class="group">
+        <legend>Guest</legend>
+        <div class="fields">
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" required aria-describedby="name-error">
+            <p class="error" id="name-error"></p>
+          </div>
+          <div class="field email">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required aria-describedby="email-error">
+            <p class="error" id="email-error"></p>
+          </div>
+          <div class="field phone">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-hint phone-error">
+            <p class="error" id="phone-error"></p>
+            <p class="hint" id="phone-hint">With country code, like +351</p>
+          </div>
+          <div class="field">
+            <label for="arrival">Arrival time on 12 March</label>
+            <div class="control">
+              <select id="arrival" name="arrival" required aria-describedby="arrival-error">
+                <option value="">Choose a time</option>
+                <option>Before 12:00</option>
+                <option>12:00 to 14:00</option>
+                <option>14:00 to 16:00</option>
+                <option>16:00 to 18:00</option>
+                <option>18:00 to 20:00</option>
+                <option>20:00 to 22:00</option>
+                <option>22:00 to midnight</option>
+                <option>After midnight</option>
+                <option>Not sure yet</option>
+              </select>
+              <svg class="chevron" viewBox="0 0 14 9" fill="none" stroke="#14203a" stroke-width="2" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg>
+            </div>
+            <p class="error" id="arrival-error"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Card</legend>
+        <div class="fields">
+          <div class="field">
+            <label for="card">Card number</label>
+            <div class="control">
+              <input class="num" id="card" name="card" type="text" inputmode="numeric" autocomplete="cc-number" required aria-describedby="card-error">
+              <span class="brand" id="brand" aria-hidden="true"></span>
+            </div>
+            <p class="error" id="card-error"></p>
+          </div>
+          <div class="field half">
+            <label for="expiry">Expiry date</label>
+            <input class="num" id="expiry" name="expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" required aria-describedby="expiry-error">
+            <p class="error" id="expiry-error"></p>
+          </div>
+          <div class="field half">
+            <label for="cvc">Security code</label>
+            <input class="num" id="cvc" name="cvc" type="text" inputmode="numeric" autocomplete="cc-csc" required aria-describedby="cvc-hint cvc-error">
+            <p class="error" id="cvc-error"></p>
+            <p class="hint" id="cvc-hint">3 digits, on the back</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div id="failure-region" role="alert"></div>
+      <button class="pay" id="pay" type="submit">Pay €396.00</button>
+      <p class="after">You can cancel free of charge until 10 March 2027.</p>
+    </form>
+
+    <div id="paid" hidden>
+      <dl class="receipt">
+        <div><dt>Guest</dt><dd id="r-name"></dd></div>
+        <div><dt>Email</dt><dd id="r-email"></dd></div>
+        <div><dt>Phone</dt><dd id="r-phone"></dd></div>
+        <div><dt>Arrival</dt><dd id="r-arrival"></dd></div>
+        <div><dt>Paid</dt><dd id="r-card"></dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var digits = function (s) { return s.replace(/\D/g, ''); };
+  var form = $('form'), payButton = $('pay'), failure = $('failure-region');
+  var ids = ['name', 'email', 'phone', 'arrival', 'card', 'expiry', 'cvc'];
+  var busy = false;
+
+  /* Replace this with the real payment provider call.
+     Resolve on success, reject with an Error whose message is shown to the guest.
+     Demo: 4000 0000 0000 0002 is declined, any other valid number succeeds. */
+  function submitPayment(details) {
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () {
+        if (details.card === '4000000000000002') {
+          reject(new Error('Your card was declined and you have not been charged. Try another card or contact your bank.'));
+        } else {
+          resolve();
+        }
+      }, 1400);
+    });
+  }
+
+  function brandOf(n) {
+    if (/^3[47]/.test(n)) return 'Amex';
+    if (/^4/.test(n)) return 'Visa';
+    if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(n)) return 'Mastercard';
+    return '';
+  }
+
+  function luhn(n) {
+    var sum = 0;
+    for (var i = 0; i < n.length; i++) {
+      var d = +n[n.length - 1 - i];
+      if (i % 2) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+    }
+    return sum % 10 === 0;
+  }
+
+  var check = {
+    name: function (v) { return v.trim().length > 1 ? '' : 'Enter the guest’s full name.'; },
+    email: function (v) {
+      if (!v.trim()) return 'Enter an email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Check the email address. It should look like name@example.com.';
+    },
+    phone: function (v) {
+      if (!v.trim()) return 'Enter a phone number.';
+      var n = digits(v).length;
+      return n >= 7 && n <= 17 && /^[\d\s()+.\-\/]+$/.test(v.trim()) ? '' : 'Check the phone number. It looks incomplete or has extra characters.';
+    },
+    arrival: function (v) { return v ? '' : 'Choose an arrival time, or “Not sure yet”.'; },
+    card: function (v) {
+      var n = digits(v), b = brandOf(n);
+      if (!n) return 'Enter the card number.';
+      var short = b === 'Amex' ? n.length !== 15 : b === 'Mastercard' ? n.length !== 16 : n.length < 13;
+      if (short) return 'The card number is incomplete.';
+      return luhn(n) ? '' : 'Check the card number. One of the digits looks wrong.';
+    },
+    expiry: function (v) {
+      var n = digits(v);
+      if (!n) return 'Enter the expiry date.';
+      if (n.length !== 4) return 'Use month and year, like 08 / 29.';
+      var m = +n.slice(0, 2), y = 2000 + +n.slice(2);
+      if (m < 1 || m > 12) return 'The month should be 01 to 12.';
+      return new Date(y, m, 1) > new Date() ? '' : 'This card has expired.';
+    },
+    cvc: function (v) {
+      var need = brandOf(digits($('card').value)) === 'Amex' ? 4 : 3;
+      if (!v) return 'Enter the security code.';
+      return digits(v).length === need ? '' : 'The code should be ' + need + ' digits.';
+    }
+  };
+
+  function validate(id) {
+    var el = $(id), message = check[id](el.value);
+    $(id + '-error').textContent = message;
+    if (message) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+    return !message;
+  }
+
+  /* Reformat while keeping the caret after the same digit. */
+  function reformat(el, format) {
+    var raw = el.value, out = format(raw);
+    if (out === raw) return;
+    var atEnd = el.selectionStart === raw.length;
+    var before = digits(raw.slice(0, el.selectionStart)).length;
+    el.value = out;
+    if (document.activeElement !== el) return;
+    var pos = 0;
+    if (atEnd) pos = out.length;
+    else for (var seen = 0; pos < out.length && seen < before; pos++) if (/\d/.test(out[pos])) seen++;
+    el.setSelectionRange(pos, pos);
+  }
+
+  function formatCard(raw) {
+    var n = digits(raw), b = brandOf(n);
+    if (b === 'Amex') {
+      n = n.slice(0, 15);
+      return [n.slice(0, 4), n.slice(4, 10), n.slice(10)].filter(Boolean).join(' ');
+    }
+    return (n.slice(0, b === 'Mastercard' ? 16 : 19).match(/.{1,4}/g) || []).join(' ');
+  }
+
+  function formatExpiry(raw) {
+    var n = digits(raw);
+    if (/^[2-9]/.test(n) || /^\s*[1-9]\s*[\/\-]/.test(raw)) n = '0' + n;
+    if (n.slice(2, 4) === '20' && n.length > 4) {       /* four-digit year, typed or autofilled */
+      n = n.slice(0, 6);
+      if (n.length === 6) n = n.slice(0, 2) + n.slice(4);
+    } else n = n.slice(0, 4);
+    return n.length > 2 ? n.slice(0, 2) + ' / ' + n.slice(2) : n;
+  }
+
+  $('card').addEventListener('input', function () {
+    reformat(this, formatCard);
+    var b = brandOf(digits(this.value));
+    $('brand').textContent = b;
+    $('cvc-hint').textContent = b === 'Amex' ? '4 digits, on the front' : '3 digits, on the back';
+    if ($('cvc').value) validateIfFlagged('cvc');
+  });
+  $('expiry').addEventListener('input', function () { reformat(this, formatExpiry); });
+  $('cvc').addEventListener('input', function () {
+    reformat(this, function (v) { return digits(v).slice(0, 4); });
+  });
+
+  function validateIfFlagged(id) {
+    if ($(id).hasAttribute('aria-invalid')) validate(id);
+  }
+
+  ids.forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('blur', function () { if (el.value) validate(id); });
+    el.addEventListener('input', function () { validateIfFlagged(id); });
+    el.addEventListener('change', function () { validateIfFlagged(id); });
+  });
+
+  function setBusy(on) {
+    busy = on;
+    payButton.textContent = on ? 'Processing payment…' : 'Pay €396.00';
+    if (on) payButton.setAttribute('aria-disabled', 'true');
+    else payButton.removeAttribute('aria-disabled');
+    form.querySelectorAll('fieldset').forEach(function (f) { f.disabled = on; });
+  }
+
+  function showPaid(d) {
+    $('r-name').textContent = d.name;
+    $('r-email').textContent = d.email;
+    $('r-phone').textContent = d.phone;
+    $('r-arrival').textContent = '12 March 2027, ' + d.arrival.charAt(0).toLowerCase() + d.arrival.slice(1);
+    $('r-card').textContent = '€396.00 with ' + (brandOf(d.card) || 'card') + ' ending ' + d.card.slice(-4);
+    form.reset();
+    form.hidden = true;
+    $('paid').hidden = false;
+    $('total-label').textContent = 'Total paid';
+    $('title').textContent = 'Your room is booked';
+    document.title = 'Booked – Hotel Miramar, Porto';
+    $('title').focus({ preventScroll: true });
+    if (window.matchMedia('(min-width: 960px)').matches) window.scrollTo(0, 0);
+    else $('title').scrollIntoView({ block: 'center' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    failure.textContent = '';
+    failure.className = '';
+    var bad = ids.filter(function (id) { return !validate(id); });
+    if (bad.length) { $(bad[0]).focus(); return; }
+
+    var details = {};
+    ids.forEach(function (id) { details[id] = $(id).value.trim(); });
+    details.card = digits(details.card);
+
+    setBusy(true);
+    submitPayment(details).then(function () {
+      showPaid(details);
+    }, function (err) {
+      setBusy(false);
+      failure.className = 'failure';
+      failure.textContent = err.message;
+      failure.scrollIntoView({ block: 'nearest' });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fenwick Joinery Ltd: current account</title>
+<link rel="icon" href="data:,">
+<style>
+  /* Purpose: see what came in and went out, and make a payment.
+     Colour: yellow = primary action, green = money in, red = failed or error.
+     Type: 2rem balance, 1rem body and headings, .875rem small. Spacing in multiples of 4px. */
+  :root {
+    --ink: #17191e;
+    --muted: #5a5f69;
+    --line: #e2e4e8;
+    --field: #858b96;
+    --action: #ffd02e;
+    --in: #08703f;
+    --bad: #b3231b;
+    --gutter: 16px;
+    --small: .875rem;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #c9ccd2 #fff; scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: #fff;
+    font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+  h1, h2 { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+  .small { font-size: var(--small); color: var(--muted); }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  .btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 24px;
+    border: 1px solid var(--field);
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 600;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn:active { background: var(--line); }
+  .btn.primary { background: var(--action); border-color: var(--action); }
+  .btn.primary:hover { background: #f5c211; border-color: #f5c211; }
+  .btn.primary:active { background: #e3b000; border-color: #e3b000; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+
+  /* Label left, value right. Used for invoices, pots, totals and the payment review. */
+  .row { display: flex; justify-content: space-between; gap: 16px; }
+  .row > * { min-width: 0; overflow-wrap: anywhere; }
+  .row > :last-child { flex: none; max-width: 65%; text-align: right; font-weight: 600; }
+
+  header { padding-top: 24px; padding-bottom: 32px; }
+  main { display: grid; gap: 40px; padding-bottom: 64px; }
+  main > * { min-width: 0; }
+
+  .balance { font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom: 16px; }
+
+  aside { display: grid; gap: 40px; align-content: start; }
+  #due-list { list-style: none; }
+  #due-list li { padding: 8px 0 16px; }
+  #due-list li + li { border-top: 1px solid var(--line); padding-top: 16px; }
+  #due-list .btn { margin-top: 12px; }
+  .pots dl { margin: 8px 0 4px; }
+  .pots .row { padding: 4px 0; }
+
+  .totals { margin: 8px 0 24px; }
+  .totals .row { padding: 4px 0; }
+  .plus { color: var(--in); }
+
+  /* Rows open nothing, so they have no hover state or pointer. */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; font-weight: 400; padding: 12px 0; }
+  thead th { font-size: var(--small); color: var(--muted); padding: 0 0 8px; }
+  tbody tr { border-top: 1px solid var(--line); }
+  .c-date { display: none; }
+  .c-amt { text-align: right; white-space: nowrap; padding-left: 16px; width: 1%; }
+  tbody .c-amt { font-weight: 600; }
+  .name { display: block; overflow-wrap: anywhere; }
+  .detail, .status { display: block; font-size: var(--small); color: var(--muted); }
+  .failed .status { color: var(--bad); font-weight: 600; }
+  .failed .c-amt { color: var(--muted); text-decoration: line-through; }
+
+  dialog {
+    width: 100%;
+    max-width: 480px;
+    max-height: 100dvh;
+    margin: auto auto 0;
+    padding: 24px var(--gutter);
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    color: var(--ink);
+    background: #fff;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9ccd2 #fff;
+  }
+  dialog::backdrop { background: rgb(23 25 30 / .6); }
+  .fields { margin-top: 16px; }
+  .field { min-width: 0; }
+  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--field);
+    border-radius: 6px;
+    background: #fff;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus-visible { outline-offset: 0; }
+  .field input[aria-invalid="true"] { border-color: var(--bad); }
+  /* Always takes one line, so an error does not push the form down. */
+  .error { min-height: 24px; margin-bottom: 4px; padding-top: 2px; font-size: var(--small); font-weight: 600; color: var(--bad); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .actions { display: grid; gap: 8px; margin-top: 24px; }
+  #review-list { margin-top: 12px; }
+  #review-list .row { padding: 8px 0; }
+
+  @media (min-width: 600px) {
+    :root { --gutter: 40px; }
+    .btn { width: auto; }
+    dialog { margin: auto; padding: 32px; border-radius: 8px; max-height: calc(100dvh - 48px); }
+    .actions { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+    .c-date { display: table-cell; width: 8rem; white-space: nowrap; }
+    tbody .c-date { color: var(--muted); }
+    .m-date { display: none; }
+  }
+  @media (min-width: 960px) {
+    main { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; column-gap: 80px; }
+    aside { grid-column: 2; grid-row: 1 / 3; }
+    .activity { grid-column: 1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Fenwick Joinery Ltd</h1>
+  <p class="small">Business current account</p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="bal-h">
+    <h2 id="bal-h">Balance</h2>
+    <p class="balance" id="balance">£48,216.40</p>
+    <button class="btn primary" id="pay" type="button">Make a payment</button>
+  </section>
+
+  <aside>
+    <section aria-labelledby="due-h">
+      <h2 id="due-h">To pay</h2>
+      <ul id="due-list"></ul>
+    </section>
+    <section class="pots" aria-labelledby="pots-h">
+      <h2 id="pots-h">Pots</h2>
+      <dl>
+        <div class="row"><dt>VAT</dt><dd>£9,840.00</dd></div>
+        <div class="row"><dt>Payroll</dt><dd>£12,500.00</dd></div>
+      </dl>
+      <p class="small">Not included in your balance</p>
+    </section>
+  </aside>
+
+  <section class="activity" aria-labelledby="act-h">
+    <h2 id="act-h">Latest transactions</h2>
+    <dl class="totals">
+      <div class="row"><dt>Money in</dt><dd class="plus" id="sum-in"></dd></div>
+      <div class="row"><dt>Money out<span class="small" id="sum-pending"></span></dt><dd id="sum-out"></dd></div>
+    </dl>
+    <table aria-labelledby="act-h">
+      <thead>
+        <tr>
+          <th scope="col" class="c-date">Date</th>
+          <th scope="col">Name</th>
+          <th scope="col" class="c-amt">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="dialog" aria-labelledby="form-h">
+  <form id="form" novalidate>
+    <h2 id="form-h" tabindex="-1">Make a payment</h2>
+    <p class="small" id="form-sub"></p>
+
+    <div class="fields">
+      <div id="payee-fields">
+        <div class="field">
+          <label for="payee">Payee name</label>
+          <input id="payee" autocomplete="off" maxlength="60" aria-describedby="payee-e">
+          <p class="error" id="payee-e"></p>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="sort">Sort code</label>
+            <input id="sort" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="sort-e">
+            <p class="error" id="sort-e"></p>
+          </div>
+          <div class="field">
+            <label for="acct">Account number</label>
+            <input id="acct" inputmode="numeric" autocomplete="off" maxlength="10" aria-describedby="acct-e">
+            <p class="error" id="acct-e"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="amount">Amount (£)</label>
+          <input id="amount" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="amount-e">
+          <p class="error" id="amount-e"></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="date">Payment date</label>
+        <input id="date" type="date" aria-describedby="date-e">
+        <p class="error" id="date-e"></p>
+      </div>
+      <div class="field">
+        <label for="ref">Reference for payee (max 18 characters)</label>
+        <input id="ref" autocomplete="off" maxlength="18">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit">Review payment</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+
+  <div id="review" hidden>
+    <h2 id="review-h" tabindex="-1">Review payment</h2>
+    <dl id="review-list"></dl>
+    <div class="actions">
+      <button class="btn primary" type="button" id="send"></button>
+      <button class="btn" type="button" id="back">Edit payment</button>
+    </div>
+  </div>
+
+  <div id="done" hidden>
+    <h2 id="done-h" tabindex="-1"></h2>
+    <p id="done-p"></p>
+    <div class="actions"><button class="btn" type="button" data-close>Close</button></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  // Sample data. Amounts are in pence. The date is fixed so the screen stays consistent.
+  const TODAY = '2026-12-28';
+  let balance = 4821640;
+  const transactions = [
+    { name: 'Marlow Ironmongery',       detail: 'Transfer',         date: '2026-12-28', amount: -38650, status: 'pending' },
+    { name: 'Ashdown Kitchens',         detail: 'Payment received', date: '2026-12-24', amount: 648000 },
+    { name: 'Kestrel Fuel',             detail: 'Card payment',     date: '2026-12-23', amount: -8420, status: 'failed' },
+    { name: 'Orchard House Renovation', detail: 'Payment received', date: '2026-12-23', amount: 325000 },
+    { name: 'Brindley Tool Hire',       detail: 'Card payment',     date: '2026-12-22', amount: -14280 },
+    { name: 'Canal Works Estates',      detail: 'Direct Debit',     date: '2026-12-21', amount: -145000 },
+    { name: 'Pell & Daughters',         detail: 'Payment received', date: '2026-12-18', amount: 197500 }
+  ];
+  const STATUS = { pending: 'Pending', failed: 'Failed, no money taken' };
+  const invoice = { payee: 'Travis Timber', amount: 214000, due: '2027-01-04', paid: false };
+  let scheduled = [];
+
+  const $ = id => document.getElementById(id);
+
+  // The only money and date formatters on the page.
+  const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const money = p => gbp.format(p / 100);
+  const dmy = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  const day = iso => dmy.format(new Date(iso + 'T00:00:00Z'));
+
+  function el(tag, cls, ...kids) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    n.append(...kids);
+    return n;
+  }
+  function button(text, onClick) {
+    const b = el('button', 'btn', text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderActivity() {
+    $('balance').textContent = money(balance);
+    const sum = list => list.reduce((t, x) => t + Math.abs(x.amount), 0);
+    const counted = transactions.filter(t => t.status !== 'failed');
+    const pending = sum(counted.filter(t => t.status === 'pending'));
+    $('sum-in').textContent = '+' + money(sum(counted.filter(t => t.amount > 0)));
+    $('sum-out').textContent = '-' + money(sum(counted.filter(t => t.amount < 0)));
+    $('sum-pending').textContent = pending ? ` (${money(pending)} pending)` : '';
+
+    $('rows').replaceChildren(...transactions.map(t => {
+      const name = el('th', '', el('span', 'name', t.name),
+        el('span', 'detail', t.detail, el('span', 'm-date', ', ' + day(t.date))));
+      name.scope = 'row';
+      if (t.status) name.append(el('span', 'status', STATUS[t.status]));
+      return el('tr', t.status || '',
+        el('td', 'c-date', day(t.date)),
+        name,
+        el('td', t.amount > 0 ? 'c-amt plus' : 'c-amt', (t.amount > 0 ? '+' : '-') + money(Math.abs(t.amount))));
+    }));
+  }
+
+  function renderDue() {
+    const items = [];
+    const top = (name, amount) => el('div', 'row', el('span', '', name), el('span', '', money(amount)));
+    if (!invoice.paid && !scheduled.some(s => s.invoice)) {
+      items.push(el('li', '', top(invoice.payee, invoice.amount),
+        el('p', '', `Invoice due ${day(invoice.due)}`),
+        button('Pay invoice', e => open(e.currentTarget, true))));
+    }
+    for (const s of scheduled) {
+      const cancel = button('Cancel payment', () => {
+        scheduled = scheduled.filter(x => x !== s);
+        renderDue();
+        $('pay').focus();
+      });
+      cancel.setAttribute('aria-label', `Cancel payment to ${s.payee}`);
+      items.push(el('li', '', top(s.payee, s.amount), el('p', '', `Scheduled for ${day(s.date)}`), cancel));
+    }
+    if (!items.length) items.push(el('li', 'small', 'No invoices or scheduled payments'));
+    $('due-list').replaceChildren(...items);
+  }
+
+  /* Payment flow: form, review and done replace each other in one dialog. */
+  const dialog = $('dialog');
+  const checked = ['payee', 'sort', 'acct', 'amount', 'date'];
+  let opener, forInvoice, draft;
+
+  function step(id) {
+    for (const s of ['form', 'review', 'done']) $(s).hidden = s !== id;
+    dialog.setAttribute('aria-labelledby', id + '-h');
+    dialog.scrollTop = 0;
+    $(id + '-h').focus();
+  }
+  function setError(id, msg) {
+    $(id + '-e').textContent = msg || '';
+    $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function open(from, isInvoice) {
+    opener = from;
+    forInvoice = isInvoice;
+    $('form').reset();
+    checked.forEach(id => setError(id));
+    $('payee-fields').hidden = isInvoice;
+    $('form-h').textContent = isInvoice ? `Pay ${invoice.payee} ${money(invoice.amount)}` : 'Make a payment';
+    $('form-sub').textContent = (isInvoice ? `Due ${day(invoice.due)}. ` : '') + `Balance ${money(balance)}`;
+    $('date').min = TODAY;
+    $('date').value = isInvoice ? invoice.due : TODAY;
+    $('ref').value = 'Fenwick Joinery';
+    dialog.showModal();
+    step('form');
+    if (!isInvoice) $('payee').focus();
+  }
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const errors = {};
+    const date = $('date').value;
+    const d = { invoice: forInvoice, date, ref: $('ref').value.trim() };
+    if (forInvoice) {
+      d.payee = invoice.payee;
+      d.amount = invoice.amount;
+    } else {
+      d.payee = $('payee').value.trim();
+      d.sort = $('sort').value.replace(/[\s-]/g, '');
+      d.acct = $('acct').value.replace(/\s/g, '');
+      const raw = $('amount').value.replace(/[£,\s]/g, '');
+      d.amount = /^\d{1,8}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
+      if (!d.payee) errors.payee = 'Enter the payee name.';
+      if (!/^\d{6}$/.test(d.sort)) errors.sort = 'Enter 6 digits.';
+      if (!/^\d{8}$/.test(d.acct)) errors.acct = 'Enter 8 digits.';
+      if (!d.amount) errors.amount = 'Enter an amount, such as 250.00.';
+    }
+    if (!date) errors.date = 'Choose a payment date.';
+    else if (date < TODAY) errors.date = 'Choose today or a later date.';
+    if (date === TODAY && d.amount > balance) {
+      errors[forInvoice ? 'date' : 'amount'] = `More than your balance of ${money(balance)}.`;
+    }
+
+    checked.forEach(id => setError(id, errors[id]));
+    const first = checked.find(id => errors[id]);
+    if (first) return $(first).focus();
+
+    draft = d;
+    const now = date === TODAY;
+    const lines = [['To', d.payee]];
+    if (!forInvoice) lines.push(['Sort code', d.sort.match(/../g).join('-')], ['Account number', d.acct]);
+    lines.push(['Date', day(date) + (now ? ' (today)' : '')], ['Reference', d.ref || 'None']);
+    if (now) lines.push(['Balance after payment', money(balance - d.amount)]);
+    lines.push(['Amount', money(d.amount)]); // Last, so the amount sits right above the send button.
+    $('review-list').replaceChildren(...lines.map(([k, v]) => el('div', 'row', el('dt', '', k), el('dd', '', v))));
+    $('send').textContent = `${now ? 'Send' : 'Schedule'} ${money(d.amount)}`;
+    step('review');
+  });
+
+  $('back').addEventListener('click', () => step('form'));
+  $('send').addEventListener('click', () => {
+    if (!draft) return;
+    const d = draft;
+    draft = null;
+    if (d.date === TODAY) {
+      balance -= d.amount;
+      if (d.invoice) invoice.paid = true;
+      transactions.unshift({ name: d.payee, detail: 'Transfer', date: TODAY, amount: -d.amount, status: 'pending' });
+      $('done-h').textContent = `${money(d.amount)} sent to ${d.payee}`;
+      $('done-p').textContent = `Pending until it arrives. Your balance is now ${money(balance)}.`;
+    } else {
+      scheduled.push(d);
+      scheduled.sort((a, b) => a.date.localeCompare(b.date));
+      $('done-h').textContent = `${money(d.amount)} to ${d.payee} scheduled`;
+      $('done-p').textContent = `Leaves your account on ${day(d.date)}. You can cancel it under To pay.`;
+    }
+    renderActivity();
+    renderDue();
+    step('done');
+  });
+
+  $('pay').addEventListener('click', e => open(e.currentTarget, false));
+  dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('close', () => (opener && opener.isConnected ? opener : $('pay')).focus());
+
+  renderActivity();
+  renderDue();
+})();
+</script>
+</body>
+</html>

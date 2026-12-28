@@ -1,0 +1,10 @@
+[
+  {"rule": 24, "change": "Removed the blue header band, blue references and red and yellow row backgrounds."},
+  {"rule": 6, "change": "Only the delayed and customs shipments have badges; on time and delivered are plain text."},
+  {"rule": 5, "change": "Removed the group headings that repeated the filters and the status column."},
+  {"rule": 17, "change": "Cut the many font sizes down to three: heading, body and small."},
+  {"rule": 30, "change": "Table text now starts on the same left line as the page heading and filters."},
+  {"rule": 28, "change": "Removed the tinted box and the divider lines inside the shipment panel."},
+  {"rule": 18, "change": "Replaced the mobile route arrow with \"to\" and curly quotes with straight ones."},
+  {"rule": 7, "change": "Filters keep their width when selected, and the copy confirmation has reserved space."}
+]

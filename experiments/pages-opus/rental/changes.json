@@ -1,0 +1,10 @@
+[
+  {"rule": 24, "change": "The yellow booking panel is now plain white; yellow marks only the main button."},
+  {"rule": 21, "change": "The drawn floor grid with furniture is gone; a row says photos are not available."},
+  {"rule": 17, "change": "Text now uses three font sizes instead of more than ten."},
+  {"rule": 8, "change": "Each viewing time is now one full-width row that can be clicked anywhere."},
+  {"rule": 5, "change": "The summary paragraph and repeated bedroom and rent rows are gone."},
+  {"rule": 28, "change": "Heavy black frames around times and fields are removed or thinned."},
+  {"rule": 7, "change": "Error messages have reserved space, and the booking button keeps one fixed label."},
+  {"rule": 23, "change": "Every date now shows day, month and year in the same order."}
+]

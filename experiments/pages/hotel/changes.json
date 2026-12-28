@@ -1,0 +1,30 @@
+[
+ {
+  "rule": 9,
+  "change": "Total now sits directly above Pay; the error line moved below."
+ },
+ {
+  "rule": 7,
+  "change": "Error lines now reserve 20 pixels, so fields no longer jump."
+ },
+ {
+  "rule": 2,
+  "change": "Removed the security code hint and the MM/YY placeholder."
+ },
+ {
+  "rule": 30,
+  "change": "Header content now lines up with the form's left edge on desktop."
+ },
+ {
+  "rule": 5,
+  "change": "Removed the Porto, Portugal header line, which the stay summary repeats."
+ },
+ {
+  "rule": 24,
+  "change": "The checkbox no longer uses the teal accent colour."
+ },
+ {
+  "rule": 30,
+  "change": "Terms error now starts on the form's left edge, not indented."
+ }
+]

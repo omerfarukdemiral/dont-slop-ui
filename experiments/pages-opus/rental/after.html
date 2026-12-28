@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-bedroom flat to rent in Leith, Edinburgh, £1,450 per month | Sinclair Lettings</title>
+<meta name="description" content="Unfurnished 2-bedroom flat in Leith, 71 square metres, 3rd floor with lift. £1,450 per month, available from 1 February 2027.">
+<!-- Purpose: the user checks the facts of this flat and books a viewing. -->
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #15191c;
+    --soft: #50595f;
+    --line: #dde2e4;
+    --edge: #7b858b;
+    --row: #f1f3f4;
+    --action: #ffcf24; /* the primary button only */
+    --error: #a01216;  /* errors only */
+    --heading: 36px;
+    --body: 18px;
+    --small: 15px;
+    --pad: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 400 var(--body)/24px "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, p, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+  h1, .price { font-size: var(--heading); line-height: 44px; letter-spacing: -.02em; }
+  h1 { font-weight: 600; text-wrap: balance; }
+  h2 { font-size: var(--body); line-height: 24px; font-weight: 600; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .wrap { max-width: 1144px; margin: 0 auto; padding-inline: var(--pad); }
+  .site { padding-block: 24px; }
+  main { display: grid; gap: 40px; padding-bottom: 48px; }
+  main > * { min-width: 0; }
+  .price { color: var(--soft); }
+
+  .details { display: grid; gap: 40px; align-content: start; }
+
+  .facts { margin-top: 8px; }
+  .facts div { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding-block: 12px; }
+  .facts div + div { border-top: 1px solid var(--line); }
+  .facts dt { color: var(--soft); }
+  .facts dd { overflow-wrap: anywhere; }
+
+  .booking { scroll-margin-top: 24px; }
+  fieldset { border: 0; min-width: 0; margin-top: 12px; }
+  legend, .field label { display: block; margin-bottom: 4px; font-size: var(--small); color: var(--soft); }
+
+  /* The highlight reaches 12px past the column so the radio stays on the left line. */
+  .slot {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    min-height: 48px; margin-inline: -12px; padding: 8px 12px; border-radius: 4px; cursor: pointer;
+  }
+  .slot input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); cursor: inherit; }
+  .slot input:focus-visible { outline: none; }
+  .slot:has(input:focus-visible) { outline: 3px solid var(--ink); }
+  .slot:hover, .slot:has(input:checked) { background: var(--row); }
+  .slot:has(input:disabled) { background: none; color: var(--soft); cursor: not-allowed; }
+  .slot-time { font-variant-numeric: tabular-nums; }
+
+  /* Fields keep a thin frame: without an edge, an empty input is hard to find. */
+  .field input {
+    display: block; width: 100%; height: 48px; padding: 0 12px;
+    border: 1px solid var(--edge); border-radius: 4px; background: #fff; color: var(--ink); font: inherit;
+  }
+  .field input[aria-invalid="true"] { border-color: var(--error); }
+
+  /* Always takes one line, so a message never moves the form. */
+  .error { min-height: 24px; color: var(--error); font-size: var(--small); }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 48px; padding: 8px 16px; border: 1px solid var(--action); border-radius: 4px;
+    background: var(--action); color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { background: #f2c00c; border-color: #f2c00c; }
+  .btn.plain { background: #fff; border-color: var(--edge); }
+  .btn.plain:hover { background: var(--row); }
+
+  .done h2:focus { outline: none; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
+
+  /* Phone shortcut, shown only while the booking form is off screen. */
+  .bar {
+    position: fixed; inset: auto 0 0; z-index: 2;
+    padding: 8px var(--pad) calc(8px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 640px) {
+    :root { --pad: 32px; }
+    .facts div { grid-template-columns: 176px minmax(0, 1fr); }
+    .done .facts div { grid-template-columns: 96px minmax(0, 1fr); }
+  }
+  @media (min-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px 80px; padding-top: 24px; }
+    .intro { grid-column: 1 / -1; }
+    .bar { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header class="wrap site">Sinclair Lettings</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>2-bedroom flat in Leith, Edinburgh</h1>
+    <p class="price">£1,450 per month</p>
+  </div>
+
+  <div class="details">
+    <section aria-labelledby="flat-title">
+      <h2 id="flat-title">The flat</h2>
+      <dl class="facts">
+        <div><dt>Floor area</dt><dd>71 square metres</dd></div>
+        <div><dt>Floor</dt><dd>3rd, with lift</dd></div>
+        <div><dt>Furnishing</dt><dd>Unfurnished</dd></div>
+        <div><dt>Pets</dt><dd>Cats allowed</dd></div>
+        <div><dt>EPC rating</dt><dd>C</dd></div>
+        <div><dt>Photos</dt><dd>Not available yet</dd></div>
+      </dl>
+    </section>
+    <section aria-labelledby="terms-title">
+      <h2 id="terms-title">Renting it</h2>
+      <dl class="facts">
+        <div><dt>Available from</dt><dd>1 February 2027</dd></div>
+        <div><dt>Minimum stay</dt><dd>12 months</dd></div>
+        <div><dt>Deposit</dt><dd>£1,670</dd></div>
+        <div><dt>Council tax</dt><dd>Band D</dd></div>
+        <div><dt>Letting agent</dt><dd>Morag Sinclair, Sinclair Lettings</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="booking" id="book" aria-labelledby="book-title">
+    <form id="form" novalidate>
+      <h2 id="book-title">Book a viewing</h2>
+      <fieldset aria-describedby="slot-error">
+        <legend>Viewing time</legend>
+        <label class="slot">
+          <input type="radio" name="slot" value="2027-01-09T10:00" data-date="Saturday 9 January 2027">
+          <span>Saturday 9 January 2027</span> <span class="slot-time">10:00</span>
+        </label>
+        <label class="slot">
+          <input type="radio" name="slot" value="2027-01-09T11:30" data-date="Saturday 9 January 2027">
+          <span>Saturday 9 January 2027</span> <span class="slot-time">11:30</span>
+        </label>
+        <label class="slot">
+          <input type="radio" name="slot" value="2027-01-12T17:30" data-date="Tuesday 12 January 2027">
+          <span>Tuesday 12 January 2027</span> <span class="slot-time">17:30</span>
+        </label>
+        <p class="error" id="slot-error"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+      </div>
+      <button class="btn" id="submit" type="submit" style="margin-top:24px">Book viewing</button>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2 id="done-title" tabindex="-1">Viewing booked</h2>
+      <dl class="facts">
+        <div><dt>Date</dt><dd id="done-date"></dd></div>
+        <div><dt>Time</dt><dd id="done-time"></dd></div>
+        <div><dt>Name</dt><dd id="done-name"></dd></div>
+        <div><dt>Email</dt><dd id="done-email"></dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn" id="ics" download="leith-flat-viewing.ics">Add to calendar</a>
+        <button class="btn plain" id="change" type="button">Change time</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <a class="btn" href="#book">Book a viewing</a>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const form = $('form'), done = $('done'), board = $('book'), bar = $('bar');
+  const slots = [...form.querySelectorAll('input[name="slot"]')];
+  let icsUrl = null;
+
+  // Edinburgh is on GMT in January, so slot times equal UTC.
+  const toDate = slot => new Date(slot.value + ':00Z');
+  const timeOf = slot => slot.value.slice(11);
+  const chosen = () => slots.find(s => s.checked);
+
+  function setError(id, message) {
+    $(id + '-error').textContent = message;
+    if (id !== 'slot') $(id).setAttribute('aria-invalid', String(Boolean(message)));
+  }
+
+  function checkName() {
+    const ok = $('name').value.trim() !== '';
+    setError('name', ok ? '' : 'Enter your full name.');
+    return ok;
+  }
+  function checkEmail() {
+    const el = $('email');
+    const ok = el.value.trim() !== '' && el.validity.valid;
+    setError('email', ok ? '' : 'Enter an email like name@example.com.');
+    return ok;
+  }
+
+  // Times that have already passed cannot be booked.
+  slots.forEach(s => {
+    if (toDate(s) <= new Date()) {
+      s.disabled = true;
+      s.checked = false;
+      s.closest('.slot').querySelector('.slot-time').textContent = timeOf(s) + ', passed';
+    }
+    s.addEventListener('change', () => setError('slot', ''));
+  });
+  const allPassed = slots.every(s => s.disabled);
+  if (allPassed) {
+    setError('slot', 'All of these viewing times have passed.');
+    $('submit').disabled = true;
+    $('submit').hidden = true;
+    form.querySelectorAll('.field').forEach(f => { f.hidden = true; });
+  }
+
+  // Once an error is showing, clear it as soon as the field is right.
+  $('name').addEventListener('input', () => { if ($('name-error').textContent) checkName(); });
+  $('email').addEventListener('input', () => { if ($('email-error').textContent) checkEmail(); });
+
+  function calendarFile(slot) {
+    const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sinclair Lettings//Viewing//EN',
+      'BEGIN:VEVENT',
+      `UID:leith-flat-${stamp(toDate(slot))}@viewing`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(toDate(slot))}`,
+      'SUMMARY:Flat viewing in Leith',
+      'LOCATION:Leith\\, Edinburgh',
+      'DESCRIPTION:2-bedroom flat\\, £1\\,450 per month. Agent: Morag Sinclair\\, Sinclair Lettings.',
+      'END:VEVENT', 'END:VCALENDAR', ''
+    ].join('\r\n');
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const slot = chosen();
+    setError('slot', slot ? '' : 'Choose a viewing time.');
+    const nameOk = checkName(), emailOk = checkEmail();
+    if (!slot) { slots.find(s => !s.disabled)?.focus(); return; }
+    if (!nameOk) { $('name').focus(); return; }
+    if (!emailOk) { $('email').focus(); return; }
+
+    // TODO: send new FormData(form) to the booking system here,
+    // and show the confirmation only after it accepts the booking.
+    $('done-date').textContent = slot.dataset.date;
+    $('done-time').textContent = timeOf(slot);
+    $('done-name').textContent = $('name').value.trim();
+    $('done-email').textContent = $('email').value.trim();
+    if (icsUrl) URL.revokeObjectURL(icsUrl);
+    icsUrl = URL.createObjectURL(new Blob([calendarFile(slot)], { type: 'text/calendar' }));
+    $('ics').href = icsUrl;
+
+    form.hidden = true;
+    done.hidden = false;
+    board.setAttribute('aria-labelledby', 'done-title');
+    bar.hidden = true;
+    $('done-title').focus({ preventScroll: true });
+    board.scrollIntoView({ block: 'nearest' });
+  });
+
+  $('change').addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    board.setAttribute('aria-labelledby', 'book-title');
+    (chosen() || slots.find(s => !s.disabled))?.focus();
+  });
+
+  if ('IntersectionObserver' in window && !allPassed) {
+    new IntersectionObserver(([entry]) => {
+      bar.hidden = entry.isIntersecting || !done.hidden;
+    }, { rootMargin: '0px 0px -80px 0px' }).observe(board);
+  }
+})();
+</script>
+</body>
+</html>

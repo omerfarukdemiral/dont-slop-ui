@@ -1,0 +1,10 @@
+[
+  {"rule": 21, "change": "Replaced the drawn shelves, products and phone with a plain example stock list."},
+  {"rule": 24, "change": "Removed blue and orange backgrounds; blue now marks the trial button, yellow marks low stock."},
+  {"rule": 4, "change": "Rewrote headings to name things, such as \"Purchase orders\" and \"Inventory software for small shops\"."},
+  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
+  {"rule": 28, "change": "Removed the boxes around the price, purchase order and sync counts."},
+  {"rule": 25, "change": "Each stock item is now a full-width clickable row that highlights on hover."},
+  {"rule": 30, "change": "Lined up every section on the same two columns with one spacing scale."},
+  {"rule": 7, "change": "Reserved space for form messages and the coffee order row so nothing jumps."}
+]

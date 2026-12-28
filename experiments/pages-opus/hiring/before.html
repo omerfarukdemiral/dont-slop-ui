@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senior Backend Engineer: candidates</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #16211e;
+  --muted: #566460;
+  --line: #d9e0dd;
+  --paper: #ffffff;
+  --panel: #f1f5f3;
+  --hover: #f6f9f7;
+  --pick: #e0ece7;
+  --green: #0b5b48;
+  --green-dark: #074435;
+  --late: #a92f14;
+  --off: #c3cecA;
+  --pad: 32px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", "Source Sans 3", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: 100vh; }
+.list { container-type: inline-size; min-width: 0; padding-bottom: 32px; }
+
+/* Header and stage filter */
+.top { padding: 28px var(--pad) 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+h1 { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+.top p { color: var(--muted); }
+.stages { display: flex; gap: 28px; margin: 16px var(--pad) 0; border-bottom: 1px solid var(--line); }
+.stages button {
+  display: flex; gap: 7px; align-items: baseline;
+  min-height: 44px; padding: 9px 0; margin-bottom: -1px;
+  background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted);
+}
+.stages b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stages button:hover { color: var(--ink); }
+.stages button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--green); }
+
+/* Candidate rows */
+.group h2 { padding: 24px var(--pad) 8px; font-size: 16px; font-weight: 600; }
+.group h2 span { font-weight: 400; color: var(--muted); }
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 90px 132px 104px;
+  grid-template-areas: "name role city stage applied" "sum sum sum flag flag";
+  gap: 4px 16px;
+  padding: 12px var(--pad) 13px;
+}
+.row::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 1px; background: var(--line); }
+.row:hover { background: var(--hover); }
+.row button { grid-area: name; justify-self: start; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; font-size: 17px; line-height: 1.35; }
+.row button::after { content: ""; position: absolute; inset: 0; }
+.row button:focus-visible { outline: none; }
+.row button:focus-visible::after { outline: 3px solid var(--green); outline-offset: -3px; }
+.role { grid-area: role; }
+.city { grid-area: city; }
+.stage { grid-area: stage; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.applied { grid-area: applied; color: var(--muted); text-align: right; white-space: nowrap; }
+.sum { grid-area: sum; color: var(--muted); }
+.sum span { color: var(--ink); font-weight: 600; }
+.flag { grid-area: flag; font-weight: 600; text-align: right; }
+.late { color: var(--late); }
+.soon { color: var(--green); }
+.ticks { display: inline-flex; gap: 2px; }
+.ticks i { width: 5px; height: 12px; background: var(--off); }
+.ticks i.on { background: var(--green); }
+.empty { padding: 32px var(--pad); color: var(--muted); }
+
+/* Open candidate */
+.detail { background: var(--panel); min-width: 0; }
+.sheet { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 28px var(--pad) 40px; }
+.back { display: none; }
+.sheet h2 { font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+.facts { margin-top: 4px; color: var(--muted); }
+.track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 22px; font-size: 15px; color: var(--muted); }
+.track li { border-top: 6px solid var(--off); padding-top: 6px; }
+.track .done { border-color: var(--green); }
+.track [aria-current] { color: var(--ink); font-weight: 600; }
+
+.act { margin-top: 18px; }
+.primary, .second { min-height: 48px; padding: 10px 18px; border-radius: 6px; font-weight: 600; }
+.primary { width: 100%; background: var(--green); border: 1px solid var(--green); color: #fff; }
+.primary:hover { background: var(--green-dark); }
+.second { background: #fff; border: 1px solid #8a9994; }
+.second:hover { border-color: var(--ink); }
+.moved { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-weight: 600; }
+.moved .second { min-height: 44px; padding: 8px 16px; }
+.last { color: var(--muted); }
+
+.sheet section { margin-top: 28px; }
+.sheet h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.note { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.message { background: #fff; border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; }
+.pairs li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.pairs li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The list adapts to its own width, not the window's */
+@container (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name stage" "role applied" "city city" "sum sum" "flag flag";
+    gap: 2px 12px;
+    padding-block: 14px;
+  }
+  .sum { margin-top: 6px; }
+  .flag { text-align: left; margin-top: 4px; }
+}
+@media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr) 400px; } :root { --pad: 24px; } }
+@media (min-width: 821px) {
+  .row.picked { background: var(--pick); }
+  .row.picked .sum, .row.picked .applied { color: #46534f; }
+}
+@media (max-width: 820px) {
+  :root { --pad: 16px; }
+  .app { display: block; }
+  .detail { display: none; min-height: 100vh; min-height: 100dvh; }
+  .open .list { display: none; }
+  .open .detail { display: block; }
+  .top { padding-top: 20px; }
+  h1 { font-size: 26px; }
+  .stages { gap: 0; justify-content: space-between; margin-top: 12px; }
+  .stages button { flex-direction: column-reverse; gap: 0; align-items: flex-start; font-size: 15px; line-height: 1.3; padding: 6px 2px; }
+  .stages b { font-size: 18px; }
+  .sheet { position: static; max-height: none; overflow: visible; padding: 8px var(--pad) 170px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; padding: 0 8px 0 0; border: 0; background: none; color: var(--green); font-weight: 600; }
+  .act {
+    position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line);
+  }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="list">
+    <header class="top">
+      <h1>Senior Backend Engineer</h1>
+      <p>Monday 28 December</p>
+    </header>
+    <div class="stages" id="stages" role="group" aria-label="Filter candidates by stage"></div>
+    <div id="rows"></div>
+  </main>
+  <aside class="detail" aria-label="Open candidate"><div class="sheet" id="sheet"></div></aside>
+</div>
+<div class="sr" role="status" id="status"></div>
+
+<script>
+const STAGES = ["New", "Phone screen", "Interview", "Offer"];
+
+// Sample data. "Today" is fixed at 28 December so the waiting time and interview stay true.
+const people = [
+  { id: "marta", name: "Marta Kowalczyk", role: "Backend Engineer, Parcelwise", city: "Kraków", applied: "9 Dec", stage: 1,
+    waiting: 12, message: "Thanks for the call yesterday. Could this role work as a four-day week? I’m also in another process, so it would help to know the next step and rough timing.",
+    sum: "Six years of Go and Postgres; split a parcel-tracking monolith into services.",
+    jobs: [["2022 to now", "Backend Engineer, Parcelwise"], ["2020 to 2022", "Software Engineer, Nordkasse"]],
+    log: [["16 Dec", "Sent a message"], ["15 Dec", "Phone screen held"], ["9 Dec", "Applied"]] },
+  { id: "tobias", name: "Tobias Lindqvist", role: "Senior Engineer, Fjordpay", city: "Malmö", applied: "2 Dec", stage: 2,
+    interview: "15:00",
+    sum: "Runs a payments ledger in Kotlin and leads on-call; little cloud cost work on the CV.",
+    jobs: [["2021 to now", "Senior Engineer, Fjordpay"], ["2017 to 2021", "Backend Developer, Biljett24"]],
+    log: [["18 Dec", "Moved to Interview"], ["10 Dec", "Moved to Phone screen"], ["2 Dec", "Applied"]] },
+  { id: "ifeoma", name: "Ifeoma Nwosu", role: "Platform Engineer, Gridline", city: "London", applied: "27 Dec", stage: 0,
+    sum: "Built an internal deploy platform for 40 teams; more platform than product work.",
+    jobs: [["2021 to now", "Platform Engineer, Gridline"], ["2018 to 2021", "Site Reliability Engineer, Tarn Hosting"]],
+    log: [["27 Dec", "Applied"]] },
+  { id: "ruben", name: "Rubén Castaño", role: "Backend Developer, Mercadia", city: "Valencia", applied: "26 Dec", stage: 0,
+    sum: "Four years of Java on a busy checkout; has not held a senior title yet.",
+    jobs: [["2022 to now", "Backend Developer, Mercadia"]],
+    log: [["26 Dec", "Applied"]] },
+  { id: "hanneke", name: "Hanneke Visser", role: "Lead Engineer, Polderdata", city: "Utrecht", applied: "22 Dec", stage: 0,
+    sum: "Leads five engineers on a Python data API; asks to return to hands-on work.",
+    jobs: [["2020 to now", "Lead Engineer, Polderdata"], ["2015 to 2020", "Backend Engineer, Kaartwerk"]],
+    log: [["22 Dec", "Applied"]] },
+  { id: "deniz", name: "Deniz Aydın", role: "Software Engineer, Stadtrad", city: "Berlin", applied: "18 Dec", stage: 1,
+    sum: "Rebuilt a bike-share booking service in Go; five years’ experience, all at one company.",
+    jobs: [["2021 to now", "Software Engineer, Stadtrad"]],
+    log: [["22 Dec", "Moved to Phone screen"], ["18 Dec", "Applied"]] },
+  { id: "siobhan", name: "Siobhán Keane", role: "Senior Engineer, Harbour Health", city: "Cork", applied: "15 Dec", stage: 1,
+    sum: "Nine years in health records, strong on audit and access control; mostly C#.",
+    jobs: [["2019 to now", "Senior Engineer, Harbour Health"], ["2017 to 2019", "Software Developer, Leeside Systems"]],
+    log: [["21 Dec", "Moved to Phone screen"], ["15 Dec", "Applied"]] },
+  { id: "jun", name: "Jun Watabe", role: "Backend Engineer, Kontorlog", city: "Hamburg", applied: "7 Dec", stage: 2,
+    sum: "Scaled freight search to 2,000 requests a second in Rust; no team lead experience listed.",
+    jobs: [["2020 to now", "Backend Engineer, Kontorlog"], ["2017 to 2020", "Software Engineer, Aozora Maps"]],
+    log: [["21 Dec", "Moved to Interview"], ["14 Dec", "Moved to Phone screen"], ["7 Dec", "Applied"]] },
+  { id: "leila", name: "Leila Haddadi", role: "Senior Backend Engineer, Voltra", city: "Lyon", applied: "24 Nov", stage: 3,
+    sum: "Eight years in Go and Kafka; designed energy-meter ingestion and mentors two juniors.",
+    jobs: [["2021 to now", "Senior Backend Engineer, Voltra"], ["2018 to 2021", "Backend Engineer, Brasier"]],
+    log: [["22 Dec", "Moved to Offer"], ["9 Dec", "Moved to Interview"], ["1 Dec", "Moved to Phone screen"], ["24 Nov", "Applied"]] }
+];
+
+const $ = id => document.getElementById(id);
+const narrow = matchMedia("(max-width: 820px)");
+let filter = null, current = "marta", moved = null, listScroll = 0;
+
+const find = id => people.find(p => p.id === id);
+const dueToday = p => Boolean(p.waiting || (p.interview && p.stage === 2));
+function visible() {
+  const shown = people.filter(p => filter === null || p.stage === filter);
+  return [...shown.filter(dueToday), ...shown.filter(p => !dueToday(p))];
+}
+function flag(p) {
+  if (p.waiting) return `<span class="flag late">Waiting ${p.waiting} days for a reply</span>`;
+  if (dueToday(p)) return `<span class="flag soon">Interview today at ${p.interview}</span>`;
+  return "";
+}
+const ticks = n => `<span class="ticks" aria-hidden="true">${STAGES.map((_, i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+
+function row(p) {
+  const picked = p.id === current;
+  return `<li class="row ${picked ? "picked" : ""}">
+    <button data-key="row-${p.id}" data-open="${p.id}" ${picked ? 'aria-current="true"' : ""}>${p.name}</button>
+    <span class="role">${p.role}</span>
+    <span class="city">${p.city}</span>
+    <span class="stage">${ticks(p.stage)}${STAGES[p.stage]}</span>
+    <span class="applied">Applied ${p.applied}</span>
+    <span class="sum"><span>AI summary:</span> ${p.sum}</span>
+    ${flag(p)}
+  </li>`;
+}
+function group(title, note, list) {
+  return list.length ? `<section class="group"><h2>${title} <span>${note}</span></h2><ul>${list.map(row).join("")}</ul></section>` : "";
+}
+
+function action(p) {
+  if (moved && moved.id === p.id) {
+    const next = moved.next && find(moved.next);
+    return `<div class="moved"><span id="movedText" tabindex="-1">Moved to ${STAGES[p.stage]}</span>
+      <button class="second" data-do="undo" data-key="undo">Undo</button></div>
+      ${next ? `<button class="primary" data-next="${next.id}" data-key="next">Open ${next.name}</button>` : ""}`;
+  }
+  if (p.stage === STAGES.length - 1) return `<p class="last">Offer is the last stage.</p>`;
+  return `<button class="primary" data-do="move" data-key="move">Move to ${STAGES[p.stage + 1]}</button>`;
+}
+
+function detail(p) {
+  const pairs = list => `<ul class="pairs">${list.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>`;
+  return `<button class="back" data-do="back" data-key="back"><span aria-hidden="true">←</span>All candidates</button>
+    <h2 id="personName" tabindex="-1">${p.name}</h2>
+    <p>${p.role}</p>
+    <p class="facts">${p.city}, applied ${p.applied}</p>
+    <ol class="track" aria-label="Stage">${STAGES.map((s, i) =>
+      `<li class="${i <= p.stage ? "done" : ""}" ${i === p.stage ? 'aria-current="step"' : ""}>${s}</li>`).join("")}</ol>
+    <div class="act">${action(p)}</div>
+    ${p.waiting ? `<section><h3 class="late">Waiting ${p.waiting} days for a reply</h3>
+      <p class="message">${p.message}</p>
+      <button class="second" data-do="replied" data-key="replied">Mark as replied</button></section>` : ""}
+    ${!p.waiting && dueToday(p) ? `<section><h3 class="soon">Interview today at ${p.interview}</h3></section>` : ""}
+    <section><h3>AI summary</h3><p>${p.sum}</p><p class="note">Written by AI from the CV. Check it against the experience below.</p></section>
+    <section><h3>Experience</h3>${pairs(p.jobs)}</section>
+    <section><h3>Activity</h3>${pairs(p.log)}</section>`;
+}
+
+function render() {
+  const key = document.activeElement && document.activeElement.dataset.key;
+  const list = visible();
+  $("stages").innerHTML = [null, 0, 1, 2, 3].map(s => {
+    const n = people.filter(p => s === null || p.stage === s).length;
+    return `<button data-filter="${s === null ? "all" : s}" data-key="f-${s}" aria-pressed="${filter === s}">${s === null ? "All" : STAGES[s]} <b>${n}</b></button>`;
+  }).join("");
+  $("rows").innerHTML = list.length
+    ? group("Needs action today", list.filter(dueToday).length, list.filter(dueToday)) +
+      group("Everyone else", "newest first", list.filter(p => !dueToday(p)).sort(newest))
+    : `<p class="empty">No candidates in ${STAGES[filter]}.</p>`;
+  $("sheet").innerHTML = detail(find(current));
+  if (key) {
+    const el = document.querySelector(`[data-key="${key}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+// The array is already ordered by date within "everyone else"; this keeps it so when a flagged person joins it.
+const day = p => { const [d, m] = p.applied.split(" "); return (m === "Dec" ? 100 : 0) + Number(d); };
+const newest = (a, b) => day(b) - day(a);
+
+const say = text => { $("status").textContent = text; };
+const isOpen = () => $("app").classList.contains("open");
+
+function open(id, focusName) {
+  current = id;
+  moved = null;
+  if (narrow.matches) {
+    if (isOpen()) history.replaceState({ open: id }, "");
+    else { listScroll = scrollY; history.pushState({ open: id }, ""); $("app").classList.add("open"); }
+    scrollTo(0, 0);
+    focusName = true;
+  }
+  render();
+  $("sheet").scrollTop = 0;
+  if (focusName) $("personName").focus({ preventScroll: true });
+}
+function showList() {
+  if (!isOpen()) return;
+  $("app").classList.remove("open");
+  moved = null;
+  render();
+  scrollTo(0, listScroll);
+  const el = document.querySelector(`[data-open="${current}"]`);
+  if (el) el.focus({ preventScroll: true });
+}
+function back() {
+  showList();
+  if (history.state && history.state.open) history.back();
+}
+
+function move() {
+  const p = find(current);
+  if (p.stage >= STAGES.length - 1) return;
+  // Pick the next person before the move, while this one still has a place in the list.
+  const flat = [...document.querySelectorAll("[data-open]")].map(b => b.dataset.open);
+  const at = flat.indexOf(p.id);
+  const next = [...flat.slice(at + 1), ...flat.slice(0, Math.max(at, 0))][0] || null;
+  p.stage += 1;
+  p.log.unshift(["28 Dec", `Moved to ${STAGES[p.stage]}`]);
+  moved = { id: p.id, next };
+  render();
+  $("movedText").focus({ preventScroll: true });
+  say(`${p.name} moved to ${STAGES[p.stage]}`);
+}
+function undo() {
+  const p = find(current);
+  p.stage -= 1;
+  p.log.splice(p.log.findIndex(e => e[1].startsWith("Moved to")), 1);
+  moved = null;
+  render();
+  document.querySelector('[data-key="move"]').focus({ preventScroll: true });
+  say(`${p.name} is back in ${STAGES[p.stage]}`);
+}
+function replied() {
+  const p = find(current);
+  p.waiting = 0;
+  p.log.unshift(["28 Dec", "Marked as replied"]);
+  render();
+  $("personName").focus({ preventScroll: true });
+  say(`${p.name} marked as replied`);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  // The second click of a double-click must not trigger the button that just appeared.
+  if (!b || e.detail > 1 && b.closest(".act")) return;
+  if (b.dataset.open) open(b.dataset.open);
+  else if (b.dataset.next) open(b.dataset.next, true);
+  else if (b.dataset.filter) { filter = b.dataset.filter === "all" ? null : Number(b.dataset.filter); render(); }
+  else if (b.dataset.do) ({ move, undo, replied, back })[b.dataset.do]();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && narrow.matches && isOpen()) back(); });
+addEventListener("popstate", e => { if (!(e.state && e.state.open)) showList(); });
+
+if (history.state) history.replaceState(null, "");
+render();
+</script>
+</body>
+</html>
