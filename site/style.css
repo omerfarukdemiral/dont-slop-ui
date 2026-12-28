@@ -97,6 +97,25 @@ main { position: relative; margin-left: var(--x); padding-left: var(--gut); padd
 .film li::before { content: ""; position: absolute; top: 0; left: 0; right: 24px; height: 2px; background: var(--accent); transform-origin: left; scale: var(--p, 0) 1; }
 .film li[data-on] { color: var(--fg); }
 
+/* Caption bar of the opening film. It sticks to the bottom of the window while the film is in view. */
+.now { position: sticky; z-index: 5; bottom: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(220px, 34%); align-items: center; gap: 0 12px; width: min(100%, 860px); margin: 16px auto 0; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(12, 12, 12, .86); border: 1px solid var(--glass-line); box-shadow: var(--shine), 0 10px 30px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+html.js .now { transition: opacity .3s, visibility .3s; }
+html.js .now:not([data-seen]) { opacity: 0; visibility: hidden; }
+.now p { font-size: var(--b); font-weight: 500; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now b { margin-right: 14px; color: var(--faint); font-weight: 500; }
+.now b:empty { display: none; }
+.now .toggle { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--glass); cursor: pointer; }
+.now .toggle:hover { background: rgba(255, 255, 255, .12); }
+.now svg { width: 18px; fill: currentColor; }
+.now .wait, .now[data-playing] .go { display: none; }
+.now[data-playing] .wait { display: block; }
+.film .now ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; }
+.film .now li { padding: 0; }
+.film .now li::before { display: none; }
+.now li button { display: block; width: 100%; height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer; }
+.now li button::before { content: ""; display: block; height: 3px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat #4a4a4a; transition: height .15s; }
+.now li button:hover::before { height: 7px; }
+
 /* The four parts of the skill */
 .parts > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; padding: 40px 0; border-bottom: 1px solid var(--rule); }
 .parts > li:last-child { border: 0; padding-bottom: 0; }
@@ -190,6 +209,9 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .film { padding-bottom: 56px; }
   .film .frame { margin: 0 -24px; border-width: 1px 0; }
   .film ol { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+  .now { bottom: 10px; grid-template-columns: 44px minmax(0, 1fr); border-radius: 18px; padding: 8px 12px 0 8px; }
+  .now p { white-space: normal; min-height: 2.7em; display: grid; align-content: center; }
+  .film .now ol { grid-column: 1 / -1; margin: 0 -4px 0 4px; }
   .film li { padding: 12px 0; }
   .film li::before { right: 0; top: auto; bottom: 0; height: 1px; }
   .parts > li, .two { grid-template-columns: minmax(0, 1fr); }

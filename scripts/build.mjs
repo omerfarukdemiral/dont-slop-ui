@@ -88,6 +88,11 @@ ${lines.map(([, sign, value, note], i) => `<div class="panel"${lines.length > 1 
 // A film opens on the page before the skill, a card rests on the page after it.
 const video = (b, { film, eager } = {}) => `<video src="/media/${b.id}/morph.mp4" poster="/media/${b.id}/${film ? 'before-desktop' : 'morph'}.webp" width="1920" height="1200" muted loop playsinline preload="${eager ? 'auto' : 'none'}"${film ? '' : ' data-start="6.2"'} aria-label="${esc(t.filmLabel(b.screen))}"></video>`;
 const hero = briefs.find(b => b.id === findings.hero);
+// The banking page has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
+const steps = json('site/steps.json');
+const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', 'steps.mp4')}</div>
+<div class="now" data-done="${steps.done}" data-before="${esc(t.stepsFilm.before)}" data-after="${esc(t.stepsFilm.after)}"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
+<p><b></b><span>${t.stepsFilm.before}</span></p><ol aria-label="${t.stepsFilm.label}">${t.stepsFilm.list.map(([rule, s], i) => `<li><button type="button" data-t="${steps.starts[i]}" data-rule="${t.step(String(rule))}" data-text="${esc(s)}" aria-label="${t.step(String(rule))}. ${esc(s)}"></button></li>`).join('')}</ol></div>`;
 
 const total = (arm, which, key) => briefs.reduce((n, b) => n + (results[arm][b.id][which][key] || 0), 0);
 const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -99,8 +104,7 @@ const shot = (name, title, note) => `<figure class="rise"><div class="shot"><img
 const home = `
 <h1 class="name"><span>${t.name[0]}</span> <span class="line">${t.name[1]}</span></h1>
 <div class="intro"><p class="lead">${t.lead}</p>${copyBox('install', t.install, [['npx', '$', npx, t.npxNote], ['curl', '$', install, t.curlNote]])}</div>
-<section class="film cut"><div class="frame">${video(hero, { film: true, eager: true })}</div>
-<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol></section>
+<section class="film cut">${film(hero)}</section>
 
 ${rail('skill', t.nav.skill, `<h2>${t.skillTitle}</h2>
 <ul class="parts">${Object.entries(t.parts).map(([k, [name, note]]) => `<li class="rise"><div><h2>${name}</h2><p>${note}</p></div><ol class="steps${k === 'R' ? ' many' : ''}">${parts[k].map(s => `<li><span>${s.n}</span>${esc(s.name)}</li>`).join('')}</ol></li>`).join('')}</ul>`)}
@@ -126,7 +130,7 @@ const example = (b, i) => {
   const img = (which, device) => { const [iw, ih] = sizes[b.id][`${which}-${device}`]; return `<figure><figcaption>${t[which]}</figcaption><img src="/media/${b.id}/${which}-${device}-full.webp" width="${iw}" height="${ih}" loading="lazy" alt="${t.fullAlt(device === 'mobile', which === 'after')}"></figure>`; };
   return `
 <h1 class="name sub"><span>${esc(b.screen)}</span></h1>
-<div class="player film"><div class="frame">${video(b, { film: true, eager: true })}</div><ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol></div>
+<div class="player film">${film(b)}</div>
 ${rail('', t.changed, `<ul class="changes">${changes(b.id).map(c => `<li><span>${t.step(String(c.rule))}</span>${esc(c.change)}</li>`).join('')}</ul>`)}
 ${rail('', t.desktop, `<div class="pair">${img('before', 'desktop')}${img('after', 'desktop')}</div>`)}
 ${rail('', t.mobile, `<div class="pair phone">${img('before', 'mobile')}${img('after', 'mobile')}</div>`)}

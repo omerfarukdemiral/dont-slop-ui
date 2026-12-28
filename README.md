@@ -77,6 +77,7 @@ unset OUT
 node experiments/measure.mjs         # writes experiments/results.json
 node scripts/media.mjs               # screenshots
 node scripts/morph.mjs               # films, needs ffmpeg
+node scripts/steps.mjs               # the step-by-step film on the home page
 node scripts/build.mjs               # writes dist/
 ```
 
