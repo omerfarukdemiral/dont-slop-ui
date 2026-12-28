@@ -1,5 +1,5 @@
 {
   "name": "dont-slop-ui",
   "owner": { "name": "Ömer Faruk Demiral" },
-  "plugins": [{ "name": "dont-slop-ui", "source": "./", "description": "UX steps, design steps, your own identity file and 30 rules for interfaces built by AI agents." }]
+  "plugins": [{ "name": "dont-slop-ui", "source": "./", "description": "Learns your identity, then removes from the interface what belongs neither to you nor to the task. UX steps, design steps and 30 rules." }]
 }

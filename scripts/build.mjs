@@ -21,7 +21,7 @@ const partsOf = file => {
   const md = read(file), steps = [...md.matchAll(/^### ([IUD]?\d+)\. (.+)$/gm)].map(m => ({ n: m[1], name: m[2] }));
   const parts = { I: [], U: [], D: [], R: [] };
   for (const s of steps) parts[/^[IUD]/.test(s.n) ? s.n[0] : 'R'].push(s);
-  if (parts.I.length !== 3 || parts.U.length !== 8 || parts.D.length !== 8 || parts.R.length !== 30) throw new Error('unexpected step count in ' + file);
+  if (parts.I.length !== 4 || parts.U.length !== 9 || parts.D.length !== 9 || parts.R.length !== 30) throw new Error('unexpected step count in ' + file);
   return parts;
 };
 const enChanges = id => json(`experiments/pages-rework/${id}/changes.json`);

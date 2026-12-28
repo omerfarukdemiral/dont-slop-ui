@@ -203,6 +203,6 @@
     "Skill ile bir sayfa yaklaşık 4,5 dakika sürdü, ekran görüntülü denetim 2 dakika ekledi. Skill olmadan 3,5 dakika sürdü."
    ]
   ],
-  "method": "Her brief ve sürüm bir kez denendi. Skill'li sürüm ekran görüntüleriyle bir denetim turu daha yaptı, skill'siz sürüm yapmadı. Farkın bir kısmı bu turdan geliyor olabilir. Sayımı bir betik yaptı, masaüstünde 1440 px, telefonda 390 px genişlikte. Bu sayılar insanların hangi sayfayı tercih ettiğini göstermez. Sayfaları kullanıcılarla denemedik. Örnek sayfalardaki değişiklik listesini modelin kendisi yazdı."
+  "method": "Her brief ve sürüm bir kez denendi. Skill'li sürüm ekran görüntüleriyle bir denetim turu daha yaptı, skill'siz sürüm yapmadı. Farkın bir kısmı bu turdan geliyor olabilir. Sayımı bir betik yaptı, masaüstünde 1440 px, telefonda 390 px genişlikte. Bu sayılar insanların hangi sayfayı tercih ettiğini göstermez. Sayfaları kullanıcılarla denemedik. Örnek sayfalardaki değişiklik listesini modelin kendisi yazdı. Temizlik modu ve skill'in sonraki birkaç adımı (I4, U9, D9) bu sayfalar yapıldıktan sonra eklendi."
  }
 }
