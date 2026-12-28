@@ -35,9 +35,12 @@ button { font: inherit; color: inherit; }
 .nav a:hover, .nav a[aria-current] { color: #fff; }
 .nav a::after { content: ""; position: absolute; left: 15px; right: 15px; bottom: 8px; height: 1px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale .25s ease; }
 .nav a:hover::after, .nav a[aria-current]::after { scale: 1; }
+.nav .me { padding: 0 0 0 5px; }
+.nav .me img { width: 34px; height: 34px; border-radius: 50%; }
+.nav .me + .home { padding-left: 10px; }
 .nav .home { font-weight: 700; color: #fff; }
 .nav .lang { padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-line); }
-.nav .lang::after, .nav .home::after { display: none; }
+.nav .lang::after, .nav .home::after, .nav .me::after { display: none; }
 .nav .lang:hover { background: var(--glass); }
 
 /* The ruler. A green runner shows how far down the page you are. */
@@ -88,20 +91,35 @@ main { position: relative; margin-left: var(--x); padding-left: var(--gut); padd
 .rail > .in { min-width: 0; padding: 26px 0 120px 40px; border-left: 1px solid var(--rule); }
 .in > p { max-width: 62ch; margin-top: 20px; color: var(--muted); }
 
-/* Opening film */
-.film { padding: 0 0 96px; }
-.film video { aspect-ratio: 16 / 10; background: #111; }
-.film .frame { position: relative; margin-right: calc(-1 * min(var(--x), 60px)); border: 1px solid var(--rule); border-top: 0; }
+/* Films. Menu, film and captions fit in one window, so nothing has to be scrolled to follow the change. */
+.film { padding: 40px 0 96px; }
+.film > * { width: min(100%, 960px, max(480px, (100svh - 176px) * 1.6)); margin-inline: auto; }
+.film video { aspect-ratio: 16 / 10; background: #111; border-radius: 9px; }
+.film .frame { position: relative; border: 1px solid var(--rule); border-radius: 10px; scroll-margin-top: 88px; }
 .film ol { display: grid; grid-template-columns: repeat(4, 1fr); }
+
+/* The pointer of the opening film. Its tooltip is live text, so it stays sharp and has two languages. */
+.pointer { position: absolute; z-index: 2; width: 0; height: 0; transition: opacity .3s; pointer-events: none; }
+.pointer[data-off] { opacity: 0; }
+.pointer svg { position: absolute; left: -5px; top: -3px; width: 28px; fill: #000; stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); transition: scale .1s; transform-origin: 20% 10%; }
+.pointer::before { content: ""; position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent); scale: .3; opacity: 0; transition: scale .35s ease-out, opacity .35s; }
+.pointer[data-click] svg { scale: .82; }
+.pointer[data-click]::before { scale: 1; opacity: 1; }
+.tip { position: absolute; top: 24px; width: max-content; max-width: 250px; padding: 9px 13px; border-radius: 8px; background: #0b0b0b; color: #fff; font-size: var(--s); font-weight: 500; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s var(--ease); }
+.pointer[data-side="right"] .tip { left: 16px; }
+.pointer[data-side^="left"] .tip { right: 8px; }
+.pointer[data-side$="up"] .tip { top: auto; bottom: 14px; }
+.pointer[data-tip] .tip { opacity: 1; translate: 0 0; }
 .film li { position: relative; padding: 18px 24px 0 0; font-size: var(--b); color: #7d7d7d; transition: color .3s; }
 .film li::before { content: ""; position: absolute; top: 0; left: 0; right: 24px; height: 2px; background: var(--accent); transform-origin: left; scale: var(--p, 0) 1; }
 .film li[data-on] { color: var(--fg); }
 
 /* Caption bar of the opening film. It sticks to the bottom of the window while the film is in view. */
-.now { position: sticky; z-index: 5; bottom: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(220px, 34%); align-items: center; gap: 0 12px; width: min(100%, 860px); margin: 16px auto 0; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(12, 12, 12, .86); border: 1px solid var(--glass-line); box-shadow: var(--shine), 0 10px 30px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+.now { position: sticky; z-index: 5; bottom: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(160px, 25%); align-items: center; gap: 0 12px; margin-top: 16px; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(12, 12, 12, .86); border: 1px solid var(--glass-line); box-shadow: var(--shine), 0 10px 30px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
 html.js .now { transition: opacity .3s, visibility .3s; }
 html.js .now:not([data-seen]) { opacity: 0; visibility: hidden; }
 .now p { font-size: var(--b); font-weight: 500; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now small { display: none; }
 .now b { margin-right: 14px; color: var(--faint); font-weight: 500; }
 .now b:empty { display: none; }
 .now .toggle { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--glass); cursor: pointer; }
@@ -160,8 +178,7 @@ tbody td:nth-child(odd) { color: var(--fg); font-weight: 650; }
 .in > .note { margin-top: 48px; color: var(--faint); font-size: var(--s); max-width: 80ch; }
 
 /* Example pages */
-.player { padding: 40px 0 96px; }
-.player .frame { border: 1px solid var(--rule); view-transition-name: film; }
+.player .frame { view-transition-name: film; }
 .player video { aspect-ratio: 16 / 10; }
 .changes li { display: grid; grid-template-columns: 110px 1fr; padding: 16px 0; border-bottom: 1px solid var(--rule); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
@@ -197,7 +214,7 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   main { margin-left: 0; padding: 0 24px; border: 0; background: none; }
   main::before { display: none; }
   .cut::before { left: -24px; right: -24px; }
-  .nav a:not(.home, .lang, .keep) { display: none; }
+  .nav a:not(.me, .home, .lang, .keep) { display: none; }
   .name { padding-top: 100px; }
   .name .line { margin-left: .28em; -webkit-text-stroke-width: 2px; }
   .name.sub { font-size: 12vw; }
@@ -207,7 +224,11 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .rail > .label { position: static; padding: 22px 0 0; color: var(--faint); }
   .rail > .in { padding: 14px 0 72px; border: 0; }
   .film { padding-bottom: 56px; }
-  .film .frame { margin: 0 -24px; border-width: 1px 0; }
+  .film { padding-top: 0; }
+  .film > * { width: 100%; }
+  .tip { display: none; }
+  .pointer svg { width: 20px; }
+  .now small { display: block; min-height: 3.1em; }
   .film ol { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
   .now { bottom: 10px; grid-template-columns: 44px minmax(0, 1fr); border-radius: 18px; padding: 8px 12px 0 8px; }
   .now p { white-space: normal; min-height: 2.7em; display: grid; align-content: center; }

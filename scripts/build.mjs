@@ -1,4 +1,5 @@
 // Builds the static site into dist/. No dependencies: Vercel runs it as is.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,7 +68,7 @@ const page = ({ title, description, path, body, og = t.og }) => `<!doctype html>
 <script src="/app.js" defer></script>
 </head>
 <body>
-<nav class="nav" aria-label="${t.menu}"><a class="home" href="${homePath}">dont-slop-ui</a>${Object.entries(t.nav).map(([id, label]) => `<a${id === 'examples' ? ' class="keep"' : ''} href="${homePath}#${id}">${label}</a>`).join('')}<a class="lang" href="${text[t.other.lang].base + path || '/'}" lang="${t.other.lang}" hreflang="${t.other.lang}" aria-label="${t.other.name}">${t.other.label}</a></nav>
+<nav class="nav" aria-label="${t.menu}"><a class="me" href="https://ofd.works" aria-label="ofd.works"><img src="/media/omer.webp" alt="" width="34" height="34"></a><a class="home" href="${homePath}">dont-slop-ui</a>${Object.entries(t.nav).map(([id, label]) => `<a${id === 'examples' ? ' class="keep"' : ''} href="${homePath}#${id}">${label}</a>`).join('')}<a class="lang" href="${text[t.other.lang].base + path || '/'}" lang="${t.other.lang}" hreflang="${t.other.lang}" aria-label="${t.other.name}">${t.other.label}</a></nav>
 <main>
 ${body}
 </main>
@@ -90,9 +91,11 @@ const video = (b, { film, eager } = {}) => `<video src="/media/${b.id}/morph.mp4
 const hero = briefs.find(b => b.id === findings.hero);
 // The banking page has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
 const steps = json('site/steps.json');
-const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', 'steps.mp4')}</div>
+// The pointer follows the seconds of this exact file, so a cached older film must not be used.
+const stepsVersion = createHash('sha1').update(readFileSync(join(root, 'site/media/banking/steps.mp4'))).digest('hex').slice(0, 8);
+const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', `steps.mp4?v=${stepsVersion}`)}<div class="pointer" data-points='${JSON.stringify(steps.points)}' data-walk="${steps.walk}" data-act="${steps.act}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p class="tip"></p></div></div>
 <div class="now" data-done="${steps.done}" data-before="${esc(t.stepsFilm.before)}" data-after="${esc(t.stepsFilm.after)}"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
-<p><b></b><span>${t.stepsFilm.before}</span></p><ol aria-label="${t.stepsFilm.label}">${t.stepsFilm.list.map(([rule, s], i) => `<li><button type="button" data-t="${steps.starts[i]}" data-rule="${t.step(String(rule))}" data-text="${esc(s)}" aria-label="${t.step(String(rule))}. ${esc(s)}"></button></li>`).join('')}</ol></div>`;
+<p><b></b><span>${t.stepsFilm.before}</span><small></small></p><ol aria-label="${t.stepsFilm.label}">${t.stepsFilm.list.map(([rule, s], i) => `<li><button type="button" data-t="${steps.starts[i]}" data-rule="${t.step(String(rule))}" data-text="${esc(s)}" data-why="${esc(t.stepsFilm.why[i])}" aria-label="${t.step(String(rule))}. ${esc(t.stepsFilm.why[i])} ${esc(s)}"></button></li>`).join('')}</ol></div>`;
 
 const total = (arm, which, key) => briefs.reduce((n, b) => n + (results[arm][b.id][which][key] || 0), 0);
 const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });

@@ -14,8 +14,11 @@ const dir = join(root, 'experiments/pages-rework/banking'), out = join(root, 'si
 const stills = process.argv.slice(2).map(Number);
 const W = 1440, H = 900, FPS = 60, WORKERS = 4;
 
-// Seconds. Every step: the old part is outlined, it changes, the page rests.
-const T = { first: 1.6, step: 3.2, act: 0.75, rest: 2.8, hold: 3.4, back: 0.8 };
+// Seconds. Every step: the pointer walks to a part (walk), the part is outlined and the site shows a tooltip,
+// the pointer clicks (act) and the part changes, the page rests.
+const T = { first: 1, step: 5, walk: 0.7, act: 2.8, rest: 4.85, hold: 3.4, back: 0.8 };
+// Where the pointer stops, in px of the 1440 x 900 page, and the side its tooltip opens to.
+const WALK = [[690, 150, 'right'], [262, 372, 'right'], [424, 124, 'right'], [640, 44, 'right'], [204, 352, 'right'], [1130, 716, 'left'], [900, 806, 'left up']];
 const COUNT = 7, done = T.first + COUNT * T.step, end = done + T.hold + T.back;
 
 // What happens to each piece. The first selector that matches wins; numbers are steps.
@@ -34,7 +37,7 @@ const NEW = [
   ['.top, .top *', 4], ['.band', 4], ['.panel, .panel *', 2], ['.rule *', 5], ['.account *', 3], ['.pots, .pots *', 6], ['.tx, .tx *', 7],
 ];
 // Outlined before each step. b: = measured on the new page.
-const MARK = ['.card, .io > div', '.actions .btn, .invoice .btn', '.balance', 'b:.account', 'b:.total .fig', 'b:.pots', 'b:.row.has-action'];
+const MARK = ['.card, .io > div', '.actions .btn, .invoice .btn', '.balance', '.top', 'b:.total .fig', 'b:.pots', 'b:.row.has-action'];
 
 // Pieces only pair up inside the same part of the page.
 const ZONES = [['.top', '.top'], ['.hero', '.account'], ['.pots', '.pots'], ['.txns', '.tx']];
@@ -85,7 +88,7 @@ const setup = ({ a, b, A, B, shots, T, done, OLD, NEW, MARK, H }) => {
     $('pa').style.opacity = t < T.first ? 1 : io(at(t, done + T.hold, T.back));
     $('pb').style.opacity = at(t, done - 0.3, 0.25);
     $('gb').style.opacity = io(at(t, start(1), 0.8));
-    marks.forEach((list, i) => list.forEach((d, j) => { const s = start(i + 1) - T.act + 0.05 + Math.min(j * 0.05, 0.25); d.style.opacity = Math.min(at(t, s, 0.18), 1 - at(t, start(i + 1) - 0.02, 0.2)); }));
+    marks.forEach((list, i) => list.forEach((d, j) => { const s = start(i + 1) - T.act + T.walk - 0.1 + Math.min(j * 0.05, 0.25); d.style.opacity = Math.min(at(t, s, 0.18), 1 - at(t, start(i + 1) - 0.02, 0.2)); }));
     oldS.forEach(s => {
       const { leave, move, swap } = s.r;
       if (leave) { const p = io(at(t, start(leave) + late(s.box), 0.7)); s.d.style.opacity = 1 - p; return; }
@@ -159,7 +162,7 @@ if (stills.length) {
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c', 'copy', file], { stdio: ['pipe', 'inherit', 'inherit'] });
     let last, key;
     for (let n = w * size; n < Math.min(total, (w + 1) * size); n++) {
-      const t = n / FPS, s = t - T.first, k = s < 0 ? 'a' : t >= done && t < done + T.hold ? 'b' : t < done && s % T.step > T.rest && t < done - 0.35 ? 'r' + Math.floor(s / T.step) : n;
+      const t = n / FPS, s = t - T.first, k = s < 0 ? 'a' : t >= done && t < done + T.hold ? 'b' : t < done && (s % T.step > T.rest || (s % T.step > 1.1 && s % T.step < T.act - 0.05)) && t < done - 0.35 ? 'r' + Math.floor(s / T.step) + (s % T.step > T.rest) : n;
       if (k !== key) { await p.evaluate(x => window.set(x), t); last = await p.screenshot({ type: 'jpeg', quality: 93 }); key = k; }
       if (!ff.stdin.write(last)) await once(ff.stdin, 'drain');
     }
@@ -168,7 +171,7 @@ if (stills.length) {
   writeFileSync(join(tmp, 'parts.txt'), files.map(f => `file '${f}'\n`).join(''));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(tmp, 'parts.txt'), '-vf', 'scale=1920:1200:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-g', '60', '-movflags', '+faststart', join(out, 'steps.mp4')], { stdio: 'inherit' });
   await once(ff, 'close'); files.forEach(f => rmSync(f)); rmSync(join(tmp, 'parts.txt'));
-  writeFileSync(join(root, 'site/steps.json'), JSON.stringify({ hero: 'banking', starts: Array.from({ length: COUNT }, (_, i) => +(T.first + i * T.step).toFixed(2)), done, end }) + '\n');
+  writeFileSync(join(root, 'site/steps.json'), JSON.stringify({ hero: 'banking', starts: Array.from({ length: COUNT }, (_, i) => +(T.first + i * T.step).toFixed(2)), done, end, walk: T.walk, act: T.act, points: WALK.map(([x, y, side]) => [+(x / W * 100).toFixed(2), +(y / H * 100).toFixed(2), side]) }) + '\n');
   console.log('steps.mp4 ready', end.toFixed(1) + 's');
 }
 await browser.close();
