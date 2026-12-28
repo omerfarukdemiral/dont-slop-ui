@@ -216,7 +216,7 @@ html.js .now:not([data-seen]) { opacity: 0; visibility: hidden; }
 .texts > [hidden] { display: grid; visibility: hidden; }
 .texts p { grid-row: 2; margin: 0; color: var(--muted); }
 .texts h3 { grid-area: 1 / 1; }
-.texts a { grid-area: 1 / 2; }
+.texts a { grid-area: 1 / 2; white-space: nowrap; }
 .show ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 16px; margin: 20px 0 0; padding: 0; list-style: none; }
 .show li button { width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-top: 2px solid; border-image: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), #333 0) 1; background: none; color: var(--faint); font: inherit; font-size: var(--s); text-align: left; cursor: pointer; }
 .show li button:hover, .show li [aria-current] { color: var(--fg); }

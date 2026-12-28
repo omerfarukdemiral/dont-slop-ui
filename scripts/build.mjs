@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(root, p), 'utf8');
 const json = p => JSON.parse(read(p));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const SITE = 'https://dont-ui-slop.ofd.works';
+const SITE = 'https://dont-slop-ui.ofd.works';
 // Empty means no link in the footer.
 const REPO = 'https://github.com/omerfarukdemiral/dont-slop-ui';
 const enBriefs = json('experiments/briefs.json');

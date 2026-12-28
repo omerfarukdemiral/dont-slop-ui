@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const MODEL = process.env.MODEL || 'claude-haiku-5-5';
 const [phase, ...ids] = process.argv.slice(2);
-const briefs = JSON.parse(readFileSync(join(here, 'briefs.json'), 'utf8')).filter(b => !ids.length || ids.includes(b.id));
-const skill = join(here, '../skills/dont-slop-ui/SKILL.md');
+const briefs = JSON.parse(readFileSync(join(here, process.env.BRIEFS || 'briefs.json'), 'utf8')).filter(b => !ids.length || ids.includes(b.id));
+const skill = process.env.SKILL || join(here, '../skills/dont-slop-ui/SKILL.md');
 
 const common = 'Write one self-contained HTML file with inline CSS and JS. No network requests: no CDN, no web fonts, no remote images. It must work at 1440 px and at 390 px wide without horizontal scrolling.';
 const prompts = {

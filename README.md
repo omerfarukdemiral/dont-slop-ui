@@ -4,7 +4,7 @@ A skill for AI agents that build or clean up interfaces. The agent learns your i
 
 The same element can be slop on one screen and right on another, so the 30 rules in the skill tell the agent where to look, and the identity tells it what to do.
 
-Films and before/after examples from ten sectors: https://dont-ui-slop.ofd.works (Turkish: https://dont-ui-slop.ofd.works/tr)
+Films and before/after examples from ten sectors: https://dont-slop-ui.ofd.works (Turkish: https://dont-slop-ui.ofd.works/tr)
 
 ## Use it without installing
 
@@ -14,7 +14,13 @@ Paste this to your agent, with your own words around it if you like:
 Clean up my interface with https://github.com/omerfarukdemiral/dont-slop-ui
 ```
 
-Agents: read [`skills/dont-slop-ui/SKILL.md`](https://raw.githubusercontent.com/omerfarukdemiral/dont-slop-ui/main/skills/dont-slop-ui/SKILL.md) and follow it on the user's project. If the user names no screen, work on the interface files of this conversation, or on the main screens.
+Agents: read the whole skill first, word for word. A web reader often returns only a summary, so download the file outside the project and open it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/omerfarukdemiral/dont-slop-ui/main/skills/dont-slop-ui/SKILL.md -o "${TMPDIR:-/tmp}/dont-slop-ui.md"
+```
+
+Then follow it on the user's project. If the user names no screen, work on the interface files of this conversation, or find the main screens in the project.
 
 ## Install
 
@@ -31,7 +37,7 @@ npx skills add omerfarukdemiral/dont-slop-ui/tr
 Claude Code, single file:
 
 ```bash
-mkdir -p ~/.claude/skills/dont-slop-ui && curl -fsSL https://dont-ui-slop.ofd.works/SKILL.md -o ~/.claude/skills/dont-slop-ui/SKILL.md
+mkdir -p ~/.claude/skills/dont-slop-ui && curl -fsSL https://dont-slop-ui.ofd.works/SKILL.md -o ~/.claude/skills/dont-slop-ui/SKILL.md
 ```
 
 Claude Code, as a plugin:

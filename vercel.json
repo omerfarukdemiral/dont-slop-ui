@@ -24,5 +24,18 @@
                 }
             ]
         }
+    ],
+    "redirects": [
+        {
+            "source": "/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "dont-ui-slop.ofd.works"
+                }
+            ],
+            "destination": "https://dont-slop-ui.ofd.works/:path*",
+            "permanent": true
+        }
     ]
 }
