@@ -104,8 +104,14 @@ const cells = f => findings.columns.map(([arm, which]) => `<td>${f(arm, which)}<
 const points = list => `<ul>${list.map(([h, p]) => `<li><h3>${esc(h)}</h3>${esc(p)}</li>`).join('')}</ul>`;
 const shot = (name, title, note) => `<figure class="rise"><div class="shot"><img src="/media/identity/${name}.webp" width="1440" height="900" loading="lazy" alt="${esc(note ? `${title}. ${note}` : title)}"></div><figcaption><b>${title}</b>${note || ''}</figcaption></figure>`;
 
+// A small screen next to the title: cluttered, one click, tidy. Drawn with the line of the outlined letters.
+const tidy = `<svg class="tidy" viewBox="0 0 324 264" aria-hidden="true"><rect class="w" x="2" y="2" width="320" height="260"/><path class="w" d="M2 46h320"/><rect class="w" x="18" y="17" width="14" height="14"/><rect class="w" x="40" y="17" width="14" height="14"/>
+<rect class="x x1" x="214" y="142" width="46" height="18"/><rect class="x x2" x="30" y="178" width="250" height="8"/><rect class="x x3" x="24" y="196" width="190" height="8"/><rect class="x x4" x="226" y="212" width="70" height="24"/>
+<rect class="p p1" x="24" y="68" width="176" height="92"/><rect class="p p2" x="220" y="68" width="80" height="92"/><rect class="p p3" x="24" y="180" width="276" height="8"/><rect class="p p4" x="24" y="200" width="180" height="8"/><rect class="p p5" x="196" y="216" width="104" height="28"/>
+<path class="c" d="M0 0v25l6-5.600 4 9 5-2.200-4-8.700h8.600z"/></svg>`;
+
 const home = `
-<h1 class="name"><span>${t.name[0]}</span> <span class="line">${t.name[1]}</span></h1>
+<div class="top"><h1 class="name"><span>${t.name[0]}</span> <span class="line">${t.name[1]}</span></h1>${tidy}</div>
 <div class="intro"><p class="lead">${t.lead}</p>${copyBox('install', t.install, [['npx', '$', npx, t.npxNote], ['curl', '$', install, t.curlNote]])}</div>
 <section class="film cut">${film(hero)}</section>
 
