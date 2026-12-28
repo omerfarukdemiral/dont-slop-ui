@@ -1,4 +1,5 @@
 // Builds the static site into dist/. No dependencies: Vercel runs it as is.
+import { frame } from '../site/mini.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -66,6 +67,7 @@ const page = ({ title, description, path, body, og = t.og }) => `<!doctype html>
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
+<script src="/mini.js" type="module"></script>
 <script src="/count.js" defer></script>
 </head>
 <body>
@@ -104,28 +106,8 @@ const cells = f => findings.columns.map(([arm, which]) => `<td>${f(arm, which)}<
 const points = list => `<ul>${list.map(([h, p]) => `<li><h3>${esc(h)}</h3>${esc(p)}</li>`).join('')}</ul>`;
 const shot = (name, title, note) => `<figure class="rise"><div class="shot"><img src="/media/identity/${name}.webp" width="1440" height="900" loading="lazy" alt="${esc(note ? `${title}. ${note}` : title)}"></div><figcaption><b>${title}</b>${note || ''}</figcaption></figure>`;
 
-// Next to the title: one booking screen. Every click gives it the identity of another consultant from the section below.
-const blob = (x, y, r, fill) => `<path d="M${x - r} ${y}c0-${r * 0.7} ${r * 0.5}-${r * 1.05} ${r * 1.1}-${r}s${r * 1.05} ${r * 0.4} ${r * 0.95} ${r * 1.1}-${r * 0.6} ${r * 0.9}-${r * 1.15} ${r * 0.85}-${r * 0.9}-${r * 0.35}-${r * 0.9}-${r * 0.95}z" fill="${fill}" stroke="#4d8a93" stroke-width=".8"/>`;
-const burst = (x, y, r, n) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n - 0.1, d = i % 2 ? r * 0.83 : r; return `${(x + d * Math.cos(a)).toFixed(1)},${(y + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
-const slop = `<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#6d3bf5"/><stop offset="1" stop-color="#ec4fa4"/></linearGradient></defs><rect width="372" height="300" rx="26" fill="#fff"/><path d="M0 26A26 26 0 0 1 26 0h320a26 26 0 0 1 26 26v112H0z" fill="url(#g)"/>
-<g text-anchor="middle" font-family="Inter,system-ui,sans-serif"><rect x="131" y="22" width="110" height="24" rx="12" fill="#fff" fill-opacity=".22"/><path d="M148 27l1.800 5.200 5.200 1.800-5.200 1.800-1.800 5.200-1.800-5.200-5.200-1.800 5.200-1.800z" fill="#fff"/><text x="196" y="38.500" font-size="11.500" font-weight="600" fill="#fff">${t.mini.pill}</text>
-<text x="186" y="80" font-size="25" font-weight="700" fill="#fff">${t.mini.slop[0]}</text><text x="186" y="106" font-size="13" fill="#fff" fill-opacity=".85">${t.mini.slop[1]}</text>
-${['10:00', '14:00', '16:00'].map((h, i) => `<g transform="translate(${24 + i * 112} 122)"><rect width="100" height="92" rx="16" fill="#fff" stroke="#e9e4fb"/><rect x="34" y="14" width="32" height="32" rx="10" fill="${['#ede9fe', '#fce7f3', '#dbeafe'][i]}"/><circle cx="50" cy="30" r="7" fill="none" stroke="${['#7c3aed', '#db2777', '#2563eb'][i]}" stroke-width="2"/><path d="M50 26v4l3 2" fill="none" stroke="${['#7c3aed', '#db2777', '#2563eb'][i]}" stroke-width="2"/><text x="50" y="71" font-size="15" font-weight="600" fill="#27213d">${h}</text></g>`).join('')}
-<rect x="24" y="234" width="324" height="46" rx="23" fill="url(#g)"/><text x="186" y="262" font-size="15" font-weight="600" fill="#fff">${t.mini.slop[2]}</text></g>`;
-const nadia = `<rect width="372" height="300" fill="#f4f4f0"/><rect x="236" width="136" height="300" fill="#e4002b"/><g font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" letter-spacing="-.5" fill="#111"><text x="18" y="29" font-size="12.500" letter-spacing="0">Nadia Kern</text><text font-size="28" letter-spacing="-1.200"><tspan x="17" y="68">${t.mini.nadia[0]}</tspan><tspan x="17" y="96">${t.mini.nadia[1]}</tspan></text>
-<rect y="118" width="236" height="46" fill="#111"/><path d="M0 209.500h236M0 254.500h236" stroke="#111"/><rect x="118" y="118" width="46" height="182" fill="#c9ccd1"/>${[['10:00', 12], ['14:00', 12], ['09:00', 13], ['16:00', 13]].map(([h, d], i) => `<text y="${[153, 199, 244, 290][i]}" font-size="34" letter-spacing="-1.800"><tspan x="16"${i ? '' : ' fill="#fff"'}>${h}</tspan><tspan x="122">${d}</tspan></text>`).join('')}
-<path d="M187 135h14v14h-14zM190 142l3 3 5.500-7" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M187 180h14v14h-14zM187 225h14v14h-14zM187 270h14v14h-14z" fill="none" stroke="#111" stroke-width="1.500"/>
-<g fill="#fff"><text x="250" y="60" font-size="45" letter-spacing="-3">10:00</text><text x="252" y="84" font-size="13" letter-spacing="0">${t.mini.day}</text><text x="250" y="222" font-size="30" letter-spacing="-1.500">£90</text></g><rect x="252" y="236" width="104" height="44" fill="#111"/><text x="264" y="263" font-size="14" letter-spacing="0" fill="#fff">${t.mini.book}</text></g>`;
-const tolga = `<rect width="372" height="300" fill="#0e2a3b"/>${blob(64, 176, 58, '#143a4b')}${blob(64, 174, 40, '#1b4c5c')}${blob(64, 172, 24, '#2f6f7e')}${blob(176, 236, 48, '#143a4b')}${blob(176, 236, 30, '#1b4c5c')}
-${['#1b4c5c', '#24606f', '#2f6f7e'].map((c, i) => `<path transform="translate(${i * 8 - 24})" d="M262 0c-22 40 20 66 4 112s-30 60-8 104 10 60 4 84h140V0z" fill="${c}"/>`).join('')}<path d="M262 0c-22 40 20 66 4 112s-30 60-8 104 10 60 4 84h110V0z" fill="#f2b632"/>
-<path d="M64 172c18 50 58 80 112 64" fill="none" stroke="#eaf2ef" stroke-width="1.500" stroke-dasharray="5 5"/><circle cx="64" cy="172" r="7" fill="#f2b632"/><circle cx="64" cy="172" r="12" fill="none" stroke="#f2b632" stroke-width="4" stroke-dasharray="1.200 2.570"/><circle cx="176" cy="236" r="5" fill="#0e2a3b" stroke="#eaf2ef" stroke-width="2"/>
-<g font-family="'Avenir Next',Avenir,'Segoe UI',sans-serif" font-size="12.500" font-weight="600" fill="#eaf2ef"><text x="20" y="29">Tolga Arin</text><text x="46" y="153" fill="#f2b632">10:00</text><text x="160" y="222">14:00</text></g>
-<g font-family="'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif" font-style="italic"><text font-size="34" fill="#eaf2ef"><tspan x="19" y="72">${t.mini.tolga[0]}</tspan><tspan x="19" y="106">${t.mini.tolga[1]}</tspan></text><text x="284" y="48" font-size="24" fill="#0e2a3b">${t.mini.tolga[2]}</text><text x="284" y="212" font-size="28" font-style="normal" fill="#0e2a3b">£90</text></g><rect x="278" y="236" width="82" height="42" rx="21" fill="#0e2a3b"/><text x="319" y="262" text-anchor="middle" font-family="'Avenir Next',Avenir,'Segoe UI',sans-serif" font-size="13.500" font-weight="600" fill="#eaf2ef">${t.mini.book}</text>`;
-const pip = `<rect width="372" height="300" fill="#ff5fa2"/><rect y="196" width="372" height="104" fill="#1b0b2e"/><g class="pip" fill="#1b0b2e"><text x="17" y="33" font-size="17">PIP OKORO</text><text font-size="80"><tspan x="15" y="108">${t.mini.pip[0]}</tspan><tspan x="15" y="180">${t.mini.pip[1]}</tspan></text>
-<polygon points="${burst(310, 64, 55, 18)}" fill="#ff6b1a" stroke="#1b0b2e" stroke-width="3" stroke-linejoin="round"/><text x="310" y="80" font-size="44" text-anchor="middle" transform="rotate(5 310 64)">£90</text>
-<g transform="rotate(-4 100 236)"><path d="M38 214l12-10h100l12 10v66H38z" fill="#ffe14a" stroke="#1b0b2e" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="216" r="5" fill="#ff5fa2" stroke="#1b0b2e" stroke-width="3"/><text x="100" y="265" font-size="38" text-anchor="middle">10:00</text></g>
-<rect x="236" y="234" width="120" height="46" fill="#00a86b"/><text x="296" y="266" font-size="24" text-anchor="middle">${t.mini.book.toLocaleUpperCase(lang)}</text></g>`;
-const mini = `<div class="mini" aria-hidden="true">${[['s0', slop], ['s1', nadia], ['s2', tolga], ['s3', pip], ['s4', slop.replace(/<defs>.*?<\/defs>/, '')]].map(([c, body]) => `<svg class="s ${c}" viewBox="0 0 372 300">${body}</svg>`).join('')}<svg class="c" viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p>${[t.show.before, ...['Nadia', 'Tolga', 'Pip'].map(t.mini.now), t.show.before].map((c, i) => `<span class="n${i}">${c}</span>`).join('')}</p></div>`;
+// Next to the title: a template screen that takes on three owners. site/mini.js draws it, this is its still first frame.
+const mini = `<div class="mini" aria-hidden="true"><svg viewBox="0 0 372 300"><defs><linearGradient id="sg" x2="1" y2="1"><stop stop-color="#6d3bf5"/><stop offset="1" stop-color="#ec4fa4"/></linearGradient></defs><g class="art">${frame(0)}</g></svg><p><span class="was">${t.show.before}</span><span class="is">${t.show.after}</span></p></div>`;
 
 // The examples play one after another: the page before the skill, a line that uncovers the page after it, the next example.
 // The order starts with the pages that changed most.
@@ -183,7 +165,7 @@ return [homePath, ...briefs.map(b => `${t.base}/examples/${b.id}`)];
 const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
-for (const f of ['style.css', 'app.js', 'count.js', 'icon.svg', 'fonts', 'media']) cpSync(join(root, 'site', f), join(dist, f), { recursive: true });
+for (const f of ['style.css', 'app.js', 'mini.js', 'count.js', 'icon.svg', 'fonts', 'media']) cpSync(join(root, 'site', f), join(dist, f), { recursive: true });
 cpSync(join(root, 'skills/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.md'));
 cpSync(join(root, 'tr/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.tr.md'));
 const paths = Object.keys(text).flatMap(site);

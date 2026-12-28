@@ -52,42 +52,12 @@ main { position: relative; margin-left: var(--x); padding-left: var(--gut); padd
 .name .line { margin-left: .5em; width: fit-content; color: var(--bg); -webkit-text-stroke: 3px var(--fg); paint-order: stroke fill; animation-delay: .12s; }
 @keyframes name-in { from { opacity: 0; transform: translateY(.12em); } }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 48px; }
-/* One screen, four looks. Each click opens the next look from the button. Without motion the second one stays. */
+/* The drawing next to the title, see mini.js. Its background is part of the drawing. */
 .mini { position: relative; justify-self: end; width: min(100%, 28vw, 372px); aspect-ratio: 372 / 300; margin-bottom: calc(var(--d) * .1); animation: name-in .9s .24s var(--ease) both; }
-.mini .s { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mini .pip { font-family: "Futura", "Futura Std", Impact, "Arial Narrow", sans-serif; font-weight: 800; font-stretch: condensed; }
-.mini .c { position: absolute; left: 82%; top: 87%; width: 30px; fill: #000; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
-.mini p { position: absolute; top: calc(100% + 10px); right: 0; left: 0; height: 24px; font-size: var(--s); color: var(--muted); text-align: right; }
-.mini p span { position: absolute; right: 0; opacity: 0; }
-.mini p .n1 { opacity: 1; }
-.mini .s2, .mini .s3, .mini .s4, .mini .c { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .mini .s2, .mini .s3, .mini .s4, .mini .c { visibility: visible; }
-  .mini .s1, .mini .s2, .mini .s3, .mini .s4, .mini .c { animation: 16s linear 1s infinite both; }
-  .mini .s1 { animation-name: look1; } .mini .s2 { animation-name: look2; } .mini .s3 { animation-name: look3; } .mini .s4 { animation-name: look4; }
-  .mini .c { animation-name: press; }
-  .mini p span { animation: 16s linear 1s infinite both; }
-  .mini .n0 { animation-name: say0; } .mini .n1 { animation-name: say1; } .mini .n2 { animation-name: say2; } .mini .n3 { animation-name: say3; } .mini .n4 { animation-name: say4; }
-  .mini:hover * { animation-play-state: paused; }
-}
-@keyframes say0 { 0%, 19.5% { opacity: 1; } 21%, 100% { opacity: 0; } }
-@keyframes say1 { 0%, 21% { opacity: 0; } 22.5%, 44.5% { opacity: 1; } 46%, 100% { opacity: 0; } }
-@keyframes say2 { 0%, 46% { opacity: 0; } 47.5%, 69.5% { opacity: 1; } 71%, 100% { opacity: 0; } }
-@keyframes say3 { 0%, 71% { opacity: 0; } 72.5%, 94.5% { opacity: 1; } 96%, 100% { opacity: 0; } }
-@keyframes say4 { 0%, 96% { opacity: 0; } 97.5%, 100% { opacity: 1; } }
-@keyframes look1 { 0%, 18.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 24.5%, 100% { clip-path: circle(125% at 84% 88%); } }
-@keyframes look2 { 0%, 43.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 49.5%, 100% { clip-path: circle(125% at 84% 88%); } }
-@keyframes look3 { 0%, 68.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 74.5%, 100% { clip-path: circle(125% at 84% 88%); } }
-@keyframes look4 { 0%, 93.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 99.5%, 100% { clip-path: circle(125% at 84% 88%); } }
-/* The pointer comes in, presses, rests beside the button and presses again. */
-@keyframes press {
-  0%, 9% { transform: translate(60px, 60px); opacity: 0; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  15%, 17.6%, 19.6%, 24% { transform: none; opacity: 1; } 18.6%, 43.6%, 68.6%, 93.6% { transform: scale(.78); }
-  30%, 36% { transform: translate(26px, -50px); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 41%, 42.6%, 44.6%, 49% { transform: none; }
-  55%, 61% { transform: translate(26px, -50px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 66%, 67.6%, 69.6%, 74% { transform: none; }
-  80%, 86% { transform: translate(26px, -50px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 91%, 92.6%, 94.6% { transform: none; opacity: 1; }
-  99%, 100% { transform: translate(60px, 60px); opacity: 0; }
-}
+.mini svg { display: block; width: 100%; height: 100%; }
+.mini p { position: absolute; top: calc(100% + 10px); right: 0; left: 0; height: 24px; font-size: var(--s); color: var(--muted); }
+.mini span { position: absolute; right: 0; transition: opacity .3s; }
+.mini:not([data-before]) .was, .mini[data-before] .is { opacity: 0; }
 .name.sub { font-size: min(9.4vw, 150px); }
 .name.sub span { white-space: normal; }
 
