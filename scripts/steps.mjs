@@ -1,6 +1,6 @@
-// Renders the opening film: the banking page is fixed one step at a time (desktop, 60 fps).
+// Renders the opening film: the restaurant page is fixed one step at a time (desktop, 60 fps).
 // Both ends are the real pages. The captions are in site/text.mjs, the times in site/steps.json.
-// Usage: node scripts/steps.mjs            whole film to site/media/banking/steps.mp4
+// Usage: node scripts/steps.mjs            whole film to site/media/restaurant/steps.mp4
 //        node scripts/steps.mjs 4.2 7 ...  stills at these seconds to .tmp/step-<t>.jpg
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -8,9 +8,10 @@ import { once } from 'node:events';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { collect, match } from './pieces.mjs';
+import { collect } from './pieces.mjs';
+const HERO = 'restaurant';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dir = join(root, 'experiments/pages-rework/banking'), out = join(root, 'site/media/banking'), tmp = join(root, '.tmp');
+const dir = join(root, 'experiments/pages-rework', HERO), out = join(root, 'site/media', HERO), tmp = join(root, '.tmp');
 const stills = process.argv.slice(2).map(Number);
 const W = 1440, H = 900, FPS = 60, WORKERS = 4;
 
@@ -18,115 +19,146 @@ const W = 1440, H = 900, FPS = 60, WORKERS = 4;
 // the pointer clicks (act) and the part changes, the page rests.
 const T = { first: 1, step: 5, walk: 0.7, act: 2.8, rest: 4.85, hold: 3.4, back: 0.8 };
 // Where the pointer stops, in px of the 1440 x 900 page, and the side its tooltip opens to.
-const WALK = [[690, 150, 'right'], [262, 372, 'right'], [424, 124, 'right'], [640, 44, 'right'], [204, 352, 'right'], [1130, 716, 'left'], [900, 806, 'left up']];
-const COUNT = 7, done = T.first + COUNT * T.step, end = done + T.hold + T.back;
+const WALK = [[1226, 440, 'left'], [470, 400, 'right'], [1180, 330, 'left'], [1100, 74, 'left'], [250, 196, 'right'], [622, 340, 'right']];
+const COUNT = 6, done = T.first + COUNT * T.step, end = done + T.hold + T.back;
 
-// What happens to each piece. The first selector that matches wins; numbers are steps.
-// Old page: leave = fades out, move = goes to the place of its counterpart, swap = the counterpart takes over.
-const OLD = [
-  ['.top, .top *', { move: 4, swap: 4 }],
-  ['.pot', { leave: 2 }], ['.tx', { move: 3, swap: 7 }],
-  ['.card, .io > div', { leave: 1 }],
-  ['.actions *, .invoice *, .desc', { leave: 2 }],
-  ['.pots *', { move: 2, swap: 6 }],
-  ['.hero *, .head span, .note', { move: 3, swap: 3 }],
-  ['.txns *', { move: 3, swap: 7 }],
-];
-// New page: the step in which the piece arrives.
-const NEW = [
-  ['.top, .top *', 4], ['.band', 4], ['.panel, .panel *', 2], ['.rule *', 5], ['.account *', 3], ['.pots, .pots *', 6], ['.tx, .tx *', 7],
-];
-// Outlined before each step. b: = measured on the new page.
-const MARK = ['.card, .io > div', '.actions .btn, .invoice .btn', '.balance', '.top', 'b:.total .fig', 'b:.pots', 'b:.row.has-action'];
-
-// Pieces only pair up inside the same part of the page.
-const ZONES = [['.top', '.top'], ['.hero', '.account'], ['.pots', '.pots'], ['.txns', '.tx']];
-// Pieces become separate layers in the film. These keep the look of the page when that happens.
-const FIX = `.today-tag{width:40px!important}.money span{z-index:1}${Array.from({ length: 18 }, (_, i) => `.day[style*="grid-column: ${i + 1};"]{z-index:${19 - i}}`).join('')}`;
-
+// 1 the floor gets its colour, 2 the boxes of the list go, 3 the squares become tables, 4 the counters go,
+// 5 the late party gets the largest type, 6 one filled button stays.
 const stage = `<!doctype html><meta charset=utf8><style>*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:#000}
-.l,iframe,img{position:absolute;inset:0;width:${W}px;height:${H}px;border:0}.l{overflow:hidden}.l>div{position:absolute}.k{outline:3px solid #00a19b;outline-offset:6px;border-radius:2px;opacity:0}</style>
-<div class=l id=ga></div><div class=l id=gb></div><div class=l id=sa></div><div class=l id=sb></div><iframe id=fa></iframe><iframe id=fb></iframe><div class=l id=marks></div><img id=pa><img id=pb>`;
+.l,iframe,img{position:absolute;inset:0;width:${W}px;height:${H}px;border:0}.l{overflow:hidden;isolation:isolate}.l>div{position:absolute}.k{outline:3px solid #00a19b;outline-offset:6px;border-radius:2px;opacity:0}</style>
+<div class=l id=ga></div><div class=l id=gb></div><div class=l id=sa></div><div class=l id=sb></div><div class=l id=room></div><iframe id=fa></iframe><iframe id=fb></iframe><div class=l id=marks></div><img id=pa><img id=pb>`;
 
-const setup = ({ a, b, A, B, shots, T, done, OLD, NEW, MARK, H }) => {
-  const $ = id => document.getElementById(id), doc = f => $(f).contentDocument;
+const setup = ({ a, b, shots, T, done, H }) => {
+  const $ = id => document.getElementById(id), A = $('fa').contentDocument, B = $('fb').contentDocument;
   $('pa').src = shots[0]; $('pb').src = shots[1];
   $('ga').style.background = a.ground; $('gb').style.background = b.ground;
-  const rule = (list, e) => (list.find(([s]) => e.matches(s)) || [])[1];
   const div = (layer, box, css) => { const d = document.createElement('div'); d.style.cssText = `${css || ''};left:${box[0]}px;top:${box[1]}px;width:${box[2]}px;height:${box[3]}px`; $(layer).append(d); return d; };
   const clamp = x => Math.min(1, Math.max(0, x)), at = (t, from, dur) => clamp((t - from) / dur), mix = (x, y, p) => x + (y - x) * p;
   const quint = x => 1 - (1 - x) ** 5, io = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
   const start = n => T.first + (n - 1) * T.step + T.act;
-  const late = box => clamp(box[1] / H) * 0.3 + clamp(box[0] / 1440) * 0.1;
+  const late = box => clamp(box[1] / H) * 0.35;
+  const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); return m.length < 4 ? [...m, 1] : m; };
+  const blend = (x, y, p) => `rgba(${x.map((v, i) => mix(v, y[i], p)).join(',')})`;
+  const css = e => e.ownerDocument.defaultView.getComputedStyle(e);
+  const all = (root, q) => [...root.querySelectorAll(q)], text = e => e.textContent.trim();
 
-  const old = a.leaves.map((l, i) => { const e = doc('fa').querySelector(`[data-leaf="${i}"]`); return { ...l, e, r: rule(OLD, e), right: e.matches('.amtv, .amt'), mate: A[i] === undefined ? null : b.leaves[A[i]] }; });
-  // A badge has no counterpart of its own: it travels with the amount below it.
-  old.filter(l => l.e.matches('.badge')).forEach(l => { const m = old.find(o => o.e === l.e.parentElement.querySelector('.amtv')); if (m && m.mate) l.mate = { ...l, box: [m.mate.box[0] + m.mate.box[2] - l.box[2], m.mate.box[1] + m.mate.box[3] / 2 - m.box[3] / 2 + l.box[1] - m.box[1], l.box[2], l.box[3]] }; });
-  const fresh = b.leaves.map((l, i) => { const e = doc('fb').querySelector(`[data-leaf="${i}"]`), m = B[i] === undefined ? null : old[B[i]]; return { ...l, e, n: rule(NEW, e), mate: m && m.r.move === m.r.swap ? m : null }; });
-  const win = e => e.ownerDocument.defaultView;
-  for (const l of [...old, ...fresh]) {
-    const s = win(l.e).getComputedStyle(l.e); l.base = s.transform.replace('none', '');
+  const load = (doc, page) => new Map(page.leaves.map((l, i) => { const e = doc.querySelector(`[data-leaf="${i}"]`); return [e, { ...l, e, x: 0, y: 0 }]; }));
+  const old = load(A, a), fresh = load(B, b), O = e => old.get(e), N = e => fresh.get(e);
+  const surface = (doc, page, e) => page.surfaces[e.dataset.surface];
+  for (const l of [...old.values(), ...fresh.values()]) {
+    const s = css(l.e); l.base = s.transform.replace('none', ''); l.color = rgb(s.color); l.fill = rgb(s.backgroundColor);
     if (s.display === 'inline') l.e.style.display = 'inline-block';
     l.e.style.setProperty('transform-origin', '0 0', 'important');
   }
-  const rows = [...doc('fb').querySelectorAll('.row')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
-  let row = 0;
-  const oldS = a.surfaces.map((s, i) => { const e = doc('fa').querySelector(`[data-surface="${i}"]`); return { ...s, d: div('sa', s.box, s.css), r: rule(OLD, e), to: e.matches('.tx') ? rows[row++] : null }; });
-  const newS = b.surfaces.map((s, i) => { const e = doc('fb').querySelector(`[data-surface="${i}"]`); return { ...s, d: div('sb', s.box, s.css), n: rule(NEW, e), band: e.matches('.band'), still: e.matches('.row') }; });
-  const marks = MARK.map(m => { const f = m.startsWith('b:') ? 'fb' : 'fa'; return [...doc(f).querySelectorAll(m.replace('b:', ''))].map(e => { const r = e.getBoundingClientRect(), x = Math.max(12, r.left), y = Math.max(12, r.top); const d = div('marks', [x, y, Math.min(1428, r.right) - x, Math.min(H - 12, r.bottom) - y]); d.className = 'k'; return d; }); });
 
-  // The balance block arrives before its navy ground does, so it starts in dark ink.
-  const ink = fresh.filter(l => l.e.matches('.account *') && l.n === 3).map(l => ({ e: l.e, y: l.box[1] + l.box[3] / 2, to: win(l.e).getComputedStyle(l.e).color.match(/\d+/g).map(Number), from: l.e.matches('.in .fig') ? [7, 97, 74] : l.e.matches('.fig') ? [11, 37, 64] : [70, 88, 106] }));
-  const band = newS.find(s => s.band);
+  // One plan per piece. Without a plan a piece fades with step 2 (old page) or arrives with it (new page).
+  const out = (e, n) => { if (O(e)) O(e).out = n; };
+  const into = (e, n, wait = 0) => { if (N(e)) Object.assign(N(e), { n, wait }); };
+  const pair = (x, y, n) => { const o = O(x), f = N(y); if (!o || !f) return; o.mate = f; o.n = n; f.mate = o; f.n = n; };
+  const q = (root, s) => root.querySelector(s);
+
+  // Header and counters
+  all(A, '.stats *, .top *').forEach(e => out(e, 4)); all(B, '.top *, .room-top *, .slot *').forEach(e => into(e, 4, 0.35));
+  pair(q(A, '.brand h1'), q(B, '.top h1'), 4); pair(q(A, '.brand p'), q(B, '.top .date'), 4); pair(q(A, '.top .btn'), q(B, '#addBtn'), 4);
+  const stat = i => all(A, '.stat')[i];
+  pair(q(stat(5), 'b'), q(B, '.room-top h2'), 4); pair(q(stat(1), 'b'), q(B, '.slot span'), 4);
+
+  // Bookings. The late party first gets an ordinary row (step 2), then the largest type (step 5).
+  const rowOf = new Map(all(B, '.row').map(e => [text(q(e, '.name b')), e]));
+  const due = q(B, '.due'); all(due, '*').forEach(e => into(e, 5, 0.3));
+  for (const bk of all(A, '.bk')) {
+    const row = rowOf.get(text(q(bk, '.name b')));
+    const get = s => q(bk, s), btn = all(bk, '.btn');
+    if (!row) {
+      const shift = (e, x, y) => { if (O(e)) Object.assign(O(e), { x: x - O(e).box[0], y: y - O(e).box[1] }); };
+      all(bk, '*').forEach(e => out(e, 5)); out(get('.meta'), 2);
+      shift(get('.time b'), 32, 176); shift(get('.time span'), 32, 204); shift(get('.name b'), 128, 178); shift(get('.party'), 128 + O(get('.party')).box[0] - O(get('.name b')).box[0], 178); shift(btn[0], 580, 174); shift(btn[1], 660, 174);
+      const h = q(A, '.group.late h3'); out(h, 5); shift(h, 32, 140);
+      pair(get('.name b'), q(due, 'h2'), 5); pair(get('.party'), q(due, '.facts'), 5); pair(get('.time b'), q(due, '.when'), 5); pair(btn[0], q(due, '.btn.main'), 5); pair(btn[1], q(due, '.btn.line'), 5);
+      continue;
+    }
+    [['.time b', '.time b'], ['.time span', '.time .sub'], ['.name b', '.name b'], ['.party', '.where b'], ['.chip', '.badge, .tag'], ['.note', '.note'], ['.meta', '.where .sub']].forEach(([x, y]) => { const m = get(x), n = q(row, y); if (m && n) pair(m, n, 2); });
+    const to = all(row, '.btn'); btn.forEach((e, i) => to[i] && pair(e, to[i], 2));
+  }
+  pair(q(A, '.group.upcoming h3'), all(B, '.group>h2')[0], 2); pair(q(A, '.group.seated h3'), all(B, '.group>h2')[1], 2);
+
+  // The floor: one box per table travels from the square to the drawn table, its chairs slide out from under it.
+  const room = div('room', [0, 0, 0, 0], `${surface(B, b, q(B, '.room')).css};z-index:0`);
+  out(q(A, '.legend'), 1); all(A, 'aside .panel-h *').forEach(e => { out(e, 3); O(e).tint = [248, 233, 224, 1]; });
+  // The last row leaves first, so the tables do not cross.
+  const lag = i => (2 - (i >> 2)) * 0.2 + (i % 4) * 0.04;
+  const sets = all(B, '.seatset');
+  const tables = all(A, '.tbl').map((e, i) => {
+    const t = q(sets[i], '.t'), s0 = css(e), s1 = css(t), x = surface(A, a, e), y = surface(B, b, t);
+    const read = (page, k) => (page.css.split(';').find(v => v.startsWith(k + ':')) || '').slice(k.length + 1);
+    const edge = p => rgb((read(p, 'border-top').match(/rgba?\([^)]*\)/) || ['rgba(0,0,0,0)'])[0]);
+    const names = [['.tno', '.no'], ['.tname', '.nm'], ['.tsub', '.t span:last-child']];
+    names.forEach(([m, n]) => { pair(q(e, m), q(sets[i], n), 3); const o = O(q(e, m)); o.lag = lag(i); o.tint = rgb(s1.color); o.all = true; });
+    const chairs = all(sets[i], '.chairs i').map(c => { const s = surface(B, b, c); return { d: div('room', s.box, `${s.css};z-index:1`), up: s.box[1] < y.box[1] }; });
+    const d = div('room', x.box, 'border:2px solid;z-index:2');
+    return { d, chairs, from: x.box, to: y.box, r: [parseFloat(read(x, 'border-radius')) || 0, i < 3 ? y.box[2] / 2 : 8], bg: [rgb(read(x, 'background-color')), rgb(read(y, 'background-color'))], line: [edge(x), edge(y)], dashed: /dashed/.test(read(x, 'border-top')), i };
+  });
+
+  // Every other box
+  const skip = e => e.matches('.tbl, .t, .chairs i, .room');
+  const oldS = all(A, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(A, a, e), stat = e.matches('.stat'), aside = e.matches('aside'); return { box: s.box, d: div('sa', s.box, s.css), n: stat ? 4 : aside ? 1 : 2, aside }; });
+  const newS = all(B, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(B, b, e); return { box: s.box, d: div('sb', s.box, s.css), n: 2 }; });
+
+  // Seat buttons keep their old fill until step 6.
+  const soft = all(B, '.row .btn.soft').map(N).filter(Boolean), strong = O(q(A, '.bk .btn.primary'));
+
+  const outline = box => { const x = Math.max(12, box[0]), y = Math.max(12, box[1]); const d = div('marks', [x, y, Math.min(1428, box[0] + box[2]) - x, Math.min(H - 12, box[1] + box[3]) - y]); d.className = 'k'; return d; };
+  const boxes = (doc, s) => all(doc, s).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }).filter(r => r[1] < H - 40);
+  const marks = [boxes(A, 'aside.panel'), boxes(A, '.bk'), boxes(A, '.tbl'), boxes(A, '.stat'), [[32, 166, 736, 64]], boxes(B, '.row .btn.soft')].map(l => l.map(outline));
+
   const ratio = (l, m) => l.kind === 'text' && m.kind === 'text' ? m.size / l.size : m.box[3] / l.box[3];
-  // Vertical middles travel together, so two versions of one line stay on top of each other.
-  const lift = (own, other, p, s) => mix(own[1] + own[3] / 2, other[1] + other[3] / 2, p) - own[3] * s / 2 - own[1];
-  const put = (l, x, y, sx, sy, o) => { l.e.style.setProperty('transform', `translate(${x}px,${y}px) scale(${sx},${sy}) ${l.base}`, 'important'); l.e.style.setProperty('opacity', o, 'important'); };
-  const column = l => parseInt(win(l.e).getComputedStyle(l.e.closest('.stack,.day,.today-tag,.due-tag') || l.e).gridColumnStart) || 1;
+  const put = (l, x, y, s, o) => { l.e.style.setProperty('transform', `translate(${x}px,${y}px) scale(${s}) ${l.base}`, 'important'); l.e.style.setProperty('opacity', o, 'important'); };
 
   window.set = t => {
     $('pa').style.opacity = t < T.first ? 1 : io(at(t, done + T.hold, T.back));
     $('pb').style.opacity = at(t, done - 0.3, 0.25);
-    $('gb').style.opacity = io(at(t, start(1), 0.8));
-    marks.forEach((list, i) => list.forEach((d, j) => { const s = start(i + 1) - T.act + T.walk - 0.1 + Math.min(j * 0.05, 0.25); d.style.opacity = Math.min(at(t, s, 0.18), 1 - at(t, start(i + 1) - 0.02, 0.2)); }));
-    oldS.forEach(s => {
-      const { leave, move, swap } = s.r;
-      if (leave) { const p = io(at(t, start(leave) + late(s.box), 0.7)); s.d.style.opacity = 1 - p; return; }
-      if (s.to) { const p = io(at(t, start(move) + 0.1, 1)); s.box.forEach((v, i) => { s.d.style[['left', 'top', 'width', 'height'][i]] = mix(v, s.to[i], p) + 'px'; }); }
-      s.d.style.opacity = 1 - at(t, start(swap) + 0.5, 0.4);
+    $('gb').style.opacity = io(at(t, start(2), 0.8));
+    marks.forEach((list, i) => list.forEach((d, j) => { const s = start(i + 1) - T.act + T.walk - 0.1 + Math.min(j * 0.05, 0.3); d.style.opacity = Math.min(at(t, s, 0.18), 1 - at(t, start(i + 1) - 0.02, 0.2)); }));
+
+    // The colour floods the panel, widens to the list with the tables and reaches the top when the counters are gone.
+    const f = io(at(t, start(1), 1)), wide = io(at(t, start(3), 1.1)), top = io(at(t, start(4) + 0.1, 0.9));
+    const x = mix(1036, 800, wide), y = mix(113, 0, top), full = mix(0, 1, f);
+    Object.assign(room.style, { left: x + 'px', top: y + 'px', width: 1440 - x + 'px', height: H - y + 'px', clipPath: `circle(${full * 900}px at ${1226 - x}px ${440 - y}px)`, opacity: f ? 1 : 0 });
+
+    oldS.forEach(s => { const p = io(at(t, start(s.n) + (s.aside ? 0.55 : late(s.box)), 0.6)); s.d.style.opacity = 1 - p; });
+    newS.forEach(s => { s.d.style.opacity = at(t, start(2) + 0.6 + late(s.box), 0.4); });
+
+    tables.forEach(m => {
+      const c = io(at(t, start(1) + 0.3 + m.i * 0.03, 0.5)), p = io(at(t, start(3) + lag(m.i), 0.9));
+      ['left', 'top', 'width', 'height'].forEach((k, i) => { m.d.style[k] = mix(m.from[i], m.to[i], p) + 'px'; });
+      Object.assign(m.d.style, { borderRadius: mix(m.r[0], m.r[1], p) + 'px', backgroundColor: blend(m.bg[0], m.bg[1], c), borderColor: blend(m.line[0], m.line[1], c), borderStyle: m.dashed && c < 0.5 ? 'dashed' : 'solid' });
+      m.chairs.forEach((h, j) => { const k = quint(at(t, start(3) + 0.85 + lag(m.i) + j * 0.03, 0.45)); h.d.style.opacity = k ? 1 : 0; h.d.style.transform = `translateY(${(h.up ? 1 : -1) * 22 * (1 - k)}px)`; });
     });
-    newS.forEach(s => {
-      const p = (s.band ? io : quint)(at(t, start(s.n) + (s.band ? 0 : late(s.box) * 0.8 + (s.n === 2 ? 0.4 : 0.15)), s.band ? 1.1 : 0.8));
-      if (s.still) s.d.style.opacity = at(t, start(s.n) + 0.4, 0.4);
-      else if (s.band) s.d.style.clipPath = `inset(0 0 ${(1 - p) * 100}% 0)`;
-      else { s.d.style.opacity = p; s.d.style.transform = p < 1 ? `translateY(${24 * (1 - p)}px)` : 'none'; }
-    });
+
     old.forEach(l => {
-      const { leave, move, swap } = l.r, go = leave || (!l.mate && move);
-      if (go) { const p = io(at(t, start(go) + late(l.box), 0.45)); return put(l, 0, -10 * p, 1, 1, 1 - p); }
-      const p = io(at(t, start(move) + late(l.box) * 0.6, 1.1)), s = move === swap ? mix(1, ratio(l, l.mate), p) : 1;
-      const dx = l.right ? l.mate.box[0] + l.mate.box[2] - l.box[0] - l.box[2] : l.mate.box[0] - l.box[0];
-      put(l, dx * p, lift(l.box, l.mate.box, p, s), s, s, 1 - (move === swap ? at(p, 0.44, 0.12) : at(t, start(swap) + 0.2 + late(l.box), 0.3)));
+      const go = l.x || l.y ? io(at(t, start(2) + late(l.box) * 0.6, 1.1)) : 0, dx = l.x * go, dy = l.y * go;
+      if (l.tint) l.e.style.setProperty('color', blend(l.color, l.tint, io(at(t, start(1) + 0.35, 0.5))), 'important');
+      if (l.tint && l.all) l.e.querySelectorAll('*').forEach(e => e.style.setProperty('color', 'inherit', 'important'));
+      if (!l.mate) { const p = io(at(t, start(l.out || 2) + (l.out === 3 ? 0 : late(l.box)), 0.4)); return put(l, dx, dy - 10 * p, 1, 1 - p); }
+      const p = travel(t, l), s = mix(1, ratio(l, l.mate), p), m = l.mate.box;
+      put(l, mix(dx, m[0] - l.box[0], p), mix(dy, m[1] + m[3] / 2 - l.box[1] - l.box[3] / 2, p) + l.box[3] * (1 - s) / 2, s, 1 - at(p, 0.42, 0.14));
     });
     fresh.forEach(l => {
-      const s0 = start(l.n);
-      if (l.mate) { const p = io(at(t, s0 + late(l.mate.box) * 0.6, 1.1)), k = mix(ratio(l, l.mate), 1, p); return put(l, (l.mate.box[0] - l.box[0]) * (1 - p), lift(l.box, l.mate.box, 1 - p, k), k, k, at(p, 0.44, 0.12)); }
-      if (l.n === 5) { // the ruler unfolds day by day, then the bars grow out of it
-        const c = column(l), p = quint(at(t, s0 + c * 0.035, 0.5));
-        if (l.e.matches('.day')) return put(l, -18 * (1 - p), 0, 1, 1, p);
-        const q = quint(at(t, s0 + 0.45 + c * 0.035, 0.6));
-        if (l.e.matches('.bar')) { const up = l.e.closest('.up'); return put(l, 0, up ? l.box[3] * (1 - q) : 0, 1, Math.max(q, 0.001), q ? 1 : 0); }
-        return put(l, 0, 0, 1, 1, q);
+      if (l.mate) {
+        const o = l.mate, p = travel(t, o), s = mix(ratio(l, o), 1, p), bx = o.box;
+        return put(l, (bx[0] + o.x - l.box[0]) * (1 - p), (bx[1] + o.y + bx[3] / 2 - l.box[1] - l.box[3] / 2) * (1 - p) + l.box[3] * (1 - s) / 2, s, at(p, 0.42, 0.14));
       }
-      if (l.e.matches('.board')) { const p = io(at(t, s0 + 0.25 + late(l.box) * 0.5, 0.9)); l.e.style.clipPath = p < 1 ? `inset(0 ${(1 - p) * 100}% 0 0)` : 'none'; return put(l, 0, 0, 1, 1, p ? 1 : 0); }
-      const paired = l.n > 5 && B[l.e.dataset.leaf] !== undefined;
-      const p = quint(at(t, s0 + (paired ? 0.2 + late(l.box) : (l.n === 2 ? 0.55 : 0.3) + late(l.box) * 1.6), paired ? 0.3 : 0.7));
-      put(l, 0, paired ? 0 : 18 * (1 - p), 1, 1, p);
+      const p = quint(at(t, start(l.n || 2) + (l.wait || 0.6) + late(l.box), 0.6)); put(l, 0, 14 * (1 - p), 1, p);
     });
-    // Dark text turns light as the navy edge passes it.
-    const edge = band.box[1] + band.box[3] * io(at(t, start(4), 1.1));
-    ink.forEach(({ e, from, to, y }) => { const p = clamp((edge - y) / 24 + 0.5); e.style.setProperty('color', `rgb(${from.map((v, i) => Math.round(mix(v, to[i], p))).join(',')})`, 'important'); });
+    soft.forEach((l, i) => { const p = io(at(t, start(6) + i * 0.07, 0.5)); l.e.style.setProperty('background-color', blend(strong.fill, l.fill, p), 'important'); l.e.style.setProperty('color', blend([255, 255, 255, 1], l.color, p), 'important'); });
   };
+  const travel = (t, l) => io(at(t, start(l.n) + (l.lag ?? late(l.box) * 0.6), l.n === 3 ? 0.9 : 1.1));
+};
+
+// The old page cuts long names in its squares with an ellipsis and mixes name and party size in one line.
+const prepare = () => {
+  document.querySelectorAll('.tbl div').forEach(e => { let s = e.textContent; if (e.children.length || e.scrollWidth <= e.clientWidth) return; while (s && e.scrollWidth > e.clientWidth) { s = s.slice(0, -1); e.textContent = s.trim() + '\u2026'; } });
+  document.querySelectorAll('.bk .name').forEach(e => { const b = document.createElement('b'); b.style.font = 'inherit'; b.textContent = e.firstChild.textContent.trim(); e.replaceChild(b, e.firstChild); b.after(' '); });
 };
 
 const browser = await chromium.launch();
@@ -137,17 +169,12 @@ const open = async () => {
   const p = await ctx.newPage(); p.on('pageerror', e => { console.error(e.message); process.exitCode = 1; });
   await p.setContent(stage);
   for (const [f, which] of [['fa', 'before'], ['fb', 'after']]) {
-    await p.evaluate(([f, html]) => new Promise(r => { const e = document.getElementById(f); e.onload = r; e.srcdoc = html; }), [f, readFileSync(join(dir, which + '.html'), 'utf8').replace('</head>', `<style>${f === 'fb' ? FIX : ''}</style></head>`)]);
+    await p.evaluate(([f, html]) => new Promise(r => { const e = document.getElementById(f); e.onload = r; e.srcdoc = html; }), [f, readFileSync(join(dir, which + '.html'), 'utf8')]);
     await p.waitForTimeout(400);
-    got.push(await (await (await p.$('#' + f)).contentFrame()).evaluate(collect, { W, H: H + 300, whole: '.day, .bar, .board' }));
+    const page = await (await p.$('#' + f)).contentFrame(); await page.evaluate(prepare);
+    got.push(await page.evaluate(collect, { W, H: H + 700 }));
   }
-  const zone = (f, i) => p.evaluate(([f, sel]) => [...document.getElementById(f).contentDocument.querySelectorAll('[data-leaf]')].filter(e => e.closest(sel)).map(e => +e.dataset.leaf), [f, i]);
-  const A = new Map(), B = new Map();
-  for (const [x, y] of ZONES) {
-    const i = await zone('fa', x), j = await zone('fb', y);
-    for (const [m, n] of match(i.map(k => got[0].leaves[k]), j.map(k => got[1].leaves[k])).A) { A.set(i[m], j[n]); B.set(j[n], i[m]); }
-  }
-  await p.evaluate(setup, { a: got[0], b: got[1], A: Object.fromEntries(A), B: Object.fromEntries(B), shots, T, done, OLD, NEW, MARK, H });
+  await p.evaluate(setup, { a: got[0], b: got[1], shots, T, done, H });
   await p.waitForTimeout(150);
   return p;
 };
@@ -171,7 +198,7 @@ if (stills.length) {
   writeFileSync(join(tmp, 'parts.txt'), files.map(f => `file '${f}'\n`).join(''));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(tmp, 'parts.txt'), '-vf', 'scale=1920:1200:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-g', '60', '-movflags', '+faststart', join(out, 'steps.mp4')], { stdio: 'inherit' });
   await once(ff, 'close'); files.forEach(f => rmSync(f)); rmSync(join(tmp, 'parts.txt'));
-  writeFileSync(join(root, 'site/steps.json'), JSON.stringify({ hero: 'banking', starts: Array.from({ length: COUNT }, (_, i) => +(T.first + i * T.step).toFixed(2)), done, end, walk: T.walk, act: T.act, points: WALK.map(([x, y, side]) => [+(x / W * 100).toFixed(2), +(y / H * 100).toFixed(2), side]) }) + '\n');
+  writeFileSync(join(root, 'site/steps.json'), JSON.stringify({ hero: HERO, starts: Array.from({ length: COUNT }, (_, i) => +(T.first + i * T.step).toFixed(2)), done, end, walk: T.walk, act: T.act, points: WALK.map(([x, y, side]) => [+(x / W * 100).toFixed(2), +(y / H * 100).toFixed(2), side]) }) + '\n');
   console.log('steps.mp4 ready', end.toFixed(1) + 's');
 }
 await browser.close();

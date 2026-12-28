@@ -89,10 +89,10 @@ ${lines.map(([, sign, value, note], i) => `<div class="panel"${lines.length > 1 
 // A film opens on the page before the skill, a card rests on the page after it.
 const video = (b, { film, eager } = {}) => `<video src="/media/${b.id}/morph.mp4" poster="/media/${b.id}/${film ? 'before-desktop' : 'morph'}.webp" width="1920" height="1200" muted loop playsinline preload="${eager ? 'auto' : 'none'}"${film ? '' : ' data-start="6.2"'} aria-label="${esc(t.filmLabel(b.screen))}"></video>`;
 const hero = briefs.find(b => b.id === findings.hero);
-// The banking page has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
+// The page named in site/steps.json has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
 const steps = json('site/steps.json');
 // The pointer follows the seconds of this exact file, so a cached older film must not be used.
-const stepsVersion = createHash('sha1').update(readFileSync(join(root, 'site/media/banking/steps.mp4'))).digest('hex').slice(0, 8);
+const stepsVersion = createHash('sha1').update(readFileSync(join(root, 'site/media', steps.hero, 'steps.mp4'))).digest('hex').slice(0, 8);
 const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', `steps.mp4?v=${stepsVersion}`)}<div class="pointer" data-points='${JSON.stringify(steps.points)}' data-walk="${steps.walk}" data-act="${steps.act}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p class="tip"></p></div></div>
 <div class="now" data-done="${steps.done}" data-before="${esc(t.stepsFilm.before)}" data-after="${esc(t.stepsFilm.after)}"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
 <p><b></b><span>${t.stepsFilm.before}</span><small></small></p><ol aria-label="${t.stepsFilm.label}">${t.stepsFilm.list.map(([rule, s], i) => `<li><button type="button" data-t="${steps.starts[i]}" data-rule="${t.step(String(rule))}" data-text="${esc(s)}" data-why="${esc(t.stepsFilm.why[i])}" aria-label="${t.step(String(rule))}. ${esc(t.stepsFilm.why[i])} ${esc(s)}"></button></li>`).join('')}</ol></div>`;

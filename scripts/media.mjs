@@ -44,7 +44,7 @@ for (const t of Object.values(text)) {
   await p.setContent(`<!doctype html><meta charset=utf8><style>@font-face{font-family:J;src:url(data:font/woff2;base64,${font('latin')});font-weight:200 800}@font-face{font-family:J;src:url(data:font/woff2;base64,${font('latin-ext')});font-weight:200 800;unicode-range:U+0100-02BA}
 *{margin:0}body{width:1200px;height:630px;background:#000;color:#f2f2f2;font:800 150px/.92 J;letter-spacing:-.05em;overflow:hidden;position:relative}
 h1{font:inherit;position:absolute;left:56px;top:44px;z-index:1}span{display:block;white-space:nowrap}.l{margin-left:.5em;color:#000;-webkit-text-stroke:3px #f2f2f2;paint-order:stroke fill}
-img{position:absolute;left:560px;top:270px;width:760px;border-radius:6px}p{position:absolute;left:62px;bottom:52px;font:600 28px/1.3 J;letter-spacing:0;color:#b5b5b5}</style>
+img{position:absolute;left:604px;top:270px;width:760px;border-radius:6px}p{position:absolute;left:62px;bottom:52px;font:600 28px/1.3 J;letter-spacing:0;color:#b5b5b5}</style>
 <img src="data:image/jpeg;base64,${img}"><h1><span>${t.name[0]}</span><span class=l>${t.name[1]}</span></h1><p>dont-slop-ui</p>`);
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
   await p.screenshot({ path: join(media, t.og) }); await p.close();
