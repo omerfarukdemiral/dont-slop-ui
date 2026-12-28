@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stockroom: inventory software for small shops</title>
 <meta name="description" content="Count stock by barcode with your phone camera, get warned when items run low, send purchase orders to suppliers, and sync with Shopify and Square. £19 a month per shop, 14-day free trial, no card needed.">
+<!--
+Task: a shop owner who has heard of Stockroom starts the 14-day trial (work email, optional shop name).
+Steps: read the headline, check the price, enter an email, press the button.
+
+Direction (D1):
+- World: a stockroom shelf, barcode labels, a count sheet and a supplier order slip.
+- Type: one system sans for display and text (heavy display, tight tracking); system mono only for barcodes, codes and counts.
+- Colour: paper #f6f4ee, ink #1c2320, brand green #1d6b57 with one tint #e2efe9. Amber is used only for low stock.
+- Signature: the phone count screen, built from the same rows as the stock lists on the page.
+- Type sizes: display, heading, body, small. Nothing else.
+-->
 <style>
   :root {
     --ink: #1c2320;
@@ -14,26 +25,18 @@
     --line: #dcd8cc;
     --accent: #1d6b57;
     --accent-hover: #185a48;
+    --accent-tint: #e2efe9;
     --warn: #8a5300;
     --warn-tint: #fbefd9;
-    --error: #b3261e;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-    /* Three type sizes: heading, body, small. */
-    --fs-heading: clamp(1.875rem, 1.5rem + 2vw, 3rem);
-    --fs-body: 1.0625rem;
-    --fs-small: 0.875rem;
-
-    /* Spacing scale in multiples of 8px (4px for tight gaps). */
-    --s-half: 4px;
-    --s1: 8px;
-    --s2: 16px;
-    --s3: 24px;
-    --s4: 32px;
-    --s5: 48px;
-    --s6: 64px;
-    --s7: 96px;
+    --radius: 12px;
+    --wrap: 1120px;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* The four type sizes used on this page */
+    --t-display: clamp(2.5rem, 1.6rem + 3.8vw, 3.75rem);
+    --t-heading: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+    --t-body: 1.0625rem;
+    --t-small: 0.875rem;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -41,225 +44,206 @@
   body {
     margin: 0;
     font-family: var(--sans);
-    font-size: var(--fs-body);
+    font-size: var(--t-body);
     line-height: 1.55;
     color: var(--ink);
     background: var(--paper);
     overflow-wrap: break-word;
   }
+  h1, h2, h3, p, figure, ul, ol { margin: 0; }
+  ul, ol { padding: 0; }
   svg { display: block; max-width: 100%; }
-  h1, h2, h3, p, figure { margin: 0; }
-  h1, h2 { font-size: var(--fs-heading); line-height: 1.12; letter-spacing: -0.02em; font-weight: 750; }
-  h3 { font-size: var(--fs-body); line-height: 1.3; font-weight: 750; }
-  h1, h2, h3 { text-wrap: balance; }
-  p { text-wrap: pretty; }
+  h1, h2 { text-wrap: balance; }
+  h1 { font-size: var(--t-display); line-height: 1.02; letter-spacing: -0.03em; font-weight: 760; }
+  h2 { font-size: var(--t-heading); line-height: 1.15; letter-spacing: -0.02em; font-weight: 740; }
+  h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 700; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-  section { padding: var(--s6) 0; }
-  @media (min-width: 900px) { section { padding: var(--s7) 0; } }
-  .lead { color: var(--ink-soft); margin-top: var(--s2); max-width: 52ch; }
-  .section-head { margin-bottom: var(--s5); }
-  .band { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+  section { padding: 64px 0; scroll-margin-top: 16px; }
+  .lead { color: var(--ink-soft); margin-top: 16px; max-width: 52ch; }
+  .section-head { max-width: 680px; margin-bottom: 40px; }
 
-  /* Buttons: one primary style, one secondary, one small size. */
+  /* Buttons: one component, three looks */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: 48px; padding: 12px 24px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 12px 24px; border-radius: var(--radius);
     border: 2px solid var(--accent); background: var(--accent); color: #fff;
     font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
   }
   .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-  .btn-ghost:hover { background: var(--card); border-color: var(--ink-soft); }
-  .btn-small { min-height: 40px; padding: 8px 16px; font-size: var(--fs-small); }
-  .btn-light { background: #fff; color: var(--ink); border-color: #fff; }
-  .btn-light:hover { background: #e9efec; border-color: #e9efec; }
-  .btn-block { width: 100%; }
+  .btn:active { transform: translateY(1px); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink-soft); }
+  .btn-ghost:hover { background: var(--card); border-color: var(--ink); }
+  .btn-tint { background: var(--accent-tint); color: var(--accent); border-color: var(--accent-tint); }
+  .btn-tint:hover { background: #d3e8de; border-color: #d3e8de; }
+  .btn-small { min-height: 44px; padding: 8px 16px; }
 
-  /* Tick: the one list marker used everywhere. */
-  .tick {
-    position: relative; flex: none; width: 20px; height: 20px; margin-top: 2px;
-    border-radius: 50%; background: #e6e4dc;
-  }
-  .tick::after {
-    content: ""; position: absolute; left: 7px; top: 4px; width: 4px; height: 8px;
-    border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
-  }
-  .dark .tick { background: rgba(255, 255, 255, 0.14); }
-  .dark .tick::after { border-color: #fff; }
-  .check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
-  .check-list li { display: flex; gap: var(--s1); align-items: flex-start; }
-
-  /* Header */
-  .site-header {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--paper); border-bottom: 1px solid var(--line);
-  }
-  .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 64px; }
-  .logo { display: inline-flex; align-items: center; gap: var(--s1); text-decoration: none; font-weight: 750; }
-  .logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; }
-  .nav-links { display: none; gap: var(--s3); list-style: none; margin: 0; padding: 0; }
-  .nav-links a { text-decoration: none; color: var(--ink-soft); font-size: var(--fs-small); font-weight: 500; }
+  /* Header: static, so it never covers page content */
+  .site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 12px 0; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 760; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; }
+  .nav-links { display: none; list-style: none; margin: 0; gap: 0 26px; }
+  .nav-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--ink-soft); font-weight: 500; }
   .nav-links a:hover { color: var(--ink); }
-  @media (min-width: 900px) { .nav-links { display: flex; } }
 
   /* Hero */
-  .hero { padding: var(--s5) 0 var(--s6); }
-  @media (min-width: 900px) { .hero { padding: var(--s6) 0 var(--s7); } }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: center; }
-  @media (min-width: 900px) {
-    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
-    .hero figure { width: 300px; justify-self: end; }
-  }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
-  .hero-actions .btn { width: 100%; }
-  @media (min-width: 600px) { .hero-actions .btn { width: auto; } }
-  .hero-points { margin-top: var(--s3); color: var(--ink-soft); }
+  .hero { padding: 48px 0 64px; }
+  .hero-grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-points { list-style: none; margin-top: 24px; display: grid; gap: 8px; color: var(--ink-soft); }
+  .hero-points li { display: flex; gap: 10px; align-items: flex-start; }
+  .tick { flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--accent-tint); display: grid; place-items: center; }
 
-  /* Phone mock (example screen, not real data) */
-  .phone {
-    width: min(100%, 300px); background: #111; border-radius: 40px; padding: 10px;
-  }
-  .phone-screen {
-    background: var(--card); border-radius: 31px; overflow: hidden;
-    min-height: 480px; display: flex; flex-direction: column;
-  }
-  .phone-top {
-    padding: var(--s2); border-bottom: 1px solid var(--line);
-    display: flex; justify-content: space-between; align-items: center; gap: var(--s1);
-  }
-  .phone-top strong { font-weight: 750; }
-  .phone-top span { font-size: var(--fs-small); color: var(--ink-soft); }
-  .viewfinder {
-    position: relative; margin: var(--s2); height: 150px; border-radius: 14px;
-    background: #1f2623; overflow: hidden; display: grid; place-items: center;
-  }
-  .barcode { width: 70%; height: 70px; background: #fff; padding: 8px 10px; border-radius: 6px; }
-  .barcode svg { width: 100%; height: 100%; }
-  .scanline {
-    position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: #fff;
-    animation: scan 2.6s ease-in-out infinite;
-  }
-  @keyframes scan { 0%, 100% { transform: translateY(-40px); } 50% { transform: translateY(40px); } }
-  .corner { position: absolute; width: 18px; height: 18px; border: 3px solid #fff; }
-  .c-tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
-  .c-tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
-  .c-bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
-  .c-br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
-  .count-row {
-    margin: 0 var(--s2); padding: 12px 14px; border-radius: 12px; background: #f1efe8;
-    display: flex; justify-content: space-between; align-items: center; gap: var(--s1);
-  }
-  .code { font-family: var(--mono); font-size: var(--fs-small); color: var(--ink-soft); }
-  .num { font-weight: 750; }
-  .stock-list { list-style: none; margin: var(--s2); padding: 0; }
-  .stock-list li {
-    display: flex; justify-content: space-between; align-items: center; gap: var(--s1);
-    padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--fs-small);
-  }
-  .stock-list li:first-child { border-top: 0; padding-top: 0; }
-  .pill {
-    font-size: var(--fs-small); font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    background: var(--warn-tint); color: var(--warn); white-space: nowrap;
-  }
-  .caption { margin-top: var(--s2); font-size: var(--fs-small); color: var(--ink-soft); }
+  /* Phone mock: the signature element. Same rows as the lists on the page. */
+  .mock { width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .phone { width: min(100%, 300px); background: #111; border-radius: 40px; padding: 10px; }
+  .phone-screen { background: var(--card); border-radius: 32px; overflow: hidden; min-height: 480px; display: flex; flex-direction: column; }
+  .phone-top { padding: 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .phone-top strong { font-size: var(--t-body); }
+  .phone-top span { font-size: var(--t-small); color: var(--ink-soft); }
+  .viewfinder { position: relative; margin: 16px; height: 152px; border-radius: var(--radius); background: #1f2623; display: grid; place-items: center; }
+  .viewfinder .barcode { width: 70%; height: 70px; background: #fff; padding: 8px 10px; border-radius: 6px; }
+  .corner { position: absolute; width: 18px; height: 18px; border: 3px solid #7fd1b9; }
+  .c-tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+  .c-tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+  .c-bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
+  .c-br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+  .scan-now { margin: 0 16px; padding: 12px 14px; border-radius: var(--radius); background: var(--accent-tint); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .scan-now .num { color: var(--accent); }
+  .stock-list { list-style: none; margin: 8px 16px 16px; }
+  .mock-caption { margin-top: 16px; text-align: center; font-size: var(--t-small); color: var(--ink-soft); }
 
-  /* Steps */
-  .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); counter-reset: step; }
-  @media (min-width: 720px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Shared row and item components */
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
+  .line + .line, .item + .item { border-top: 1px solid var(--line); }
+  .item { padding: 14px 0; }
+  .stock-list .line { padding: 12px 0; }
+  .code { font-family: var(--mono); font-size: var(--t-small); color: var(--ink-soft); }
+  .sub { font-size: var(--t-small); color: var(--ink-soft); margin-top: 2px; }
+  .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { font-size: var(--t-small); font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--warn-tint); color: var(--warn); white-space: nowrap; }
+  .meter { height: 8px; border-radius: 999px; background: var(--paper-deep, #ece9e0); overflow: hidden; margin-top: 10px; }
+  .meter span { display: block; height: 100%; border-radius: 999px; background: var(--warn); }
+  .meter span.ok { background: var(--accent); }
+
+  /* Blocks */
+  .band { background: var(--card); border-block: 1px solid var(--line); }
+  .panel { background: var(--card); border-radius: var(--radius); padding: 24px; min-width: 0; }
+  .panel-title { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; margin-bottom: 8px; }
+  .panel-title span:last-child { color: var(--ink-soft); font-weight: 500; }
+
+  /* How it works */
+  .steps { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); counter-reset: step; }
+  .step { position: relative; padding: 24px; border-radius: var(--radius); background: var(--paper); }
   .step::before {
     counter-increment: step; content: counter(step);
-    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-    background: var(--ink); color: #fff; font-weight: 700; font-size: var(--fs-small);
-    margin-bottom: var(--s2);
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-weight: 700; margin-bottom: 16px;
   }
-  .step p { color: var(--ink-soft); margin-top: var(--s1); }
+  .step p { color: var(--ink-soft); margin-top: 8px; }
 
   /* Features */
-  .feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding: var(--s4) 0; }
+  .feature { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 48px 0; }
   .feature + .feature { border-top: 1px solid var(--line); }
-  .feature p { color: var(--ink-soft); max-width: 60ch; }
-  @media (min-width: 900px) {
-    .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s5); }
-  }
+  .feature h3 { font-size: var(--t-heading); line-height: 1.15; letter-spacing: -0.02em; font-weight: 740; }
+  .feature p { color: var(--ink-soft); margin-top: 12px; max-width: 48ch; }
+  .features-note { margin-top: 8px; font-size: var(--t-small); color: var(--ink-soft); }
 
   /* Pricing */
-  .pricing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-  @media (min-width: 900px) {
-    .pricing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
-  }
-  .price-card { background: var(--ink); color: #fff; border-radius: 20px; padding: var(--s4); }
-  @media (min-width: 900px) { .price-card { padding: var(--s5); } }
-  .price-card p { color: #c9d4cf; }
-  .price { display: flex; align-items: baseline; gap: var(--s1); margin: var(--s1) 0; flex-wrap: wrap; }
-  .amount { font-size: var(--fs-heading); font-weight: 760; letter-spacing: -0.03em; line-height: 1; }
-  .per { color: #c9d4cf; }
-  .price-card .check-list { margin: var(--s3) 0 var(--s4); }
+  .pricing { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .price-card { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 32px; min-width: 0; }
+  .price-card h2 { color: #fff; }
+  .price { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+  .price .amount { font-size: var(--t-display); font-weight: 760; letter-spacing: -0.03em; line-height: 1; }
+  .price .per { color: #c9d4cf; }
+  .price-card > p { color: #c9d4cf; margin-top: 16px; }
+  .price-list { list-style: none; margin: 24px 0 32px; display: grid; gap: 12px; }
+  .price-list li { display: flex; gap: 12px; align-items: flex-start; }
+  .price-card .btn { width: 100%; background: #fff; color: var(--ink); border-color: #fff; }
+  .price-card .btn:hover { background: #e9efec; border-color: #e9efec; }
   .pricing-notes { color: var(--ink-soft); }
-  .pricing-notes h3 { color: var(--ink); margin-bottom: var(--s1); }
-  .pricing-notes p + h3 { margin-top: var(--s4); }
+  .pricing-notes h3 { color: var(--ink); margin-bottom: 8px; }
+  .pricing-notes p + h3 { margin-top: 24px; }
 
   /* Trial */
-  .trial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-  @media (min-width: 900px) {
-    .trial-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
-  }
-  .trial-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: var(--s4); min-width: 0; }
-  .field { display: grid; gap: var(--s1); margin-bottom: var(--s2); }
+  .trial { background: var(--accent); color: #fff; }
+  .trial h2 { color: #fff; }
+  .trial .lead { color: #d8efe6; }
+  .trial-grid { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .trial-card { background: #fff; color: var(--ink); border-radius: var(--radius); padding: 32px; min-width: 0; }
+  .field { display: grid; gap: 8px; margin-bottom: 16px; }
   .field label { font-weight: 650; }
-  .optional { font-weight: 400; color: var(--ink-soft); }
+  .field label span { font-weight: 400; color: var(--ink-soft); }
   .field input {
     font: inherit; width: 100%; min-height: 48px; padding: 10px 14px;
-    border: 1.5px solid #b9c2bd; border-radius: 10px; background: #fff; color: var(--ink);
+    border: 1.5px solid #6b7872; border-radius: var(--radius); background: #fff; color: var(--ink);
   }
   .field input:focus { border-color: var(--accent); outline: 3px solid #b9dccd; outline-offset: 0; }
-  .field input[aria-invalid="true"] { border-color: var(--error); }
-  .field .error { font-size: var(--fs-small); color: var(--error); font-weight: 600; min-height: 1.4em; }
-  .fine { margin-top: var(--s2); font-size: var(--fs-small); color: var(--ink-soft); }
+  .field input[aria-invalid="true"] { border-color: #b3261e; }
+  .field .hint { font-size: var(--t-small); color: var(--ink-soft); }
+  .field .error { font-size: var(--t-small); color: #b3261e; font-weight: 600; min-height: 1.4em; }
+  .trial-card .btn { width: 100%; }
+  .trial-card .fine { margin-top: 16px; font-size: var(--t-small); color: var(--ink-soft); text-align: center; }
   .trial-done { display: none; }
-  .trial-done p { margin-top: var(--s1); color: var(--ink-soft); }
-  .trial-done ol { padding-left: 20px; color: var(--ink-soft); margin: var(--s2) 0 0; display: grid; gap: var(--s1); }
+  .trial-done h3 { font-size: var(--t-heading); line-height: 1.15; letter-spacing: -0.02em; font-weight: 740; }
+  .trial-done p { margin-top: 12px; color: var(--ink-soft); }
+  .trial-done ol { padding-left: 20px; color: var(--ink-soft); margin-top: 16px; display: grid; gap: 8px; }
   .trial-done.show { display: block; }
   .trial-form.hide { display: none; }
 
-  /* FAQ: full content width, same as every other section */
+  /* FAQ */
   .faq { display: grid; }
   .faq details { border-top: 1px solid var(--line); }
   .faq details:last-child { border-bottom: 1px solid var(--line); }
   .faq summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 56px; margin: 0 -16px; padding: 16px; border-radius: var(--radius);
     cursor: pointer; font-weight: 650; list-style: none;
-    display: flex; justify-content: space-between; gap: var(--s2); align-items: center;
-    padding: var(--s2) var(--s1); margin: 0 calc(var(--s1) * -1); border-radius: 8px;
   }
-  .faq summary:hover { background: var(--card); }
+  .faq summary:hover { background: var(--paper-deep, #ece9e0); }
   .faq summary::-webkit-details-marker { display: none; }
+  .faq details p { color: var(--ink-soft); max-width: 62ch; padding: 0 0 16px; }
   .plus { position: relative; flex: none; width: 14px; height: 14px; }
   .plus::before, .plus::after {
-    content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 2px;
-    background: var(--ink); transform: translateY(-50%);
+    content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 2px;
+    background: var(--accent); transition: transform .15s ease;
   }
-  .plus::after { transform: translateY(-50%) rotate(90deg); }
-  details[open] .plus::after { transform: translateY(-50%); }
-  .faq details p { padding: 0 0 var(--s2); color: var(--ink-soft); }
+  .plus::after { transform: rotate(90deg); }
+  .faq details[open] .plus::after { transform: rotate(0deg); }
 
   /* Footer */
-  footer {
-    padding: var(--s4) 0 var(--s5); border-top: 1px solid var(--line);
-    font-size: var(--fs-small); color: var(--ink-soft);
-  }
-  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s3); align-items: center; }
-  .foot nav { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
-  .foot a { text-decoration: none; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--ink-soft); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: center; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .foot a:hover { color: var(--ink); }
 
-  .skip { position: absolute; left: var(--s1); top: -100px; background: #fff; padding: var(--s1) 12px; border-radius: 8px; z-index: 20; }
-  .skip:focus { top: var(--s1); }
+  .skip { position: absolute; left: -9999px; top: 8px; background: #fff; padding: 8px 12px; border-radius: 8px; z-index: 20; }
+  .skip:focus { left: 8px; }
 
+  /* Breakpoints */
+  @media (min-width: 720px) {
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    section { padding: 104px 0; }
+    .hero { padding: 96px 0 104px; }
+    .nav { flex-wrap: nowrap; min-height: 68px; padding: 0; }
+    .nav-links { display: flex; }
+    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 64px; }
+    .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+    .feature.flip .feature-copy { order: 2; }
+    .pricing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+    .trial-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+    .price-card { padding: 40px; }
+    .trial-card { padding: 40px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .scanline { animation: none; top: 50%; }
     * { transition: none !important; }
   }
 </style>
@@ -282,29 +266,29 @@
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn btn-small" href="#trial">Start free trial</a>
+    <a class="btn btn-tint btn-small" href="#trial">Start free trial</a>
   </div>
 </header>
 
 <main id="main">
 
-  <!-- Hero -->
+  <!-- Hero: the headline, the price and the trial button sit in the first view -->
   <section class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <h1>Inventory software for small shops.</h1>
+        <h1>Count your stock on your phone. Reorder before it runs out.</h1>
         <p class="lead">Stockroom counts your stock by scanning barcodes with your phone camera, warns you when items run low, sends purchase orders to suppliers, and keeps Shopify and Square in step.</p>
         <div class="hero-actions">
           <a class="btn" href="#trial">Start your 14-day free trial</a>
           <a class="btn btn-ghost" href="#how">See how it works</a>
         </div>
-        <ul class="check-list hero-points">
-          <li><span class="tick" aria-hidden="true"></span>No card needed to start</li>
-          <li><span class="tick" aria-hidden="true"></span>14 days free, then £19 a month per shop</li>
+        <ul class="hero-points">
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>No card needed to start</li>
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>14 days free, then £19 a month per shop</li>
         </ul>
       </div>
 
-      <figure>
+      <figure class="mock">
         <div class="phone" role="img" aria-label="Example of the Stockroom app: a phone camera scanning a barcode, and a list of stock items with one marked low.">
           <div class="phone-screen">
             <div class="phone-top">
@@ -315,23 +299,22 @@
               <span class="corner c-tl"></span><span class="corner c-tr"></span>
               <span class="corner c-bl"></span><span class="corner c-br"></span>
               <div class="barcode" data-barcode="5012345678900"></div>
-              <span class="scanline"></span>
             </div>
-            <div class="count-row">
+            <div class="scan-now">
               <div>
                 <div class="code">5012345678900</div>
-                <div class="num">Oat milk 1L</div>
+                <div>Oat milk 1L</div>
               </div>
               <div class="num">+1</div>
             </div>
             <ul class="stock-list">
-              <li><span>Oat milk 1L</span><span class="pill">Low</span></li>
-              <li><span>Sourdough loaf</span><span>12</span></li>
-              <li><span>Filter coffee 250g</span><span>8</span></li>
+              <li class="line"><span>Oat milk 1L</span><span class="pill">Low</span></li>
+              <li class="line"><span>Sourdough loaf</span><span class="num">12</span></li>
+              <li class="line"><span>Filter coffee 250g</span><span class="num">8</span></li>
             </ul>
           </div>
         </div>
-        <figcaption class="caption">Example screen, not real data.</figcaption>
+        <figcaption class="mock-caption">Example screen, not real data.</figcaption>
       </figure>
     </div>
   </section>
@@ -340,8 +323,8 @@
   <section class="band" id="how">
     <div class="wrap">
       <div class="section-head">
-        <h2>How it works</h2>
-        <p class="lead">No hardware to buy. Stockroom runs in your phone's browser.</p>
+        <h2>Connect, count, reorder.</h2>
+        <p class="lead">No hardware to buy. Open Stockroom in your phone's browser and start scanning.</p>
       </div>
       <div class="steps">
         <article class="step">
@@ -364,87 +347,139 @@
   <section id="features">
     <div class="wrap">
       <div class="section-head">
-        <h2>Features</h2>
+        <h2>Four things Stockroom does for your stock.</h2>
       </div>
 
       <div class="feature">
-        <h3>Barcode counting</h3>
-        <p>Use the camera you already have. Scan items one after another without typing, and Stockroom keeps a running total for each one, so a stocktake takes a fraction of the time it does with a pen and clipboard. Review and correct a count before you save it.</p>
+        <div class="feature-copy">
+          <h3>Count a whole shelf with the camera you already have.</h3>
+          <p>Scan items one after another without typing. Stockroom keeps a running total for each item, so a stocktake takes a fraction of the time it does with a pen and clipboard. Review and correct a count before you save it.</p>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-title"><span>Stocktake</span><span>Back room</span></div>
+          <div class="line"><div><div class="code">5012345678900</div>Oat milk 1L</div><span class="num">24</span></div>
+          <div class="line"><div><div class="code">5012345671234</div>Filter coffee 250g</div><span class="num">8</span></div>
+          <div class="line"><div><div class="code">5012345679999</div>Sourdough loaf</div><span class="num">12</span></div>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-copy">
+          <h3>See what's running low before a customer asks.</h3>
+          <p>Give each item a reorder level. When the count falls below it, the item is flagged in one list so you can decide what to order. Sales from Shopify and Square count towards the level.</p>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-title"><span>Low stock</span><span>3 items</span></div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Oat milk 1L</span><span class="pill">Low</span></div>
+            <div class="sub">Reorder at 12, on hand 4</div>
+            <div class="meter"><span style="width:33%"></span></div>
+          </div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Filter coffee 250g</span><span class="pill">Low</span></div>
+            <div class="sub">Reorder at 10, on hand 3</div>
+            <div class="meter"><span style="width:30%"></span></div>
+          </div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Sourdough loaf</span><span class="sub">On hand 12</span></div>
+            <div class="meter"><span class="ok" style="width:80%"></span></div>
+          </div>
+        </div>
       </div>
 
       <div class="feature">
-        <h3>Low-stock warnings</h3>
-        <p>Give each item a reorder level. When the count falls below it, the item is flagged in one list so you can decide what to order. Sales from Shopify and Square count towards the level.</p>
+        <div class="feature-copy">
+          <h3>Order from suppliers without leaving the app.</h3>
+          <p>Create one purchase order per supplier, starting from the items that are low. Track each order from draft to received, and your stock levels update when the goods arrive.</p>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-title"><span>Purchase orders</span><span>This week</span></div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Northfield Dairy</span><span>Sent</span></div>
+            <div class="sub">2 items, 36 units</div>
+          </div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Bean &amp; Leaf Co.</span><span>Draft</span></div>
+            <div class="sub">1 item, 10 units</div>
+          </div>
+          <div class="item">
+            <div class="line" style="padding:0;"><span>Mill Street Bakery</span><span>Received</span></div>
+            <div class="sub">1 item, 12 units</div>
+          </div>
+        </div>
       </div>
 
-      <div class="feature">
-        <h3>Purchase orders</h3>
-        <p>Create one purchase order per supplier, starting from the items that are low. Track each order from draft to received, and your stock levels update when the goods arrive.</p>
+      <div class="feature flip">
+        <div class="feature-copy">
+          <h3>One stock count, wherever you sell.</h3>
+          <p>Connect Shopify and Square and Stockroom keeps stock levels matching across both, so you don't oversell a product you no longer have. Counts you make on the shelf are pushed back out.</p>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-title"><span>Channels</span><span>Connected</span></div>
+          <div class="line"><span>Shopify</span><span class="sub" style="margin:0;">Online store</span></div>
+          <div class="line"><span>Square</span><span class="sub" style="margin:0;">In-store till</span></div>
+          <div class="scan-now" style="margin:12px 0 0;">Oat milk 1L: 24 in stock, matched on both channels</div>
+        </div>
       </div>
-
-      <div class="feature">
-        <h3>Shopify and Square sync</h3>
-        <p>Connect your online store or till and Stockroom keeps stock levels matching across them, so you don't oversell a product you no longer have. Counts you make on the shelf are pushed back out.</p>
-      </div>
+      <p class="features-note">Example screens, not real data.</p>
     </div>
   </section>
 
   <!-- Pricing -->
   <section class="band" id="pricing">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Pricing</h2>
+    <div class="wrap pricing">
+      <div class="price-card">
+        <h2>All four features on one plan.</h2>
+        <div class="price">
+          <span class="amount">£19</span>
+          <span class="per">per month, per shop</span>
+        </div>
+        <p>Start with 14 days free. No card needed to begin.</p>
+        <ul class="price-list">
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Barcode counting with your phone camera</li>
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Low-stock warnings</li>
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Purchase orders to suppliers</li>
+          <li><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1d6b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Shopify and Square sync</li>
+        </ul>
+        <a class="btn" href="#trial">Start your 14-day free trial</a>
       </div>
-      <div class="pricing">
-        <div class="price-card dark">
-          <div class="price">
-            <span class="amount">£19</span>
-            <span class="per">per month, per shop</span>
-          </div>
-          <p>14 days free. No card needed to begin.</p>
-          <ul class="check-list">
-            <li><span class="tick" aria-hidden="true"></span>Barcode counting with your phone camera</li>
-            <li><span class="tick" aria-hidden="true"></span>Low-stock warnings</li>
-            <li><span class="tick" aria-hidden="true"></span>Purchase orders to suppliers</li>
-            <li><span class="tick" aria-hidden="true"></span>Shopify and Square sync</li>
-          </ul>
-          <a class="btn btn-light btn-block" href="#trial">Start your 14-day free trial</a>
-        </div>
-        <div class="pricing-notes">
-          <h3>How the trial works</h3>
-          <p>You get the full product for 14 days. No card is needed, so nothing is charged while you try it.</p>
-          <h3>Pricing is per shop</h3>
-          <p>Each shop you run on Stockroom is £19 a month. If you run more than one shop, each one is billed separately.</p>
-        </div>
+      <div class="pricing-notes">
+        <h3>How the trial works</h3>
+        <p>You get the full product for 14 days. There's no card to add at sign-up, so nothing is charged while you try it.</p>
+        <h3>Pricing is per shop</h3>
+        <p>Each shop you run on Stockroom is £19 a month. If you run more than one shop, each one is billed separately.</p>
+        <h3>Questions?</h3>
+        <p>See the <a href="#faq">FAQ</a> below.</p>
       </div>
     </div>
   </section>
 
   <!-- Trial signup -->
-  <section id="trial">
+  <section class="trial" id="trial">
     <div class="wrap trial-grid">
       <div>
-        <h2>Start your 14-day free trial</h2>
-        <p class="lead">Enter your email to start. No card needed.</p>
+        <h2>Try Stockroom free for 14 days.</h2>
+        <p class="lead">Enter your work email to start. Shop name is optional. No card needed.</p>
       </div>
 
       <div class="trial-card">
         <form class="trial-form" id="trial-form" novalidate>
           <div class="field">
             <label for="email">Work email</label>
-            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error" placeholder="you@yourshop.co.uk">
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-hint email-error" placeholder="you@yourshop.co.uk">
+            <span class="hint" id="email-hint">We'll use this to sign you in.</span>
             <span class="error" id="email-error" role="alert"></span>
           </div>
           <div class="field">
-            <label for="shop">Shop name <span class="optional">(optional)</span></label>
+            <label for="shop">Shop name <span>(optional)</span></label>
             <input id="shop" name="shop" type="text" autocomplete="organization" placeholder="e.g. Corner Coffee">
           </div>
-          <button class="btn btn-block" type="submit">Start my 14-day free trial</button>
+          <button class="btn" type="submit">Start my 14-day free trial</button>
           <p class="fine">No card needed. £19 a month per shop after the trial.</p>
         </form>
 
         <div class="trial-done" id="trial-done" tabindex="-1">
-          <h2>Your trial has started.</h2>
+          <h3>Your trial has started.</h3>
           <p id="done-text">You have 14 days to try Stockroom.</p>
           <ol>
             <li>Connect Shopify or Square, or add items by hand.</li>
@@ -460,27 +495,27 @@
   <section id="faq">
     <div class="wrap">
       <div class="section-head">
-        <h2>FAQ</h2>
+        <h2>Questions before you start?</h2>
       </div>
       <div class="faq">
         <details>
-          <summary><span>Do I need a card to start the trial?</span><span class="plus" aria-hidden="true"></span></summary>
+          <summary>Do I need a card to start the trial?<span class="plus" aria-hidden="true"></span></summary>
           <p>No. You don't need to add a card to start your 14-day free trial.</p>
         </details>
         <details>
-          <summary><span>What does it cost after the trial?</span><span class="plus" aria-hidden="true"></span></summary>
+          <summary>What does it cost after the trial?<span class="plus" aria-hidden="true"></span></summary>
           <p>£19 a month per shop. Each shop is billed separately, so if you run two shops it's £38 a month.</p>
         </details>
         <details>
-          <summary><span>Do I need special hardware to count?</span><span class="plus" aria-hidden="true"></span></summary>
+          <summary>Do I need special hardware to count?<span class="plus" aria-hidden="true"></span></summary>
           <p>No. Stockroom uses the camera on your phone to scan barcodes. You don't need a dedicated scanner.</p>
         </details>
         <details>
-          <summary><span>Which sales channels does it connect to?</span><span class="plus" aria-hidden="true"></span></summary>
+          <summary>Which sales channels does it connect to?<span class="plus" aria-hidden="true"></span></summary>
           <p>Shopify and Square. When you sell through either one, stock levels update in Stockroom, and counts you make are pushed back to them.</p>
         </details>
         <details>
-          <summary><span>Can I order stock from my suppliers in Stockroom?</span><span class="plus" aria-hidden="true"></span></summary>
+          <summary>Can I order stock from my suppliers in Stockroom?<span class="plus" aria-hidden="true"></span></summary>
           <p>Yes. You can create a purchase order for each supplier, starting from items that are low, and track it through to receipt.</p>
         </details>
       </div>
@@ -491,7 +526,7 @@
 
 <footer>
   <div class="wrap foot">
-    <span>Stockroom 2026</span>
+    <span>Copyright 2026 Stockroom</span>
     <nav aria-label="Footer">
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
@@ -512,6 +547,8 @@
       var total = bars.reduce(function (a, b) { return a + b; }, 0);
       svg.setAttribute('viewBox', '0 0 ' + total + ' 40');
       svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', '100%');
       var x = 0;
       bars.forEach(function (w, i) {
         if (i % 2 === 0) {
@@ -526,7 +563,7 @@
       holder.appendChild(svg);
     }
 
-    // Trial form: client-side validation and confirmation only.
+    // Trial form: client-side validation and confirmation only. Nothing is sent anywhere yet.
     var form = document.getElementById('trial-form');
     var email = document.getElementById('email');
     var errorEl = document.getElementById('email-error');

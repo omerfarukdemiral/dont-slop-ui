@@ -1,10 +1,20 @@
 # dont-slop-ui
 
-A skill with 30 rules that keep AI agents from shipping generic interfaces. The agent builds a screen, takes a screenshot, checks it against the rules and fixes what fails.
+A skill for AI agents that build interfaces. The agent reads your brand or personal identity, works through the UX and design steps, then takes a screenshot of the screen and checks it against 30 rules.
 
-Before and after examples from ten sectors: https://dont-ui-slop.ofd.works (Turkish: https://dont-ui-slop.ofd.works/tr)
+Films and before/after examples from ten sectors: https://dont-ui-slop.ofd.works (Turkish: https://dont-ui-slop.ofd.works/tr)
 
 ## Install
+
+```bash
+npx skills add omerfarukdemiral/dont-slop-ui
+```
+
+Turkish version:
+
+```bash
+npx skills add omerfarukdemiral/dont-slop-ui/tr
+```
 
 Claude Code, single file:
 
@@ -19,45 +29,59 @@ Claude Code, as a plugin:
 /plugin install dont-slop-ui@dont-slop-ui
 ```
 
-In other agents, add `skills/dont-slop-ui/SKILL.md` to the project instructions. The Turkish version is `tr/SKILL.md`.
-
 Then ask for it by name: "Review this page with dont-slop-ui".
+
+## What is in it
+
+| Part | Content |
+| --- | --- |
+| Identity, I1 to I3 | Finds your brand files. If there are none, asks six questions and writes `IDENTITY.md`. |
+| UX, U1 to U8 | Main task, form fields, feedback, undo, error and empty states, access |
+| Design, D1 to D8 | Type, colour, layout, and one element made from the real data of the subject |
+| 30 rules | The final check, done on a screenshot |
+
+Without an identity file, pages from the same model look alike. `experiments/identity` has three example files, and `experiments/pages-identity` has the pages they led to.
 
 ## The experiment
 
-Ten briefs, one per sector, in `experiments/briefs.json`. For each brief a model wrote the page without the skill, then the same model reworked its own page with the skill. Both runs start in an empty folder without user settings, other skills or MCP servers.
+Ten briefs, one per sector, in `experiments/briefs.json`. Haiku 5.5 wrote each first page. Opus 5.6 reworked that page twice, once with the skill and once without it. All runs start in an empty folder without user settings, other skills or MCP servers.
 
-| Average per page | Haiku 5.5 before | Haiku 5.5 after | Opus 5.6 before | Opus 5.6 after |
-| --- | --- | --- | --- | --- |
-| Visible words | 319.7 | 212.1 | 200.6 | 158.0 |
-| Font sizes | 10.7 | 3.0 | 9.0 | 3.0 |
-| Small uppercase labels | 5.5 | 0.0 | 0.0 | 0.0 |
-| Bordered boxes | 7.5 | 1.6 | 0.9 | 0.0 |
-| Coloured labels | 2.7 | 1.4 | 0.0 | 0.7 |
+| Average per page | First page | Reworked with the skill | Reworked without it |
+| --- | --- | --- | --- |
+| Touch targets under 44 px, phone | 3.2 | 0.0 | 2.4 |
+| Font sizes | 10.7 | 4.0 | 10.0 |
+| Arrows, dashes and dots in text | 11.4 | 0.0 | 2.7 |
+| Low-contrast texts, phone | 0.9 | 0.0 | 0.0 |
+| Small uppercase labels | 5.5 | 0.0 | 0.0 |
+| Bordered boxes | 7.5 | 1.2 | 0.5 |
+| Visible words | 321.8 | 235.7 | 223.3 |
 
-It helps most on work screens and with smaller models. On landing pages, and with Opus 5.6, it also removes character that was worth keeping. Limits:
+The skill helps most on work screens. Opus 5.6 designs good landing pages without it, and its dental and inventory pages have more character than the versions with the skill. Limits:
 
-- One run per brief and model, no reruns.
-- Haiku 5.5 was chosen for the examples after a trial of four models on two briefs, because its pages showed the habits the rules describe.
-- Haiku got a second pass with screenshots. Opus did not.
-- Counts show how much changed. They do not show that people prefer the result.
+- One run per brief and version, no reruns.
+- The version with the skill got a review round with screenshots. The version without it did not.
+- The identity steps were added after the first pass over the ten examples.
+- Counts do not show which page people prefer. The pages were not tested with users.
+
+`experiments/pages` (Haiku 5.5 reworking its own pages) and `experiments/pages-opus` (Opus 5.6 doing the same) are extra runs. Their counts are in `experiments/results.json`.
 
 ## Run it again
 
 ```bash
 pnpm install && npx playwright install chromium
-node experiments/run.mjs before      # add ids to run a subset, MODEL=... to change the model
-node experiments/run.mjs after
+export OUT=pages-rework MODEL=claude-opus-5-6
+node experiments/run.mjs after       # add ids to run a subset
 node experiments/shoot.mjs after
 node experiments/run.mjs audit
+unset OUT
 node experiments/measure.mjs         # writes experiments/results.json
-node scripts/media.mjs               # screenshots and videos, needs ffmpeg
-node scripts/media.mjs --tr          # Turkish videos, text in site/tr.json
+node scripts/media.mjs               # screenshots
+node scripts/morph.mjs               # films, needs ffmpeg
 node scripts/build.mjs               # writes dist/
 ```
 
-`run.mjs` calls the `claude` CLI and uses your account.
+`run.mjs before` writes new first pages and `run.mjs plain` makes the version without the skill. `run.mjs` calls the `claude` CLI and uses your account.
 
 ## Credit
 
-The rules are summarised from "How to unslop your UI", a three-part video series by Gökhan Kurt (@gkurttech). The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
+The 30 rules are summarised from "How to unslop your UI", a three-part video series by Gökhan Kurt (@gkurttech). The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.

@@ -1,10 +1,10 @@
 [
-  {"rule": 21, "change": "Replaced the drawn shelves, products and phone with a plain example stock list."},
-  {"rule": 24, "change": "Removed blue and orange backgrounds; blue now marks the trial button, yellow marks low stock."},
-  {"rule": 4, "change": "Rewrote headings to name things, such as \"Purchase orders\" and \"Inventory software for small shops\"."},
-  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
-  {"rule": 28, "change": "Removed the boxes around the price, purchase order and sync counts."},
-  {"rule": 25, "change": "Each stock item is now a full-width clickable row that highlights on hover."},
-  {"rule": 30, "change": "Lined up every section on the same two columns with one spacing scale."},
-  {"rule": 7, "change": "Reserved space for form messages and the coffee order row so nothing jumps."}
+  {"rule": "U2", "change": "The trial email form now sits in the first view, with the price beneath it."},
+  {"rule": "D4", "change": "The £19 price now fills an orange half of the page instead of a white card."},
+  {"rule": "D6", "change": "Larger counted stock now stands beside the sync heading, filling the empty right side."},
+  {"rule": "U6", "change": "The example order now shows the coffee as uncounted before the visitor counts it."},
+  {"rule": 28, "change": "The price list lost its dividing lines and the purchase order lost its frame."},
+  {"rule": "U8", "change": "The top bar stays visible, keeping the price and trial links within reach."},
+  {"rule": "U5", "change": "Visitors can now take the counted coffee back off the example order."},
+  {"rule": 17, "change": "Text now uses four sizes, plus larger exceptions for the logo and price."}
 ]

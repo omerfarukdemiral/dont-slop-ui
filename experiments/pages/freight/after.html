@@ -3,251 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipments - Freight Ops</title>
+<title>Shipments, Freight Ops</title>
 <style>
-  /* Type scale: 20px heading, 15px body, 13px small. Spacing in multiples of 4. */
+  /*
+    TASK (U1, U2): An operations person at the desk sees which shipments need action first,
+    opens one, reads why, then logs driver contact or records the fix. Filter and search are secondary.
+    Steps: 1 read the count, 2 pick a row, 3 read the alert, 4 act (log contact, or accept the fix), 5 undo if needed.
+
+    DIRECTION (D1):
+    World: a road freight desk. Motorway signs (dark ground, white condensed capitals, a blue brand),
+    waybill paper for the page, and a route board where every ETA sits on one shared day axis.
+    Type: display in a condensed grotesque for signs and numbers; text in the system UI face.
+    Colour: paper #eeede7, asphalt #15202b, motorway blue #0b4c8c. Amber and red only for status.
+    Signature (D5): the ETA of every shipment is a dot on a shared 06:00 to 21:00 axis, so a late truck shows its slip.
+  */
+
   :root {
-    --bg: #f4f5f7;
+    --paper: #eeede7;
     --surface: #ffffff;
-    --ink: #1b2430;
-    --ink-2: #4a5566;
-    --ink-3: #6b7585;
-    --line: #dfe3ea;
-    --line-2: #eceff3;
-    --accent: #1d4ed8;
-    --warn-bg: #fff3d6; --warn-ink: #8a5300;
-    --hold-bg: #fde6e4; --hold-ink: #9b2a20;
-    --radius: 10px;
+    --asphalt: #15202b;
+    --ink: #15202b;
+    --ink-2: #3f4a5a;
+    --ink-3: #5b6474;
+    --line: #d3d7de;
+    --line-2: #e6e8ec;
+    --blue: #0b4c8c;
+    --blue-deep: #093b6b;
+    --blue-soft: #e3ecf7;
+    --ok-bg: #e3f4ea;    --ok-ink: #17643a;
+    --warn-bg: #fff0cc;  --warn-ink: #7d4c00;  --warn-line: #c27a12;
+    --hold-bg: #fbe3e0;  --hold-ink: #9b2a20;  --hold-line: #b8372c;
+    --done-bg: #e6ebf1;  --done-ink: #33475f;
+    --amber-on-dark: #ffd166;
+    --display: "Arial Narrow", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 8px;
+    --cols: 104px minmax(0, 1.15fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.25fr) 112px 16px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--bg);
+    background: var(--paper);
     color: var(--ink);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font: 15px/1.45 var(--text);
+    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
   }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  :focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid #7fa6e0; outline-offset: 2px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 20px; min-width: 0; }
 
-  /* ---------- top bar ---------- */
-  .topbar {
-    background: #111a27; color: #e9edf3;
-    padding: 12px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-width: 0;
+  /* ---------- header: the one large dark surface ---------- */
+  .top { background: var(--asphalt); color: #eef1f5; padding: 14px 0 24px; }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
   }
-  .brand { font-weight: 700; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; min-width: 0; }
   .brand-mark {
-    width: 28px; height: 28px; border-radius: 7px; background: #2f6bff;
-    display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: none;
+    width: 28px; height: 28px; border-radius: 6px; background: var(--blue);
+    display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 15px; flex: none;
   }
+  .meta { color: #aab4c3; font-size: 13px; white-space: nowrap; }
 
-  /* ---------- page ---------- */
-  .wrap { max-width: 1440px; margin: 0 auto; padding: 20px; }
   .page-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
-    margin-bottom: 16px;
+    margin-top: 22px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
   }
-  h1 { font-size: 20px; margin: 0; line-height: 1.3; font-weight: 700; }
+  .head-text { min-width: 0; }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 2px; color: #aab4c3; }
+  .big {
+    font-family: var(--display); font-size: 30px; line-height: 1.05; font-weight: 700;
+    letter-spacing: 0.01em; text-transform: uppercase; margin: 0;
+  }
+  .big .num { color: var(--amber-on-dark); }
+  .summary { margin: 6px 0 0; color: #aab4c3; font-size: 15px; }
 
-  .search { position: relative; flex: 0 1 300px; min-width: 0; width: 100%; max-width: 300px; }
+  .search { position: relative; flex: 0 1 320px; width: 100%; max-width: 320px; min-width: 0; }
   .search input {
-    width: 100%; height: 40px; padding: 0 12px 0 36px;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    width: 100%; height: 44px; padding: 0 12px 0 40px;
+    border: 1px solid #c9d0da; border-radius: var(--radius); background: var(--surface); color: var(--ink);
   }
   .search input::placeholder { color: var(--ink-3); }
-  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  /* ---------- filters ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 14px; }
   .chip {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
-    height: 36px; padding: 0 12px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center;
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+    font-size: 15px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px;
+    transition: background-color .15s, color .15s;
   }
-  .chip .n { font-size: 13px; font-variant-numeric: tabular-nums; background: var(--line-2); border-radius: 999px; padding: 0 8px; color: var(--ink-2); }
-  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .chip[aria-pressed="true"] .n { background: rgba(255,255,255,.2); color: #fff; }
+  .chip:hover { background: #f5f7fa; }
+  .chip .n {
+    font-variant-numeric: tabular-nums; font-size: 13px; background: var(--line-2); border-radius: 999px; padding: 1px 8px;
+  }
+  /* selected filter is a tint, so the primary button stays the only filled control */
+  .chip[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-deep); font-weight: 600; }
+  .chip[aria-pressed="true"] .n { background: #fff; color: var(--blue-deep); }
 
   /* ---------- layout ---------- */
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: stretch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; padding-bottom: 32px; }
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     min-width: 0; overflow: hidden;
   }
 
-  /* ---------- list ---------- */
+  /* ---------- list as a table (wide screens) ---------- */
   .list-head, .row {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1.25fr) minmax(0, 1.5fr) minmax(0, 1fr) 104px 124px 16px;
-    gap: 12px; align-items: center; padding: 0 16px;
+    display: grid; grid-template-columns: var(--cols); gap: 12px; align-items: center; padding: 0 16px;
   }
   .list-head {
-    height: 40px; background: #f8f9fb; border-bottom: 1px solid var(--line);
+    align-items: end; min-height: 56px; padding-top: 8px; padding-bottom: 8px; background: #f7f8fa; border-bottom: 1px solid var(--line);
     font-size: 13px; color: var(--ink-3); font-weight: 600;
   }
+  .list-panel { align-self: stretch; }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li + li { border-top: 1px solid var(--line-2); }
   .row {
-    width: 100%; min-height: 60px; padding-top: 12px; padding-bottom: 12px;
-    background: none; border: 0; text-align: left; position: relative;
+    width: 100%; height: 80px; padding-top: 8px; padding-bottom: 8px;
+    background: none; border: 0; text-align: left; color: inherit;
+    transition: background-color .15s;
   }
-  .row:hover { background: #f7f9fc; }
-  .row[aria-selected="true"] { background: #eef4ff; }
+  .row:hover { background: #f4f7fb; }
+  .row[aria-current="true"] { background: var(--blue-soft); }
+  .row[aria-current="true"] .c-ref { color: var(--blue); }
 
-  .c-ref { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .c-ref { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
   .c-cust { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
   .c-route, .c-driver { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
-  .c-eta { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .c-eta > span { display: block; }
-  .c-eta .muted { color: var(--ink-3); font-size: 13px; }
-  .c-status { justify-self: start; color: var(--ink-2); }
-  .c-chev { display: grid; place-items: center; color: var(--ink-3); }
+  .c-eta { min-width: 0; }
+  .c-eta .t { display: block; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .c-eta .sub { display: block; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .c-eta .sub.late { color: var(--warn-ink); font-weight: 600; }
+  .c-status { justify-self: start; min-width: 0; }
+  .c-eta { text-align: left; }
+  .plain { color: var(--ink-2); }
+  .chev { color: var(--ink-3); justify-self: end; }
 
   .pill {
     display: inline-flex; align-items: center; white-space: nowrap;
-    padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
   }
   .s-warn { background: var(--warn-bg); color: var(--warn-ink); }
   .s-hold { background: var(--hold-bg); color: var(--hold-ink); }
 
-  .empty { padding: 32px 16px; text-align: center; color: var(--ink-3); }
+  /* ---------- time axis: the signature (06:00 to 21:00) ---------- */
+  .axis { position: relative; display: block; height: 16px; margin-top: 4px; }
+  .axis .rail { position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); border-radius: 1px; }
+  .axis .slip { position: absolute; top: 7px; height: 2px; background: var(--warn-line); }
+  .axis .dot {
+    position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink);
+  }
+  .axis .dot.ghost { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink-3); }
+  .axis .dot.warn { background: var(--warn-line); }
+  .axis .dot.hold { background: var(--hold-line); }
+  .axis .dot.done { background: var(--done-ink); }
+  .scale { position: relative; display: block; height: 16px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+  .scale span { position: absolute; top: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .scale .mid { transform: translateX(-50%); }
 
-  /* ---------- detail ---------- */
-  .detail { position: sticky; top: 20px; }
-  .detail > .panel { height: 100%; }
+  .empty { padding: 32px 16px; text-align: center; color: var(--ink-3); }
+  .empty p { margin: 0 0 12px; }
+
+  /* ---------- detail panel ---------- */
+  .detail { position: sticky; top: 20px; min-width: 0; }
+  .detail .panel { scrollbar-width: thin; }
   .detail-inner { padding: 20px; }
   .detail-empty { padding: 40px 20px; text-align: center; color: var(--ink-3); }
   .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .d-title { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
   .d-status { margin-top: 8px; }
-  .d-title { margin: 0; font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
   .close {
-    display: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
-    width: 40px; height: 40px; place-items: center; flex: none; padding: 0;
+    display: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--surface);
+    border-radius: var(--radius); font-weight: 600; font-size: 15px; flex: none;
   }
   .alert {
-    margin: 16px 0 0; padding: 12px 16px; border-radius: 8px;
-    overflow-wrap: anywhere;
+    margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius); font-size: 15px; overflow-wrap: anywhere;
   }
-  .alert strong { display: block; margin-bottom: 4px; }
+  .alert strong { display: block; margin-bottom: 2px; }
   .alert.warn { background: var(--warn-bg); color: var(--warn-ink); }
   .alert.hold { background: var(--hold-bg); color: var(--hold-ink); }
 
-  .facts { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .facts { margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
   .facts div { min-width: 0; }
-  .facts dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
-  .facts dd { margin: 4px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .facts .full { grid-column: 1 / -1; }
-  .facts .late { color: var(--hold-ink); font-weight: 600; }
+  .facts dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .facts dd { margin: 2px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .facts dd .late { color: var(--warn-ink); font-weight: 600; }
+  .facts .axis { margin-top: 8px; }
 
-  h3 { font-size: 13px; color: var(--ink-3); font-weight: 600; margin: 24px 0 8px; }
+  h3 { font-size: 15px; font-weight: 700; margin: 22px 0 8px; }
   .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
-  .timeline li { position: relative; padding: 0 0 16px 16px; overflow-wrap: anywhere; }
+  .timeline li { position: relative; padding: 0 0 14px 16px; overflow-wrap: anywhere; }
   .timeline li::before {
-    content: ""; position: absolute; left: -10px; top: 5px; width: 10px; height: 10px; border-radius: 50%;
-    background: var(--surface); border: 2px solid #9aa5b5;
+    content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface); border: 2px solid #8d98a8;
   }
-  .timeline li.hot::before { border-color: #c8443a; background: #c8443a; }
-  .timeline time { display: block; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .timeline li.hot::before { border-color: var(--hold-line); background: var(--hold-line); }
+  .timeline li.ok::before { border-color: #1f8a4c; background: #1f8a4c; }
+  .timeline time { display: block; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; font-weight: 600; }
 
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  /* actions stack at full width, main action first, so both labels fit at every width */
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
   .btn {
-    height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--surface); font-weight: 600;
+    min-height: 44px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: var(--surface); font-weight: 600; font-size: 15px; transition: background-color .15s;
   }
-  .btn:hover { background: #f5f7fa; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { background: #1941b8; }
+  .actions .btn { width: 100%; }
+  .btn:hover { background: #f3f5f8; }
+  .btn:active { background: #e6ebf2; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-deep); }
 
+  /* ---------- toast with undo ---------- */
   .toast {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
-    background: #111a27; color: #fff; padding: 10px 16px; border-radius: 8px;
-    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100vw - 40px);
+    background: var(--asphalt); color: #fff; padding: 8px 8px 8px 16px; border-radius: var(--radius);
+    font-size: 15px; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px);
+    opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s;
     z-index: 50;
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ---------- up to 1280px: narrower columns, driver hidden in the list (still shown in details) ---------- */
-  @media (max-width: 1280px) {
-    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
-    .list-head, .row { grid-template-columns: 104px minmax(0, 1.2fr) minmax(0, 1.4fr) 104px 124px 16px; }
-    .c-driver, .list-head .h-driver { display: none; }
+  .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  .toast-undo {
+    min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--amber-on-dark); font-weight: 700; flex: none;
   }
-  @media (max-width: 1180px) {
+
+  /* ---------- up to 1366px: cards replace the table (the 7-column table is cramped below this) ---------- */
+  @media (max-width: 1366px) {
     .list-head { display: none; }
-    .list-panel .list li + li { border-top: 1px solid var(--line-2); }
+    .list-panel { background: transparent; border: 0; overflow: visible; align-self: start; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .list li { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .list li + li { border-top: 1px solid var(--line); }
+    /* composed, not stacked: customer across the top; route and driver on the left; the ETA and its axis on the right */
     .row {
-      grid-template-columns: minmax(0, 1fr) auto 16px;
+      grid-template-columns: minmax(0, 1fr) 128px 16px;
       grid-template-areas:
         "ref    status chev"
-        "cust   cust   chev"
-        "route  route  chev"
-        "driver eta    chev";
-      gap: 4px 12px; padding: 14px 16px; min-height: 0;
+        "cust   cust   cust"
+        "route  eta    eta"
+        "driver eta    eta";
+      gap: 6px 12px; padding: 14px; height: auto;
     }
+    .row[aria-current="true"] { background: #f1f6fd; }
     .c-ref    { grid-area: ref; }
-    .c-status { grid-area: status; justify-self: end; }
-    .c-cust   { grid-area: cust; }
-    .c-route  { grid-area: route; }
-    .c-driver { display: block; grid-area: driver; }
-    .c-eta    { grid-area: eta; justify-self: end; text-align: right; }
-    .c-chev   { grid-area: chev; }
+    .c-status { grid-area: status; justify-self: start; }
+    .chev     { grid-area: chev; }
+    .c-cust   { grid-area: cust; font-size: 18px; }
+    .c-route  { grid-area: route; align-self: start; }
+    .c-driver { grid-area: driver; align-self: start; }
+    .c-eta    { grid-area: eta; margin-top: 4px; }
   }
 
   /* up to 859px: single column; detail becomes a full-screen sheet */
   @media (max-width: 859px) {
-    .page-head { flex-direction: column; align-items: stretch; }
-    .chips { display: grid; grid-template-columns: 1fr 1fr; }
-    .chip { width: 100%; justify-content: center; }
+    .meta { display: none; }
+    .wrap { padding: 0 12px; }
+    .top { padding-top: 12px; padding-bottom: 18px; }
+    .page-head { flex-direction: column; align-items: stretch; margin-top: 18px; }
     .search { max-width: none; flex-basis: auto; }
+    .chips { padding-top: 14px; }
     .layout { grid-template-columns: minmax(0, 1fr); }
-
     .detail {
       display: none; position: fixed; inset: 0; z-index: 40; background: var(--surface);
-      overflow-y: auto; overscroll-behavior: contain; top: auto; scrollbar-width: thin;
+      overflow-y: auto; overscroll-behavior: contain; top: auto;
     }
     .detail.open { display: block; }
     .detail .panel { border: 0; border-radius: 0; min-height: 100%; }
-    .detail-inner { padding: 20px; }
-    .close { display: inline-grid; }
+    .detail-inner { padding: 16px 16px 40px; }
+    .close { display: inline-flex; align-items: center; }
     .detail-empty { display: none; }
-    .btn { flex: 1 1 auto; }
+    /* four filters in a 2 by 2 grid, so no chip wraps alone */
+    .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chip { justify-content: space-between; }
   }
   @media (max-width: 380px) {
     .facts { grid-template-columns: 1fr; }
   }
-  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .toast, .chip, .btn, .row { transition: none; }
+  }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true">F</span>
-    <span>Freight Ops</span>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>Freight Ops</span>
+      </div>
+      <div class="meta">Mon 28 Dec 2026, 12:40, Ops desk</div>
+    </div>
+    <div class="page-head">
+      <div class="head-text">
+        <h1>Shipments</h1>
+        <p class="big" id="big"></p>
+        <p class="summary" id="summary"></p>
+      </div>
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="q">Search shipments</label>
+        <input id="q" type="search" placeholder="Search ref, customer, driver, city" autocomplete="off">
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="page-head">
-    <h1>Shipments</h1>
-    <div class="search" role="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <label class="sr-only" for="q">Search shipments</label>
-      <input id="q" type="search" placeholder="Search ref, customer, driver, city" autocomplete="off">
-    </div>
-  </div>
-
   <div class="chips" role="group" aria-label="Filter shipments" id="chips"></div>
 
   <div class="layout">
     <section class="panel list-panel" aria-label="Shipment list">
       <div class="list-head" aria-hidden="true">
-        <span>Ref</span><span>Customer</span><span>Route</span><span class="h-driver">Driver</span><span>ETA</span><span>Status</span>
+        <span>Ref</span>
+        <span>Customer</span>
+        <span>Route</span>
+        <span>Driver</span>
+        <span>ETA
+          <span class="scale"><span style="left:0">06:00</span><span class="mid" style="left:40%">12:00</span><span class="mid" style="left:80%">18:00</span></span>
+        </span>
+        <span>Status</span>
+        <span></span>
       </div>
       <ul class="list" id="list"></ul>
     </section>
@@ -267,7 +349,7 @@
 (function () {
   "use strict";
 
-  // ---------- data ----------
+  // ---------- data (facts from the brief; timeline events as already on the page) ----------
   var SHIPMENTS = [
     { ref: "SF-24001", customer: "Northwind Foods", origin: "Hamburg", destination: "Vienna", driver: "Jan Kowalski",
       eta: "14:20", status: "ontime",
@@ -279,7 +361,7 @@
       eta: "17:45", status: "ontime",
       events: [
         { t: "07:20", text: "Loaded at Antwerp cold store" },
-        { t: "12:05", text: "Temperature log normal, 2 to 8 degrees", ok: true }
+        { t: "12:05", text: "Temperature log normal, 2 to 8 °C", ok: true }
       ] },
     { ref: "SF-24003", customer: "Brightline Retail", origin: "Gdańsk", destination: "Prague", driver: "Tomasz Nowak",
       eta: "19:10", planned: "16:10", status: "delayed",
@@ -321,7 +403,7 @@
         { t: "11:20", text: "On schedule at Salamanca", ok: true }
       ] },
     { ref: "SF-24009", customer: "Pinecrest Textiles", origin: "Milan", destination: "Zurich", driver: "Elena Russo",
-      eta: "08:55", status: "delivered",
+      eta: "Delivered 08:55", status: "delivered",
       events: [
         { t: "05:10", text: "Loaded at Milan hub" },
         { t: "08:55", text: "Delivered and signed by receiver", ok: true }
@@ -342,15 +424,20 @@
     delivered: { label: "Delivered",    cls: "" }
   };
 
+  // Time axis runs 06:00 to 21:00, in minutes from midnight.
+  var AX0 = 360, AX1 = 1260;
+  var CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+
   var state = { filter: "all", query: "", selected: null };
   var mobileQuery = window.matchMedia("(max-width: 859px)");
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
-    chips: $("chips"), q: $("q"), list: $("list"),
+    big: $("big"), summary: $("summary"), chips: $("chips"), q: $("q"), list: $("list"),
     detail: $("detail"), empty: $("detail-empty"), body: $("detail-body"), toast: $("toast")
   };
 
+  // ---------- helpers ----------
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -362,13 +449,47 @@
     for (var i = 0; i < SHIPMENTS.length; i++) if (SHIPMENTS[i].ref === ref) return SHIPMENTS[i];
     return null;
   }
-  // Badge only for exceptions; normal states are plain text.
+  function mins(t) { var p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
+  function pct(t) { return Math.max(0, Math.min(100, (mins(t) - AX0) / (AX1 - AX0) * 100)); }
+  function timeOf(s) { var m = /\d{2}:\d{2}/.exec(s || ""); return m ? m[0] : null; }
+  function slipText(s) {
+    var d = mins(timeOf(s.eta)) - mins(s.planned);
+    var h = Math.floor(d / 60), m = d % 60;
+    return "+" + h + " h" + (m ? " " + m + " min" : "");
+  }
+  function nowStamp() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  // The one axis component, used in the list and in the detail panel.
+  function axis(s) {
+    var etaT = timeOf(s.eta), planT = s.planned || null, h = "";
+    if (s.status === "delayed" && planT && etaT) {
+      h += '<span class="slip" style="left:' + pct(planT) + '%;width:' + (pct(etaT) - pct(planT)) + '%"></span>';
+      h += '<span class="dot ghost" style="left:' + pct(planT) + '%"></span>';
+      h += '<span class="dot warn" style="left:' + pct(etaT) + '%"></span>';
+    } else if (s.status === "customs" && planT) {
+      h += '<span class="dot ghost" style="left:' + pct(planT) + '%"></span>';
+    } else if (etaT) {
+      var cls = s.status === "delivered" ? "done" : "";
+      h += '<span class="dot ' + cls + '" style="left:' + pct(etaT) + '%"></span>';
+    }
+    return '<span class="axis" aria-hidden="true"><span class="rail"></span>' + h + '</span>';
+  }
+
   function statusHtml(s) {
     var st = STATUS[s.status];
-    return st.cls ? '<span class="pill ' + st.cls + '">' + st.label + '</span>' : '<span>' + st.label + '</span>';
+    // Badges mark exceptions only; normal states are plain text.
+    return needsAction(s)
+      ? '<span class="pill ' + st.cls + '">' + st.label + '</span>'
+      : '<span class="plain">' + st.label + '</span>';
   }
-  function resolveLabel(s) {
-    return s.status === "customs" ? "Mark papers received" : "Accept revised ETA";
+
+  function etaCell(s) {
+    if (s.status === "customs") return '<span class="t">Not set</span><span class="sub">plan ' + esc(s.planned) + '</span>';
+    if (s.status === "delayed") return '<span class="t">' + esc(s.eta) + '</span><span class="sub late">' + slipText(s) + ', was ' + esc(s.planned) + '</span>';
+    return '<span class="t">' + esc(s.eta) + '</span>';
   }
 
   // ---------- filtering ----------
@@ -388,50 +509,50 @@
       .filter(function (s) { return matchesFilter(s) && matchesQuery(s); })
       .sort(function (a, b) { return rank(a) - rank(b); });
   }
-
-  // ---------- render: chips ----------
-  function renderChips() {
-    el.chips.innerHTML = FILTERS.map(function (f) {
-      var n = SHIPMENTS.filter(function (s) {
-        return f.id === "all" ? true :
-               f.id === "attn" ? needsAction(s) :
-               f.id === "ontime" ? s.status === "ontime" : s.status === "delivered";
-      }).length;
-      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' +
-             (state.filter === f.id) + '">' + esc(f.label) +
-             ' <span class="n">' + n + '</span></button>';
-    }).join("");
+  function countFor(id) {
+    return SHIPMENTS.filter(function (s) {
+      if (id === "all") return true;
+      if (id === "attn") return needsAction(s);
+      if (id === "ontime") return s.status === "ontime";
+      return s.status === "delivered";
+    }).length;
   }
 
-  // ---------- render: list ----------
-  function eta(s) {
-    if (s.status === "customs") return '<span>Not set</span><span class="muted">Planned ' + esc(s.planned) + '</span>';
-    return '<span>' + esc(s.eta) + '</span>';
+  // ---------- render ----------
+  function renderSummary() {
+    var attn = countFor("attn"), ok = countFor("ontime"), done = countFor("delivered"), total = SHIPMENTS.length;
+    el.big.innerHTML = '<span class="num">' + attn + '</span> ' + (attn === 1 ? 'needs' : 'need') + ' action';
+    el.summary.textContent = ok + ' on time, ' + done + ' delivered, ' + total + ' in total';
+  }
+  function renderChips() {
+    el.chips.innerHTML = FILTERS.map(function (f) {
+      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' +
+        (state.filter === f.id) + '">' + esc(f.label) +
+        ' <span class="n">' + countFor(f.id) + '</span></button>';
+    }).join("");
   }
   function renderList() {
     var items = visibleShipments();
     if (!items.length) {
-      el.list.innerHTML = '<li class="empty">No shipments match this view.</li>';
+      el.list.innerHTML = '<li class="empty"><p>No shipments match this view.</p>' +
+        '<button type="button" class="btn" data-act="reset">Show all shipments</button></li>';
       return;
     }
     el.list.innerHTML = items.map(function (s) {
-      var st = STATUS[s.status];
       var sel = state.selected === s.ref;
-      return '<li>' +
-        '<button type="button" class="row" data-ref="' + esc(s.ref) +
-        '" role="option" aria-selected="' + sel + '" aria-label="' + esc(s.ref + ', ' + s.customer + ', ' + st.label) + '">' +
+      var label = s.ref + ", " + s.customer + ", " + s.origin + " to " + s.destination + ", " + STATUS[s.status].label;
+      return '<li><button type="button" class="row" data-ref="' + esc(s.ref) + '"' +
+        (sel ? ' aria-current="true"' : '') + ' aria-label="' + esc(label) + '">' +
           '<span class="c-ref">' + esc(s.ref) + '</span>' +
           '<span class="c-cust">' + esc(s.customer) + '</span>' +
           '<span class="c-route">' + esc(s.origin) + ' to ' + esc(s.destination) + '</span>' +
           '<span class="c-driver">' + esc(s.driver) + '</span>' +
-          '<span class="c-eta">' + eta(s) + '</span>' +
+          '<span class="c-eta">' + etaCell(s) + axis(s) + '</span>' +
           '<span class="c-status">' + statusHtml(s) + '</span>' +
-          '<span class="c-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>' +
+          CHEV +
         '</button></li>';
     }).join("");
   }
-
-  // ---------- render: detail ----------
   function renderDetail() {
     var s = find(state.selected);
     if (!s) {
@@ -442,78 +563,110 @@
     }
     var alertHtml = "";
     if (s.alert) {
-      alertHtml = '<div class="alert ' + (s.status === "customs" ? "hold" : "warn") + '" role="note">' +
+      alertHtml = '<div class="alert ' + (s.status === "customs" ? "hold" : "warn") + '">' +
         '<strong>' + esc(s.alert.title) + '</strong>' + esc(s.alert.text) + '</div>';
     }
-    var etaHtml = s.status === "delayed"
-      ? esc(s.eta) + ' <span class="late">(was ' + esc(s.planned) + ')</span>'
-      : s.status === "customs" ? 'Not set, planned ' + esc(s.planned)
-      : esc(s.eta);
+    var etaHtml;
+    if (s.status === "delayed") etaHtml = esc(s.eta) + ' <span class="late">(was ' + esc(s.planned) + ', ' + slipText(s) + ')</span>';
+    else if (s.status === "customs") etaHtml = 'Not set, plan ' + esc(s.planned);
+    else etaHtml = esc(s.eta);
 
     var events = s.events.map(function (e) {
-      var cls = e.hot ? ' class="hot"' : "";
-      return '<li' + cls + '><time>' + esc(e.t) + '</time>' + esc(e.text) + '</li>';
+      var cls = e.hot ? " hot" : (e.ok ? " ok" : "");
+      return '<li class="' + cls.trim() + '"><time>' + esc(e.t) + '</time>' + esc(e.text) + '</li>';
     }).join("");
 
+    var resolveLabel = s.status === "customs" ? "Mark papers received" : "Accept revised ETA";
     var resolveBtn = needsAction(s)
-      ? '<button type="button" class="btn primary" data-act="resolve">' + resolveLabel(s) + '</button>'
+      ? '<button type="button" class="btn primary" data-act="resolve">' + resolveLabel + '</button>'
       : "";
 
     el.empty.style.display = "none";
     el.body.hidden = false;
     el.body.innerHTML =
       '<div class="d-top">' +
-        '<h2 class="d-title">' + esc(s.customer) + '</h2>' +
-        '<button type="button" class="close" data-act="close" aria-label="Close details">' +
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
-        '</button>' +
+        '<div style="min-width:0">' +
+          '<h2 class="d-title">' + esc(s.customer) + '</h2>' +
+          '<div class="d-status">' + statusHtml(s) + '</div>' +
+        '</div>' +
+        '<button type="button" class="close" data-act="close" aria-label="Close details">Close</button>' +
       '</div>' +
-      '<div class="d-status">' + statusHtml(s) + '</div>' +
       alertHtml +
       '<dl class="facts">' +
         '<div><dt>Reference</dt><dd>' + esc(s.ref) + '</dd></div>' +
         '<div><dt>Driver</dt><dd>' + esc(s.driver) + '</dd></div>' +
         '<div class="full"><dt>Route</dt><dd>' + esc(s.origin) + ' to ' + esc(s.destination) + '</dd></div>' +
-        '<div class="full"><dt>ETA</dt><dd>' + etaHtml + '</dd></div>' +
+        '<div class="full"><dt>ETA</dt><dd>' + etaHtml + axis(s) + '</dd></div>' +
       '</dl>' +
       '<h3>Timeline</h3>' +
       '<ol class="timeline">' + events + '</ol>' +
       '<div class="actions">' +
-        '<button type="button" class="btn" data-act="log">Log driver contact</button>' +
         resolveBtn +
+        '<button type="button" class="btn" data-act="log">Log driver contact</button>' +
       '</div>';
   }
 
   // ---------- actions ----------
-  function nowStamp() {
-    var d = new Date();
-    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  var toastTimer = null;
+  function hideToast() {
+    el.toast.classList.remove("show");
+    clearTimeout(toastTimer);
   }
-  function toast(msg) {
-    el.toast.textContent = msg;
+  // Toast with an optional Undo button; the message stays long enough to reach it.
+  function toast(msg, undo) {
+    el.toast.innerHTML = "";
+    var t = document.createElement("span");
+    t.textContent = msg;
+    el.toast.appendChild(t);
+    if (undo) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-undo";
+      b.textContent = "Undo";
+      b.addEventListener("click", function () { undo(); hideToast(); });
+      el.toast.appendChild(b);
+    }
     el.toast.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.toast.classList.remove("show"); }, 2400);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, undo ? 6000 : 2400);
+  }
+  function focusAfter(name) {
+    var b = el.body.querySelector('[data-act="' + name + '"]');
+    if (b) { b.focus(); return; }
+    var h = el.body.querySelector(".d-title");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
   }
   function act(name) {
     var s = find(state.selected);
     if (!s) return;
+    var idx = SHIPMENTS.indexOf(s);
+    var snapshot = JSON.stringify(s);
+    var msg;
     if (name === "log") {
       s.events.push({ t: nowStamp(), text: "Driver contacted by ops" });
-      toast("Driver contact logged on " + s.ref);
+      msg = "Driver contact logged on " + s.ref;
     } else if (name === "resolve") {
-      var msg = s.status === "customs" ? "Customs papers received, cleared to proceed" : "Revised ETA accepted by customer";
+      var wasCustoms = s.status === "customs";
       s.status = "ontime";
       if (s.eta === "Not set") s.eta = s.planned;
       s.planned = null;
       s.alert = null;
-      s.events.push({ t: nowStamp(), text: msg, ok: true });
-      toast(s.ref + " marked resolved");
+      s.events.push({ t: nowStamp(), text: wasCustoms ? "Customs papers received, cleared to proceed" : "Revised ETA accepted by customer", ok: true });
+      msg = s.ref + " marked resolved";
+    } else {
+      return;
     }
     refresh();
+    focusAfter(name);
+    toast(msg, function () {
+      SHIPMENTS[idx] = JSON.parse(snapshot);
+      refresh();
+      toast("Change undone on " + SHIPMENTS[idx].ref);
+    });
   }
 
   function refresh() {
+    renderSummary();
     renderChips();
     renderList();
     renderDetail();
@@ -536,6 +689,12 @@
       if (row) row.focus();
     }
   }
+  function resetView() {
+    state.filter = "all";
+    state.query = "";
+    el.q.value = "";
+    refresh();
+  }
 
   // ---------- events ----------
   el.chips.addEventListener("click", function (e) {
@@ -545,6 +704,8 @@
     refresh();
   });
   el.list.addEventListener("click", function (e) {
+    var reset = e.target.closest("[data-act='reset']");
+    if (reset) { resetView(); return; }
     var row = e.target.closest("[data-ref]");
     if (row) select(row.getAttribute("data-ref"));
   });
@@ -562,13 +723,13 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && el.detail.classList.contains("open")) closeSheet(true);
   });
-  mobileQuery.addEventListener && mobileQuery.addEventListener("change", function () {
+  mobileQuery.addEventListener("change", function () {
     el.detail.classList.toggle("open", !!state.selected && mobileQuery.matches);
     if (!mobileQuery.matches) el.detail.classList.remove("open");
   });
 
   // ---------- init ----------
-  // Desktop: preselect the first shipment that needs action so the panel is useful immediately.
+  // Desktop: preselect the first shipment that needs action so the panel is useful at once.
   var first = SHIPMENTS.filter(needsAction)[0];
   state.selected = (!mobileQuery.matches && first) ? first.ref : null;
   refresh();

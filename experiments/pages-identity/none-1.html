@@ -1,0 +1,439 @@
+<!doctype html>
+<!--
+  Purpose: the visitor picks a free hour and books it.
+  Task: someone stuck on a product decision wants an hour with the consultant.
+  Steps: 1 pick a slot, 2 enter name and email, 3 book.
+
+  Direction
+  World: a green cutting mat, a steel ruler, pieces of cut paper (how products get prototyped).
+  Type: DIN Condensed Bold for display, Avenir Next for text.
+  Colour: mat #0C5A49, ink #0B2A23, yellow paper #FFD23F, pale paper #E9F5EE.
+  Signature: the week as a ruled mat. Each free hour is a piece of paper cut to scale.
+  The chosen piece turns yellow, the same paper as the booking sheet.
+  See IDENTITY.md.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a one-hour product consultation</title>
+<style>
+  /* Installed font only. The overrides centre its capitals in the line box. */
+  @font-face {
+    font-family: "Mat Display";
+    src: local("DIN Condensed Bold"), local("DINCondensed-Bold");
+    font-weight: 700;
+    ascent-override: 95%;
+    descent-override: 24%;
+    line-gap-override: 0%;
+  }
+  :root {
+    --mat: #0c5a49;
+    --mat-deep: #0a4c3e;
+    --line: #3f8471;
+    --ink: #0b2a23;
+    --paper: #e9f5ee;
+    --yellow: #ffd23f;
+    --field-line: #6b5600;
+    --error: #a3121b;
+    --display: "Mat Display", "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+    --text: "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+    --heading: 32px;
+    --small: 14px;
+    --row: 56px;
+    --ruler: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--mat);
+    color: var(--paper);
+    font: 500 16px/24px var(--text);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 48px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 416px;
+    column-gap: 48px;
+  }
+  h1, h2, .num { font-family: var(--display); font-weight: 700; }
+  h1 {
+    font-size: min(6.9vw, 104px);
+    line-height: .92;
+    letter-spacing: -.01em;
+  }
+  h1 span { display: block; }
+  h2, .num { font-size: var(--heading); line-height: 36px; }
+  .lede { margin-top: 16px; }
+
+  /* Week */
+  .week { display: flex; flex-direction: column; min-width: 0; }
+  .week-head {
+    margin: 32px 0 8px;
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    column-gap: 24px;
+  }
+  .planner {
+    flex: 1;
+    display: grid;
+    grid-template-columns: var(--ruler) repeat(4, minmax(0, 1fr));
+    grid-template-rows: 56px repeat(8, minmax(var(--row), 1fr));
+    background: var(--mat-deep);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .day {
+    grid-row: 1;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+  }
+  .day .short { display: none; }
+  .col { grid-row: 1 / -1; border-left: 1px solid var(--line); pointer-events: none; }
+  .hour { grid-column: 1 / -1; border-top: 1px solid var(--line); pointer-events: none; }
+  /* Hard-edged stops, not a colour gradient: ruler ticks every 15 minutes. */
+  .hour i {
+    display: block; width: var(--ruler); height: 100%;
+    padding: 4px 0 0 12px;
+    font-size: var(--small); font-style: normal; line-height: 20px;
+    background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25%) right / 8px 100% no-repeat;
+  }
+  .none { grid-row: 2; padding: 16px 12px; font-size: var(--small); line-height: 20px; }
+
+  .slot {
+    position: relative;
+    margin: 1px 0 0 1px;
+    padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: var(--paper); color: var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color .15s;
+  }
+  .slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+  .slot:hover { background: #fff; }
+  .slot:active { background: #cfe5d9; }
+  .slot svg { width: 24px; height: 24px; visibility: hidden; flex: none; }
+  .slot:has(:checked) { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); }
+  .slot:has(:checked) svg { visibility: visible; }
+  .slot:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; z-index: 1; }
+  .slot:has(:disabled) { cursor: default; }
+  .slot:has(:disabled):not(:has(:checked)) {
+    background: transparent; color: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* Booking sheet */
+  .sheet {
+    background: var(--yellow); color: var(--ink);
+    border-radius: 2px;
+    padding: 28px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 8px rgba(4, 28, 22, .28);
+    scroll-margin-top: 16px;
+  }
+  form, .done { flex: 1; display: flex; flex-direction: column; }
+  .sheet h2:focus { outline: none; }
+  label.f { font-weight: 700; font-size: var(--small); line-height: 20px; margin-bottom: 4px; }
+  .fields { margin-top: 16px; }
+  .fields, .q { display: flex; flex-direction: column; }
+  .q { flex: 1; }
+  .sheet input, .sheet textarea {
+    width: 100%; height: 44px;
+    padding: 0 12px;
+    font: inherit; color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--field-line);
+    border-radius: 2px;
+    appearance: none;
+  }
+  .sheet textarea { flex: 1; height: auto; min-height: 72px; padding: 8px 12px; resize: none; scrollbar-width: thin; }
+  .sheet :is(input, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
+  .sheet [aria-invalid="true"] { border: 2px solid var(--error); }
+  .err { min-height: 24px; padding-top: 2px; font-size: var(--small); line-height: 20px; color: var(--error); font-weight: 700; }
+  .inc { margin-top: 20px; }
+  .inc h3 { font-size: 16px; line-height: 24px; font-weight: 700; }
+  .inc ul { list-style: none; padding: 0; }
+  .total { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+  .btn {
+    width: 100%; min-height: 52px; padding: 0 20px;
+    font: 700 16px/24px var(--text);
+    border-radius: 2px; border: 2px solid var(--ink);
+    background: var(--ink); color: #fff;
+    cursor: pointer;
+    transition: background-color .15s;
+  }
+  .btn:hover { background: #164438; }
+  .btn:active { background: #000; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .btn:disabled { background: #40564c; border-color: #40564c; cursor: default; }
+  .btn.second { background: transparent; color: var(--ink); }
+  .btn.second:hover { background: #ffe07a; }
+  .btn.second:active { background: #f2c022; }
+  .terms { margin-top: 12px; min-height: 40px; font-size: var(--small); line-height: 20px; }
+
+  .done ol { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 24px; }
+  .done strong { display: block; font-weight: 700; }
+  .done p { overflow-wrap: anywhere; }
+  .done .btn { margin-top: auto; }
+
+  .bar { display: none; }
+
+  @media (max-width: 1240px) {
+    main { grid-template-columns: minmax(0, 1fr); row-gap: 32px; padding: 40px; }
+    h1 { font-size: min(11.4vw, 104px); }
+  }
+  @media (max-width: 640px) {
+    :root { --heading: 28px; --row: 44px; --ruler: 54px; }
+    main { padding: 24px 20px 32px; row-gap: 24px; }
+    .lede { margin-top: 12px; }
+    .week-head { margin-top: 20px; }
+    .planner { grid-template-rows: 44px repeat(8, var(--row)); }
+    .day { padding: 0 6px; gap: 5px; }
+    .day .long { display: none; }
+    .day .short { display: inline; }
+    .hour i { padding-left: 6px; }
+    .none { padding: 12px 6px; }
+    .slot { padding: 0; justify-content: center; }
+    .slot svg { display: none; } /* the thick ink edge marks the choice here */
+    .sheet { padding: 24px 20px; }
+    .sheet textarea { min-height: 96px; }
+    /* Shown only while the booking sheet is off screen, so it never covers the form. */
+    .bar {
+      position: fixed; inset: auto 0 0; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      background: var(--yellow); color: var(--ink);
+      font-size: var(--small); line-height: 20px; font-weight: 700;
+    }
+    .bar span { display: block; }
+    .bar .btn { width: auto; min-height: 48px; flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="week">
+    <h1><span>One hour,</span> <span>one product question</span></h1>
+    <p class="lede">Video consultation with an independent product consultant, £90 per hour.</p>
+    <div class="week-head">
+      <h2 id="week-title">Free slots in January 2027</h2>
+      <p id="week-note" role="status"></p>
+    </div>
+    <div class="planner" id="planner" role="radiogroup" aria-labelledby="week-title"></div>
+  </section>
+
+  <section class="sheet" id="sheet" aria-label="Your booking">
+    <form id="form" novalidate>
+      <h2 id="pick" tabindex="-1"><span id="pick-date"></span><br><span id="pick-time"></span></h2>
+      <div class="fields">
+        <label class="f" for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" required aria-describedby="name-err">
+        <p class="err" id="name-err"></p>
+        <label class="f" for="email">Email</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-err">
+        <p class="err" id="email-err"></p>
+      </div>
+      <div class="q">
+        <label class="f" for="question">Your question (optional)</label>
+        <textarea id="question" name="question"></textarea>
+      </div>
+      <div class="inc">
+        <h3>Included</h3>
+        <ul>
+          <li>One question answered in depth</li>
+          <li>A written summary within 24 hours</li>
+          <li>One follow-up email</li>
+        </ul>
+      </div>
+      <p class="total"><span>Total for one hour</span><span class="num">£90</span></p>
+      <p class="err" id="form-msg" role="status"></p>
+      <button class="btn" id="book">Book this hour</button>
+      <p class="terms" id="terms"></p>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2 id="done-title" tabindex="-1">Hour booked</h2>
+      <p id="done-who"></p>
+      <ol id="done-steps"></ol>
+      <button class="btn second" id="cancel" type="button">Cancel booking</button>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <p><span id="bar-date"></span><span id="bar-time"></span></p>
+  <button class="btn" id="bar-go" type="button">Enter details</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const HOUR = 36e5, FIRST = 9, LAST = 17;
+
+// Set free to false for a slot that is gone.
+const slots = [[12, 10], [12, 14], [13, 9], [13, 16], [15, 11]]
+  .map(([d, h]) => ({ start: new Date(2027, 0, d, h), free: true }));
+const days = [12, 13, 14, 15].map(d => new Date(2027, 0, d));
+
+// One date format and one time format for the whole page.
+const date = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+const time = d => String(d.getHours()).padStart(2, '0') + ':00';
+const plus = (d, h) => new Date(d.getTime() + h * HOUR);
+const range = s => time(s.start) + ' to ' + time(plus(s.start, 1));
+
+let chosen = slots.findIndex(s => s.free); // default: the earliest free hour
+let booked = false;
+
+// Connect the real booking service here.
+// Return { ok: true }, { ok: false, reason: 'taken' } or { ok: false }.
+async function sendBooking(details) {
+  await new Promise(r => setTimeout(r, 600));
+  return { ok: true };
+}
+
+function drawPlanner() {
+  let html = days.map((d, i) => {
+    const name = d.toLocaleDateString('en-GB', { weekday: 'long' });
+    const col = `grid-column:${i + 2}`;
+    const any = slots.some(s => s.free && s.start.getDate() === d.getDate());
+    return `<div class="col" style="${col}"></div>
+      <div class="day" style="${col}"><span class="num">${d.getDate()}</span><span class="long">${name}</span><span class="short">${name.slice(0, 3)}</span></div>
+      ${any ? '' : `<p class="none" style="${col}">None free</p>`}`;
+  }).join('');
+  for (let h = FIRST; h < LAST; h++)
+    html += `<div class="hour" style="grid-row:${h - FIRST + 2}"><i>${String(h).padStart(2, '0')}:00</i></div>`;
+  slots.forEach((s, i) => {
+    if (!s.free) return;
+    const col = days.findIndex(d => d.getDate() === s.start.getDate()) + 2;
+    html += `<label class="slot" style="grid-column:${col};grid-row:${s.start.getHours() - FIRST + 2}">
+      <input type="radio" name="slot" value="${i}" aria-label="${date(s.start)}, ${range(s)}" ${i === chosen ? 'checked' : ''} ${booked ? 'disabled' : ''}>
+      <span class="num">${time(s.start)}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>
+    </label>`;
+  });
+  $('planner').innerHTML = html;
+}
+
+function drawChoice() {
+  const s = slots[chosen];
+  $('book').disabled = !s;
+  if (!s) {
+    $('pick-date').textContent = 'No free slots left';
+    $('pick-time').textContent = '';
+    $('terms').textContent = 'Booking opens again when a slot is free.';
+    $('bar').hidden = true;
+    return;
+  }
+  $('pick-date').textContent = $('bar-date').textContent = date(s.start);
+  $('pick-time').textContent = range(s);
+  $('bar-time').textContent = range(s) + ', £90';
+  const limit = plus(s.start, -24);
+  $('terms').textContent = `Cancel free of charge until ${date(limit)}, ${time(limit)}.`;
+}
+
+const checks = {
+  name: v => v.trim() ? '' : 'Enter your name.',
+  email: v => /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : v.trim() ? 'Use the form name@example.com.' : 'Enter your email address.'
+};
+function check(id) {
+  const msg = checks[id]($(id).value);
+  $(id + '-err').textContent = msg;
+  $(id).setAttribute('aria-invalid', String(!!msg));
+  return !msg;
+}
+for (const id in checks) {
+  $(id).addEventListener('blur', () => { if ($(id).value) check(id); });
+  $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') check(id); });
+}
+
+$('planner').addEventListener('change', e => {
+  chosen = Number(e.target.value);
+  $('form-msg').textContent = '';
+  drawChoice();
+});
+
+function setBusy(on) {
+  $('book').disabled = on;
+  $('book').textContent = on ? 'Booking...' : 'Book this hour';
+  document.querySelectorAll('[name=slot]').forEach(r => r.disabled = on);
+  for (const id of ['name', 'email', 'question']) $(id).readOnly = on;
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('book').disabled) return;
+  const wrong = Object.keys(checks).filter(id => !check(id));
+  if (wrong.length) return $(wrong[0]).focus();
+  const s = slots[chosen];
+  const details = { start: s.start, name: $('name').value.trim(), email: $('email').value.trim(), question: $('question').value.trim() };
+  $('form-msg').textContent = '';
+  $('form-msg').style.color = '';
+  setBusy(true);
+  let res;
+  try { res = await sendBooking(details); } catch { res = { ok: false }; }
+  setBusy(false);
+  if (res.ok) return showDone(s, details);
+  if (res.reason === 'taken') {
+    s.free = false;
+    chosen = slots.findIndex(x => x.free);
+    drawPlanner(); drawChoice();
+    $('form-msg').textContent = 'That hour was just taken. Check the new time.';
+    $('pick').focus();
+  } else {
+    $('form-msg').textContent = 'Not booked. Check your connection, try again.';
+  }
+});
+
+function showDone(s, details) {
+  booked = true;
+  const limit = plus(s.start, -24), summary = plus(s.start, 25);
+  $('done-who').textContent = `${details.name}, ${details.email}`;
+  const steps = [
+    [`${date(s.start)}, ${range(s)}`, details.question ? 'Video consultation, £90. Your question: ' + details.question : 'Video consultation, £90. Bring one question.'],
+    [`By ${date(summary)}, ${time(summary)}`, 'You receive the written summary.'],
+    ['After the summary', 'You have one follow-up email.'],
+    [`Until ${date(limit)}, ${time(limit)}`, 'You can cancel free of charge.']
+  ];
+  $('done-steps').replaceChildren(...steps.map(([when, what]) => {
+    const li = document.createElement('li'), b = document.createElement('strong'), p = document.createElement('p');
+    b.textContent = when; p.textContent = what;
+    li.append(b, p);
+    return li;
+  }));
+  $('form').hidden = true;
+  $('done').hidden = false;
+  $('bar').hidden = true;
+  $('week-note').textContent = 'To change the time, cancel your booking first.';
+  drawPlanner();
+  $('done-title').focus();
+  $('sheet').scrollIntoView({ block: 'nearest' });
+}
+
+$('cancel').addEventListener('click', () => {
+  booked = false;
+  $('done').hidden = true;
+  $('form').hidden = false;
+  $('week-note').textContent = '';
+  drawPlanner(); drawChoice();
+  $('form-msg').style.color = 'inherit'; // red is for errors only
+  $('form-msg').textContent = 'Booking cancelled. You can book again.';
+  $('book').focus();
+});
+
+$('bar-go').addEventListener('click', () => {
+  $('sheet').scrollIntoView({ block: 'start' });
+  $('name').focus({ preventScroll: true });
+});
+new IntersectionObserver(([e]) => {
+  $('bar').hidden = booked || chosen < 0 || e.isIntersecting;
+}, { rootMargin: '0px 0px -80px 0px' }).observe($('sheet'));
+
+drawPlanner();
+drawChoice();
+</script>
+</body>
+</html>

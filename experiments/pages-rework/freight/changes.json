@@ -1,0 +1,10 @@
+[
+  {"rule": "D4", "change": "The open shipment fills a motorway-blue panel that joins its selected row."},
+  {"rule": "D5", "change": "Each route is a road showing the last reported place and any hold."},
+  {"rule": "D3", "change": "A large headline says how many shipments need action."},
+  {"rule": 6, "change": "Only the delayed and customs shipments carry a badge; other statuses are plain text."},
+  {"rule": 1, "change": "Coloured left stripes are gone from rows and alerts."},
+  {"rule": 16, "change": "\"Mark resolved\" became \"Mark new ETA as confirmed\" and \"Mark papers as received\"."},
+  {"rule": "U4", "change": "Results appear in the problem box and route timeline instead of a disappearing toast."},
+  {"rule": "U5", "change": "Marking a problem handled or logging driver contact can now be undone."}
+]

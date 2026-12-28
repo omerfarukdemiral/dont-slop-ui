@@ -1,22 +1,35 @@
 <!doctype html>
+<!--
+TASK
+A host at the door, guests in front of them, finds the booking and seats it, or seats a walk-in.
+Seat a booking: tap Seat in its row (1 step). Seat a walk-in: Add walk-in, party size, Seat (3 steps).
+Questions, in order: who needs me now, where do they sit, is that table free, what must I know about them.
+
+DIRECTION
+World: a dim dining room, the wooden floor plan at the host stand, elm leaves (olmo is Italian for elm).
+Type: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", sans-serif, at two extremes: 56 px and 18 px.
+Colour: elm green #1d4336, night green #112c23, pale leaf #f1f5ec, candle yellow #f4c93c for late only.
+Signature: the floor plan. Every chair is drawn, and chairs fill up with the size of the party.
+
+KEPT FROM THE OLD SCREEN
+Green room, Avenir, yellow late row, floor plan with filled chairs, dark screen for a dim doorway.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4336">
 <title>Olmo: tonight's bookings</title>
-<!-- Purpose: the host finds the arriving party, seats them, or adds a walk-in. -->
 <style>
 :root{
-  --room:#1d4336; --floor:#16352a; --hover:#234c3d; --sel:#2a5645; --fill:#38695a; --line:#33594a; --edge:#82a493;
-  --text:#f1f5ec; --soft:#bfd2c6; --ink:#12291f; --seated:#9fbfae;
-  --late:#f4c93c; --late-hover:#ffdd6b; --alert:#ffbda8; --alert-ink:#4a1206;
-  --heading:28px; --body:18px; --small:15px; /* the only three sizes */
-  --gutter:36px;
+  --room:#1d4336; --floor:#112c23; --lift:#2b5847; --tint:#336350; --tint-up:#41715c; --line:#30594a; --edge:#82a493;
+  --text:#f1f5ec; --soft:#c5d7cc; --ink:#12291f;
+  --late:#f4c93c; --late-tint:#dbb12a; --alert:#ffbda8; --alert-ink:#4a1206;
+  --small:15px; --body:18px; --head:24px; --big:56px;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:var(--fill) var(--room)}
+html{-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:var(--tint) var(--floor)}
 body{margin:0;background:var(--room);color:var(--text);
   font:500 var(--body)/1.35 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   font-variant-numeric:tabular-nums;touch-action:manipulation}
@@ -26,184 +39,247 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--text);outline-offset:3px}
 svg{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Buttons */
-.btn{min-height:48px;padding:0 20px;border-radius:8px;border:2px solid transparent;background:var(--fill);font-weight:600;white-space:nowrap}
-.btn:hover{background:#447a69}
+/* Buttons: soft tint by default, one filled button per view */
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:8px;background:var(--tint);font-weight:600;white-space:nowrap;transition:background-color .15s}
+.btn:hover{background:var(--tint-up)}
+.btn:active{transform:translateY(1px)}
 .btn.main{background:var(--text);color:var(--ink)}
 .btn.main:hover{background:#fff}
-.btn:disabled{opacity:.5;cursor:default}
+.btn:disabled,.btn:disabled:hover{background:var(--room);color:var(--soft);cursor:default;transform:none}
 
-/* Header */
-.top{display:flex;align-items:center;gap:32px;padding:20px var(--gutter)}
-.top h1,.clock{font-size:var(--heading);font-weight:700;line-height:1.1}
-.top .count{color:var(--soft)}
-.clock{margin-left:auto}
+/* Two full-height surfaces: the book and the floor */
+.wrap{display:grid;grid-template-columns:44fr 56fr;min-height:100vh;min-height:100dvh}
+.book{padding:24px 36px;min-width:0}
 
-.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(400px,1fr);gap:40px;padding:0 var(--gutter) 96px;align-items:start}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.top h1,.clock{display:inline-block;font-size:var(--head);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.clock{margin-left:12px;font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:var(--small);color:var(--soft)}
 
-/* List. Rows reach 16px past the text so names stay on the page's left line. */
-.group h2,.side h2{font-size:var(--body);font-weight:600;color:var(--soft);line-height:24px}
-.group h2{padding-bottom:8px}
-.group + .group h2{padding-top:24px}
-.row{position:relative;display:grid;align-items:center;column-gap:12px;margin:0 -16px;padding:8px 16px;min-height:64px;
-  border-top:1px solid var(--line);
-  grid-template-columns:84px minmax(0,1fr) auto 20px;
-  grid-template-areas:"time name act go" "time meta act go" "time note note note"}
-.time{grid-area:time;font-weight:600;line-height:1.2}
-.time small{display:block;font-size:var(--small);white-space:nowrap}
-.name{grid-area:name;min-width:0;background:none;border:0;padding:0;text-align:left;font-weight:600;overflow-wrap:anywhere}
+/* Bookings */
+.group h2{font-size:var(--small);font-weight:600;color:var(--soft);padding:12px 0 6px}
+.row{position:relative;display:grid;align-items:center;column-gap:14px;margin:0 -12px;padding:7px 12px;min-height:60px;
+  border-top:1px solid var(--line);transition:background-color .15s;
+  grid-template-columns:84px minmax(0,1fr) auto;
+  grid-template-areas:"time name act" "time meta act" "time note act"}
+.time{grid-area:time;font-size:var(--head);font-weight:600;line-height:1.15}
+.time small{display:block;font-size:var(--small);font-weight:600;white-space:nowrap}
+.name{grid-area:name;min-width:0;background:none;border:0;padding:0;text-align:left;font-size:var(--head);font-weight:600;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
 .name::after{content:"";position:absolute;inset:0;border-radius:8px}
 .name:focus-visible{outline:0}
 .name:focus-visible::after{outline:3px solid var(--text);outline-offset:-3px}
-.meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:0 12px;font-size:var(--small);color:var(--soft)}
-.note{grid-area:note;display:flex;align-items:flex-start;gap:8px;width:fit-content;margin-top:4px;font-size:var(--small);overflow-wrap:anywhere}
-.note svg{width:20px;height:20px;flex:none}
-/* Kept as a filled badge: missing an allergy is dangerous. */
-.note.allergy{background:var(--alert);color:var(--alert-ink);font-weight:600;padding:4px 8px;border-radius:4px}
+.meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:0 14px;color:var(--soft)}
+.note{grid-area:note;display:flex;align-items:flex-start;gap:7px;width:fit-content;margin-top:2px;font-size:var(--small);overflow-wrap:anywhere}
+.note svg{width:18px;height:18px;flex:none;margin-top:1px}
+.note.allergy{background:var(--alert);color:var(--alert-ink);font-weight:600;padding:2px 10px 2px 7px;border-radius:8px}
 .act{grid-area:act;position:relative;z-index:1}
-.state{color:var(--soft);font-size:var(--small);white-space:nowrap}
-.act:has(.state){pointer-events:none}
-.go{grid-area:go;width:20px;height:20px;color:var(--soft)}
-.row:hover{background:var(--hover)}
-.row.sel{background:var(--sel)}
-.row.sel,.row.late{border-radius:8px;border-color:transparent}
-.row.sel + .row,.row.late + .row{border-color:transparent}
-.row.late{background:var(--late);color:var(--ink)}
-.row.late:hover{background:var(--late-hover)}
-.row.late .meta,.row.late .go{color:var(--ink)}
+.act .btn{min-width:84px}
+.state{display:block;color:var(--soft);font-size:var(--small);text-align:right;pointer-events:none}
+.row:hover{background:#244e3f}
+.row.sel{background:var(--lift);border-radius:8px;border-color:transparent}
+.row.sel .btn{background:var(--tint-up)}
+.row.sel .btn:hover{background:#4b7d67}
+.row.sel + .row{border-color:transparent}
+.row.late{background:var(--late);color:var(--ink);border-radius:8px;border-color:transparent}
+.row.late:hover{background:#f8d668}
+.row.late + .row.late{margin-top:4px}
+/* Two late rows are both yellow, so the chosen one gets the same inner ring as its table */
+.row.late.sel:not(:only-child){box-shadow:inset 0 0 0 3px var(--ink)}
+.row.late .meta{color:var(--ink)}
 .row.late .btn{background:var(--ink);color:var(--text)}
-.row.late .btn:hover{background:var(--room)}
+.row.late .btn:hover{background:#234336}
 .row.late .name:focus-visible::after{outline-color:var(--ink)}
-.row.done .time,.row.done .name{color:var(--soft);font-weight:500}
-@media (min-width:1200px){
-  .row{grid-template-columns:84px minmax(0,1fr) 80px 116px 88px 20px;
-    grid-template-areas:"time name party table act go" "time note party table act go"}
-  .row:not(:has(.note)){grid-template-areas:"time name party table act go"}
+.row.done .time,.row.done .name{font-weight:500;color:var(--soft)}
+.none{padding:12px 0;color:var(--soft)}
+.note span{text-wrap:balance}
+.at{display:none}
+@media (min-width:1000px) and (min-height:880px){.row{min-height:68px}}
+
+@media (min-width:1400px){
+  .row{grid-template-columns:84px minmax(0,1fr) 74px 74px 84px;
+    grid-template-areas:"time name party table act" "time note note note act"}
+  .row:not(:has(.note)){grid-template-areas:"time name party table act"}
   .meta{display:contents}
-  .party{grid-area:party}
-  .tbl{grid-area:table}
-  .party,.tbl{font-size:var(--small);color:var(--soft)}
+  .party{grid-area:party;color:var(--soft)}
+  .tbl{grid-area:table;color:var(--soft)}
   .row.late .party,.row.late .tbl{color:var(--ink)}
-  .act .btn{width:88px;padding:0}
 }
 
-/* Floor */
-@media (min-width:1000px) and (min-height:780px){.side{position:sticky;top:20px}}
-.side-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-bottom:12px}
-.side h2:focus{outline:0}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto;font-size:var(--small);color:var(--soft)}
-.key span{display:flex;align-items:center;gap:8px}
-.key i{width:14px;height:14px;border-radius:4px;border:2px solid var(--edge)}
-.key .k-free{border-style:dashed}
-.key .k-late{background:var(--late);border-color:var(--late)}
-.key .k-in{background:var(--seated);border-color:var(--seated)}
+/* Floor side */
+.side{background:var(--floor);min-width:0}
 .close{display:none}
-.plan{position:relative;aspect-ratio:640/410;background:var(--floor);border-radius:8px;margin-bottom:36px;container-type:inline-size}
-.door{position:absolute;left:23%;width:17%;bottom:0;height:3px;background:var(--edge)}
-.door span{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:var(--small);color:var(--soft)}
-.t{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:8px;color:var(--text)}
+
+/* The party in hand: the one large thing on the screen */
+.panel{display:flex;flex-direction:column;min-height:272px;padding:24px 40px;background:var(--lift);transition:background-color .15s}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 24px}
+.panel h3,.who p{font-size:var(--big);font-weight:600;line-height:1.05;letter-spacing:-.03em}
+.panel h3{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.who p{white-space:nowrap}
+.panel h3:focus{outline:0}
+.panel .sub{margin-top:8px;font-size:var(--head);line-height:32px}
+.panel .sub b{display:block}
+.panel .sub b{font-weight:700}
+.panel .note{margin-top:10px;font-size:var(--body)}
+.panel .note svg{width:20px;height:20px;margin-top:2px}
+.panel .btn:not(.main){background:var(--tint-up)}
+.panel .btn:not(.main):hover{background:#4b7d67}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:auto;padding-top:18px}
+.actions .btn{min-height:56px}
+.actions .main{min-width:210px}
+.panel .actions .sub{flex:1 1 220px;margin:0 0 0 8px;font-size:var(--body);line-height:1.35}
+.panel.late{background:var(--late);color:var(--ink)}
+.panel.late :focus-visible{outline-color:var(--ink)}
+.panel.late .btn.main{background:var(--ink);color:var(--text)}
+.panel.late .btn.main:hover{background:#234336}
+.panel.late .btn.main:disabled{background:var(--late-tint);color:var(--ink)}
+.panel.late .btn:not(.main){background:var(--late-tint)}
+.panel.late .btn:not(.main):hover{background:#cda31d}
+
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.sizes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;border:0;padding:0;margin:0;min-width:0}
+.sizes legend,.fields label{padding:0;font-size:var(--small);line-height:20px}
+.sizes legend{margin-bottom:6px}
+.sizes .btn{padding:0;min-width:0}
+.panel .sizes .btn[aria-pressed=true]{background:var(--text);color:var(--ink)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fields label{min-width:0;white-space:nowrap}
+.fields input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:0;border-radius:8px;background:var(--floor);color:var(--text);font-size:var(--body)}
+@media (min-width:1280px){.form{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}}
+
+/* Floor plan */
+.room{padding:24px 40px;max-width:max(560px,calc((100vh - 358px)*1.42 + 80px))}
+.plan{position:relative;aspect-ratio:640/450;border:2px solid var(--line);border-radius:8px;background:#163529}
+.door{position:absolute;left:23%;width:17%;bottom:-2px;height:2px;background:var(--floor)}
+.door span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:var(--small);color:var(--soft);line-height:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;font-size:var(--small);color:var(--soft)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:14px;height:14px;border-radius:4px;border:2px solid var(--edge);background:var(--lift)}
+.key .k-free{border-style:dashed;background:none}
+.key .k-late{background:var(--late);border-color:var(--late)}
+.key .k-in{background:var(--text);border-color:var(--text)}
+.t{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:8px}
 .t svg{width:100%;height:auto;overflow:visible}
-.t .top-s{fill:transparent;stroke:var(--edge);stroke-width:2.5}
+.t .top-s{fill:transparent;stroke:var(--edge);stroke-width:2.5;transition:fill .15s}
 .t .ch{fill:none;stroke:var(--edge);stroke-width:2}
-.t .label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:600;white-space:nowrap}
-.t .s{font-size:var(--small)}
-@container (max-width:530px){.t .s{display:none}} /* no room; tapping the table shows it */
+.t text{fill:var(--text);text-anchor:middle;font-weight:600}
+.t .n{font-size:22px}
+.t .s{font-size:14px}
 .t.free .top-s{stroke-dasharray:5 5}
-.t.free .ch{stroke:var(--line)}
-.t.booked .top-s{fill:var(--hover)}
+.t.free .ch{stroke:#4f7664}
+.t.booked .top-s{fill:var(--lift)}
+.t.booked .ch.on{fill:var(--edge)}
 .t.late .top-s{fill:var(--late);stroke:var(--late)}
-.t.late .ch.on{stroke:var(--late)}
-.t.in .top-s{fill:var(--seated);stroke:var(--seated)}
-.t.in .ch.on{fill:var(--seated);stroke:var(--seated)}
-.t.late,.t.in{color:var(--ink)}
+.t.late .ch.on{fill:var(--late);stroke:var(--late)}
+.t.in .top-s{fill:var(--text);stroke:var(--text)}
+.t.in .ch.on{fill:var(--text);stroke:var(--text)}
+.t.late text,.t.in text{fill:var(--ink)}
 .t:hover:not(:disabled) .top-s{stroke:var(--text)}
 .t .ring{fill:none;stroke:none}
 .t.sel .ring{stroke:var(--text);stroke-width:3}
 .t.sel.in .ring,.t.sel.late .ring{stroke:var(--ink)}
-.t:disabled{opacity:.3;cursor:default}
-.t.can .top-s{fill:var(--fill);stroke:var(--text);stroke-dasharray:none}
+.t:disabled{opacity:.35;cursor:default}
+.t.can .top-s{fill:var(--tint-up);stroke:var(--text);stroke-dasharray:none}
 .t.pick .top-s{fill:var(--text)}
-.t.pick{color:var(--ink)}
-.t.just .ch.on{animation:sit .28s ease-out backwards;animation-delay:calc(var(--i)*70ms)}
+.t.pick text{fill:var(--ink)}
+.t.just .ch.on{animation:sit .2s ease-out backwards;animation-delay:calc(var(--i)*50ms)}
 @keyframes sit{from{opacity:0;transform:translateY(-9px)}}
 
-/* Panel under the floor */
-.panel h3{font-size:var(--heading);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
-.panel h3:focus{outline:0}
-.panel .sub{margin-top:4px;color:var(--soft)}
-.panel .sub.warn{color:var(--late);font-weight:600}
-.panel .note{margin-top:12px;font-size:var(--body)}
-.panel .note svg{margin-top:2px}
-.fit{margin-top:12px;min-height:28px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-.actions .main{flex:1 1 auto}
-.sizes{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;border:0;padding:0;margin:12px 0 0;min-width:0}
-.sizes legend{padding:0;margin-bottom:4px;font-size:var(--small);color:var(--soft)}
-.sizes .btn{padding:0;min-width:0}
-/* Outlined, so the seat button stays the only filled one */
-.sizes [aria-pressed=true]{border-color:var(--text)}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.fields label{font-size:var(--small);color:var(--soft);min-width:0}
-/* Borders kept on the two inputs: they mark where to tap */
-.fields input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--floor);color:var(--text);font-size:var(--body)}
+.bar,.strip{display:none}
 
-.bar{display:none}
-.toast{position:fixed;z-index:30;left:var(--gutter);bottom:24px;display:flex;align-items:center;gap:20px;max-width:calc(100vw - 72px);
-  padding:8px 8px 8px 20px;border-radius:8px;background:var(--text);color:var(--ink);font-weight:600;overflow-wrap:anywhere}
-.toast[hidden]{display:none}
-.toast .btn{background:var(--ink);color:var(--text)}
-.toast .btn:hover{background:var(--room)}
+@media (min-width:1000px) and (min-height:880px){
+  .stick{position:sticky;top:0}
+}
+@media (min-width:1000px) and (max-width:1279px){
+  :root{--big:44px}
+  .book{padding-left:28px;padding-right:28px}
+  .panel,.room{padding-left:24px;padding-right:24px}
+  .t .s{font-size:16px} /* the plan is drawn smaller here */
+}
 
-/* Portrait tablets and phones: the floor opens over the list */
+/* Tablets in portrait and phones: the floor opens over the list */
 @media (max-width:999px){
-  :root{--gutter:20px}
-  .wrap{display:block;padding-bottom:180px}
-  .top{padding-top:16px;padding-bottom:16px;gap:24px}
+  :root{--big:40px}
+  .wrap{display:block}
+  .book{padding:16px 32px calc(160px + env(safe-area-inset-bottom))}
   .top .btn{display:none}
-  .side{display:none;position:fixed;inset:0;z-index:20;background:var(--room);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fill) var(--room);
-    padding:12px max(var(--gutter),calc(50vw - 330px)) calc(24px + env(safe-area-inset-bottom))}
+  .top>div{display:grid;grid-template-columns:1fr auto;width:100%}
+  .facts{grid-column:1/-1;justify-content:space-between}
+
+  /* The next party to deal with leads the list */
+  .row.lead{grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:16px 12px 12px;
+    grid-template-areas:"name name" "time meta" "note note" "act act"}
+  .row.lead .name{font-size:var(--big);line-height:1.05;letter-spacing:-.03em}
+  .row.lead .time{display:flex;align-items:baseline;gap:8px;align-self:baseline}
+  .row.lead .meta{align-self:baseline;justify-content:flex-end}
+  .row.lead .at{display:inline}
+  .row.lead .act{margin-top:8px}
+  .row.lead .act .btn{width:100%;min-height:56px}
+
+  .side{display:none;position:fixed;inset:0;z-index:20;overflow:auto}
   .side.open{display:block}
-  .close{display:block;margin-left:auto}
-  .key{order:1;width:100%;margin:0}
-  .bar{display:flex;gap:12px;position:fixed;z-index:10;left:0;right:0;bottom:0;padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom));background:var(--floor)}
-  .bar .btn{flex:1;min-height:56px;padding:0 8px}
-  .toast{right:var(--gutter);max-width:none;justify-content:space-between;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .stick{display:flex;flex-direction:column;min-height:100%;max-width:720px;margin:0 auto}
+  .close{display:block;align-self:flex-end;margin:12px 20px 0}
+  .room{order:1;width:100%;max-width:none;margin:0;padding:12px 20px 16px}
+  .panel{order:2;flex:1;min-height:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));border-radius:8px 8px 0 0}
+  .actions .main{flex:1 1 100%}
+  .actions .btn:not(.main){flex:1 1 auto}
+  .panel .actions .sub{order:-1;flex:1 1 100%;margin:0}
+
+  .bar{display:flex;gap:10px;position:fixed;z-index:10;left:0;right:0;bottom:0;padding:12px 32px calc(12px + env(safe-area-inset-bottom));background:var(--floor)}
+  .bar .btn{flex:1;min-height:56px}
+  .strip:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:16px;position:fixed;z-index:11;left:0;right:0;
+    bottom:calc(80px + env(safe-area-inset-bottom));padding:8px 32px;background:var(--text);color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+  .strip .btn{background:var(--ink);color:var(--text)}
 }
 @media (max-width:600px){
-  :root{--gutter:16px}
-  .top{display:grid;grid-template-columns:1fr auto;gap:4px 16px}
-  .clock{grid-column:2;grid-row:1}
-  .top .count{grid-column:1/-1}
-  .act .btn{padding:0 12px}
-  .sizes{grid-template-columns:repeat(4,1fr)}
+  .book{padding:12px 20px calc(160px + env(safe-area-inset-bottom))}
+  .bar,.strip:not([hidden]){padding-left:20px;padding-right:20px}
+  /* Notes run under the button, so the allergy stays on one line */
+  .row{column-gap:10px;grid-template-columns:80px minmax(0,1fr) auto;
+    grid-template-areas:"time name act" "time meta act" ". note note"}
+  .panel .sub{font-size:var(--body);line-height:1.35}
+  .act .btn{min-width:68px;padding:0 14px}
+  .room{padding:12px 14px 14px}
+  .key{gap:4px 14px}
+  .sizes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* Table numbers stay readable on a small plan. Times move to the panel, but late is still written. */
+  .t .n{font-size:32px}
+  .t .n.two{transform:translateY(10px)}
+  .t .s{display:none}
+  .t.late .n.two{transform:none}
+  .t.late .s{display:block;font-size:26px;transform:translateY(4px)}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="top" id="top">
-  <h1>Olmo</h1>
-  <p class="clock" id="clock"></p>
-  <p class="day">Monday 28 December</p>
-  <p class="count" id="count"></p>
-  <button class="btn" data-do="walkin" data-k="walkin">Add walk-in</button>
-</header>
-
 <div class="wrap">
-  <main id="list" aria-label="Tonight's bookings"></main>
-  <aside class="side" id="side" aria-label="Floor plan">
-    <div class="side-head">
-      <h2 tabindex="-1" data-k="floor-title">Floor plan</h2>
-      <div class="key">
-        <span><i class="k-free"></i>Free</span><span><i></i>Booked</span>
-        <span><i class="k-late"></i>Late</span><span><i class="k-in"></i>Seated</span>
+  <div class="book" id="book">
+    <header class="top">
+      <div>
+        <h1>Olmo</h1>
+        <span class="clock" id="clock"></span>
+        <p class="facts"><span>Monday 28 December</span><span id="count"></span></p>
       </div>
-      <button class="btn close" data-do="close">Close</button>
+      <button class="btn" data-do="walkin" data-k="walkin">Add walk-in</button>
+    </header>
+    <main id="list" aria-label="Tonight's bookings"></main>
+  </div>
+  <aside class="side" id="side" aria-label="Floor plan">
+    <div class="stick">
+      <button class="btn close" data-do="close">Close floor plan</button>
+      <div class="panel" id="panel"></div>
+      <div class="room">
+        <div class="plan" id="plan"></div>
+        <div class="key">
+          <span><i class="k-free"></i>Free</span><span><i></i>Booked</span>
+          <span><i class="k-late"></i>Late</span><span><i class="k-in"></i>Seated</span>
+        </div>
+      </div>
     </div>
-    <div class="plan" id="plan"></div>
-    <div class="panel" id="panel"></div>
   </aside>
 </div>
 
@@ -212,7 +288,8 @@ svg{display:block}
   <button class="btn main" data-do="walkin" data-k="walkin-bar">Add walk-in</button>
 </nav>
 
-<div class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button class="btn" data-do="undo">Undo</button></div>
+<div class="strip" id="strip" hidden><span id="strip-text"></span><button class="btn" data-do="undo">Undo</button></div>
+<p class="sr" id="say" role="status"></p>
 
 <script>
 (() => {
@@ -252,7 +329,8 @@ let bookings = [
 
 /* mode: idle | booking | table | move | walkin */
 let ui = { mode: 'booking', id: 3 };
-let previous = null, toastTimer, justSeated = null, returnTo = null;
+let last = null;   // the latest change: { before, id, undo }
+let stripTimer, justSeated = null, returnTo = null;
 const wide = matchMedia('(min-width:1000px)');
 
 const find = id => bookings.find(b => b.id === id);
@@ -277,56 +355,56 @@ function picking() {
   return null;
 }
 
-/* One icon set: 24px grid, 2px stroke, current colour. */
 const ICON = {
   allergy: '<path d="M12 3 2.5 20h19z"/><path d="M12 9.5v5M12 17.2v.3"/>',
   birthday: '<path d="M4 21v-8h16v8zM4 17c2.7 2 5.3-2 8 0s5.3-2 8 0M12 13V8M12 5V3.5"/>',
-  access: '<circle cx="10" cy="4" r="1.5"/><path d="M10 8v6h6l3 6M10 10.5h5M7.5 11.5a5 5 0 1 0 7 6.5"/>',
-  open: '<path d="m9 6 6 6-6 6"/>'
+  access: '<circle cx="10" cy="4" r="1.5"/><path d="M10 8v6h6l3 6M10 10.5h5M7.5 11.5a5 5 0 1 0 7 6.5"/>'
 };
-const icon = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const note = b => !b.note ? '' : `<span class="note ${b.kind || ''}">${ICON[b.kind] ? icon(b.kind) : ''}<span>${esc(b.note)}</span></span>`;
+const note = b => !b.note ? '' : `<span class="note ${b.kind || ''}">${ICON[b.kind] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[b.kind]}</svg>` : ''}<span>${esc(b.note)}</span></span>`;
 
 /* ---------- Render ---------- */
-function row(b) {
+function row(b, lead) {
   const late = isLate(b), wait = lateBy(b);
   const inUse = b.status === 'due' && seatedAt(b.table);
   const under = late ? `${wait} min late` : b.status === 'due' && wait >= 0 ? 'Due now' : '';
   const act = b.status === 'due'
-    ? `<button class="btn" data-do="seat" data-id="${b.id}" data-k="s${b.id}" aria-label="Seat ${esc(b.name)}">Seat</button>`
+    ? `<button class="btn" data-do="seat" data-id="${b.id}" data-k="s${b.id}" aria-label="Seat ${lead && !inUse ? `at table ${b.table}, ` : ''}${esc(b.name)}">Seat${lead && !inUse ? `<span class="at"> at table ${b.table}</span>` : ''}</button>`
     : `<span class="state">${b.status === 'in' ? 'In at ' + hm(b.since) : b.status === 'left' ? 'Left' : 'No-show'}</span>`;
   const sel = (ui.mode === 'booking' || ui.mode === 'move') && ui.id === b.id;
-  return `<li class="row ${late ? 'late' : ''} ${sel ? 'sel' : ''} ${b.status !== 'due' ? 'done' : ''}">
+  return `<li class="row ${late ? 'late' : ''} ${lead ? 'lead' : ''} ${sel ? 'sel' : ''} ${b.status !== 'due' ? 'done' : ''}">
     <span class="time">${hm(b.time)}${under ? `<small>${under}</small>` : ''}</span>
-    <button class="name" data-do="select" data-id="${b.id}" data-k="r${b.id}">${esc(b.name)}</button>
+    <button class="name" data-do="select" data-id="${b.id}" data-k="r${b.id}" ${sel ? 'aria-current="true"' : ''}>${esc(b.name)}</button>
     <span class="meta"><span class="party">${guests(b.size)}</span><span class="tbl">Table ${b.table}${inUse ? ', in use' : ''}</span></span>
-    ${note(b)}<span class="act">${act}</span>${icon('open', 'go')}</li>`;
+    ${note(b)}<span class="act">${act}</span></li>`;
 }
 function renderList() {
   const by = f => bookings.filter(f).sort((a, b) => a.time - b.time || a.id - b.id);
-  /* Sorted by time, so a late party is always at the top of Arriving. */
-  $('list').innerHTML = [
-    ['Arriving', by(b => b.status === 'due')],
-    ['Seated', by(b => b.status === 'in')],
-    ['Finished', by(b => b.status === 'left' || b.status === 'noshow')]
-  ].filter(g => g[1].length).map(([h, r]) => `<section class="group"><h2>${h}</h2><ul>${r.map(row).join('')}</ul></section>`).join('');
+  const lateOnes = by(isLate), arriving = by(b => b.status === 'due' && !isLate(b));
+  const lead = lateOnes[0] || arriving[0];
+  /* The late rows say "20 min late" themselves, so their heading is for screen readers only. */
+  $('list').innerHTML = (lead ? '' : '<p class="none">No more arrivals tonight.</p>') + [
+    ['Late', lateOnes, 'sr'],
+    ['Arriving', arriving, ''],
+    ['Seated', by(b => b.status === 'in'), ''],
+    ['Finished', by(b => b.status === 'left' || b.status === 'noshow'), '']
+  ].filter(g => g[1].length).map(([h, r, c]) => `<section class="group"><h2 class="${c}">${h}</h2><ul>${r.map(b => row(b, b === lead)).join('')}</ul></section>`).join('');
   const sum = s => bookings.filter(b => b.status === s).reduce((n, b) => n + b.size, 0);
   $('count').textContent = `${sum('in')} of ${SEATS} seats taken, ${sum('due')} to come`;
   $('clock').textContent = hm(now());
 }
 
 function tableSvg(t, fill, line2) {
-  const round = t.seats === 2, W = t.seats <= 4 ? 104 : t.seats === 6 ? 150 : 196, H = 104;
-  const w = round ? 74 : W - 26, h = round ? 74 : 62, cx = W / 2, cy = H / 2, ch = [];
+  const round = t.seats === 2, W = round ? 104 : t.seats === 4 ? 104 : t.seats === 6 ? 150 : 196, H = 104;
+  const w = round ? 66 : W - 26, h = round ? 66 : 62, cx = W / 2, cy = H / 2, ch = [];
   const chair = (x, y, cw, hh) => ch.push(`<rect class="ch ${ch.length < fill ? 'on' : ''}" style="--i:${ch.length}" x="${x}" y="${y}" width="${cw}" height="${hh}" rx="4"/>`);
-  if (round) { chair(cx - 51, cy - 12, 9, 24); chair(cx + 42, cy - 12, 9, 24); }
+  if (round) { chair(cx - 47, cy - 12, 9, 24); chair(cx + 38, cy - 12, 9, 24); }
   else for (let i = 0; i < t.seats / 2; i++) {
     const x = cx - w / 2 + w * (i + .5) / (t.seats / 2) - 12;
     chair(x, cy - h / 2 - 14, 24, 9); chair(x, cy + h / 2 + 5, 24, 9);
   }
   const box = (p, c) => `<rect class="${c}" x="${cx - w / 2 - p}" y="${cy - h / 2 - p}" width="${w + 2 * p}" height="${h + 2 * p}" rx="${round ? w / 2 + p : 9 + p}"/>`;
-  return { W, svg: `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ch.join('')}${box(0, 'top-s')}${box(-4, 'ring')}</svg>
-    <span class="label" aria-hidden="true"><span>${t.n}</span>${line2 ? `<span class="s">${line2}</span>` : ''}</span>` };
+  return { W, svg: `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ch.join('')}${box(0, 'top-s')}${box(-5, 'ring')}
+    <text class="n ${line2 ? 'two' : ''}" x="${cx}" y="${line2 ? cy + 1 : cy + 9}">${t.n}</text>${line2 ? `<text class="s" x="${cx}" y="${cy + 18}">${line2}</text>` : ''}</svg>` };
 }
 function renderPlan() {
   const opts = picking();
@@ -334,7 +412,7 @@ function renderPlan() {
     const b = seatedAt(t.n) || nextAt(t.n), opt = opts && opts.find(o => o.n === t.n);
     let cls = 'free', line = '', say = 'free';
     if (b && b.status === 'in') { cls = 'in'; line = Math.max(0, now() - b.since) + ' min'; say = `${b.name}, ${guests(b.size)}, seated ${hm(b.since)}`; }
-    else if (b && isLate(b)) { cls = 'late'; line = lateBy(b) + ' late'; say = `${b.name}, ${guests(b.size)}, ${lateBy(b)} minutes late`; }
+    else if (b && isLate(b)) { cls = 'late'; line = 'Late'; say = `${b.name}, ${guests(b.size)}, ${lateBy(b)} minutes late`; }
     else if (b) { cls = 'booked'; line = hm(b.time); say = `${b.name}, ${guests(b.size)}, booked ${hm(b.time)}`; }
     let fill = b ? b.size : 0;
     if (opt) {
@@ -353,40 +431,47 @@ function renderPlan() {
 const button = (act, label, main, extra = '') => `<button class="btn ${main ? 'main' : ''}" data-do="${act}" data-k="p-${act}" ${extra}>${label}</button>`;
 function renderPanel() {
   const head = s => `<h3 tabindex="-1" id="ptitle">${s}</h3>`;
-  const sub = (s, warn) => `<p class="sub ${warn ? 'warn' : ''}">${s}</p>`;
-  const actions = s => `<div class="actions">${s}</div>`;
+  const sub = s => `<p class="sub">${s}</p>`;
+  const actions = s => s ? `<div class="actions">${s}</div>` : '';
+  const party = ui.mode === 'booking' || ui.mode === 'move' ? find(ui.id) : null;
   let h = '';
   if (ui.mode === 'booking') {
-    const b = find(ui.id), id = `data-id="${b.id}"`;
-    h = head(esc(b.name)) + sub(`${hm(b.time)}, ${guests(b.size)}, table ${b.table}`);
-    if (isLate(b)) h += sub(`${lateBy(b)} min late`, true);
-    h += note(b);
-    if (b.status === 'due') h += actions(button('seat', `Seat at table ${b.table}`, true, id) + button('move', 'Change table', false, id) + (isLate(b) ? button('noshow', 'Mark no-show', false, id) : ''));
-    else if (b.status === 'in') h += actions(button('left', `Clear table ${b.table}`, true, id) + button('move', 'Change table', false, id));
-    else if (b.status === 'noshow') h += sub('No-show') + actions(button('restore', 'Restore booking', false, id));
-    else h += sub('Left, table cleared');
+    const b = party, id = `data-id="${b.id}"`;
+    const undo = last && last.id === b.id ? button('undo', last.undo) : '';
+    /* Who and where, at the same size: the two things the host says out loud. */
+    h = b.status === 'due' || b.status === 'in' ? `<div class="who">${head(esc(b.name))}<p>Table ${b.table}</p></div>` : head(esc(b.name));
+    if (b.status === 'due') {
+      h += sub(`${isLate(b) ? `<b>${lateBy(b)} minutes late</b>` : ''}Booked ${hm(b.time)}, ${guests(b.size)}`) + note(b)
+        + actions(button('seat', `Seat at table ${b.table}`, true, id) + button('move', 'Change table', false, id)
+          + (isLate(b) ? button('noshow', 'Mark no-show', false, id) : '') + undo);
+    } else if (b.status === 'in') {
+      h += sub(`${b.walkin ? 'Seated' : `Booked ${hm(b.time)}, seated`} ${hm(b.since)}, ${guests(b.size)}`) + note(b)
+        + actions(button('left', `Clear table ${b.table}`, true, id) + button('move', 'Change table', false, id) + undo);
+    } else if (b.status === 'noshow') {
+      h += sub(`No-show, table ${b.table} released`) + note(b) + actions(undo || button('restore', 'Put back on the list', false, id));
+    } else h += sub(`Left, table ${b.table} cleared`) + actions(undo);
   } else if (ui.mode === 'table') {
     const t = TABLES.find(t => t.n === ui.table);
-    h = head('Table ' + t.n) + sub(`Seats ${t.seats}, free for the rest of tonight`) + actions(button('walkin-here', 'Add walk-in here', true));
+    h = head('Table ' + t.n) + sub(`Seats ${t.seats}, free for the rest of tonight`) + actions(button('walkin-here', 'Seat a walk-in here', true));
   } else if (ui.mode === 'move') {
-    const b = find(ui.id), ok = picking().length;
-    const inUse = ui.seat && seatedAt(b.table);
-    h = head(`Choose a table for ${esc(b.name)}`)
-      + sub(inUse ? `Table ${b.table} is still in use.${ok ? '' : ` Nothing else seats ${b.size} right now.`}`
-        : ok ? guests(b.size) : `No other table seats ${b.size} at that time.`, inUse || !ok)
+    const b = party, ok = picking().length, inUse = ui.seat && seatedAt(b.table);
+    h = head(esc(b.name))
+      + sub(inUse ? `<b>Table ${b.table} is still in use.</b> ${ok ? 'Choose a lit table.' : `Nothing else seats ${b.size} right now.`}`
+        : ok ? `${guests(b.size)}, now at table ${b.table}. Choose a lit table.` : `<b>No other table seats ${b.size} at that time.</b>`)
       + note(b)
       + actions(button('confirm-move', ui.table ? `${ui.seat ? 'Seat at' : 'Move to'} table ${ui.table}` : 'No table free', true, ui.table ? '' : 'disabled') + button('cancel', 'Cancel'));
   } else if (ui.mode === 'walkin') {
-    const opts = picking(), o = opts.find(o => o.n === ui.table);
+    const o = picking().find(o => o.n === ui.table);
     const biggest = Math.max(0, ...options(1, now()).map(o => o.seats));
     h = head('Walk-in')
-      + `<fieldset class="sizes"><legend>Party size</legend>${[1,2,3,4,5,6,7,8].map(n => `<button class="btn" data-do="size" data-n="${n}" data-k="z${n}" aria-pressed="${ui.size === n}">${n}</button>`).join('')}</fieldset>`
-      + `<div class="fields"><label>Name (optional)<input id="w-name" data-k="w-name" autocomplete="off" maxlength="40" value="${esc(ui.name)}"></label>
-         <label>Note (optional)<input id="w-note" data-k="w-note" autocomplete="off" maxlength="60" value="${esc(ui.note)}"></label></div>`
-      + `<div class="fit">${o ? sub(`Table ${o.n} seats ${o.seats}, ${o.next ? 'needed back at ' + hm(o.next.time) : 'free all night'}`)
-        : sub(biggest ? `No table for ${ui.size} right now. The largest free table seats ${biggest}.` : 'Every table is taken or booked within the hour.', true)}</div>`
-      + actions(button('confirm-walkin', o ? `Seat ${ui.size} at table ${o.n}` : 'No table free', true, o ? '' : 'disabled') + button('cancel', 'Cancel'));
-  }
+      + `<div class="form"><fieldset class="sizes"><legend>Party size</legend>${[1,2,3,4,5,6,7,8].map(n => `<button class="btn" data-do="size" data-n="${n}" data-k="z${n}" aria-pressed="${ui.size === n}">${n}</button>`).join('')}</fieldset>
+         <div class="fields"><label>Name (optional)<input id="w-name" data-k="w-name" autocomplete="off" maxlength="40" value="${esc(ui.name)}"></label>
+         <label>Note (optional)<input id="w-note" data-k="w-note" autocomplete="off" maxlength="60" value="${esc(ui.note)}"></label></div></div>`
+      + actions(button('confirm-walkin', o ? `Seat ${ui.size} at table ${o.n}` : 'No table free', true, o ? '' : 'disabled') + button('cancel', 'Cancel')
+        + sub(o ? `Seats ${o.seats}, ${o.next ? 'needed back at ' + hm(o.next.time) : 'free all night'}`
+          : biggest ? `<b>No table for ${ui.size} right now.</b> The largest free table seats ${biggest}.` : '<b>Every table is taken or booked within the hour.</b>'));
+  } else h = head('Floor plan') + sub('Choose a table to see who sits there.');
+  $('panel').className = 'panel' + (party && isLate(party) ? ' late' : '');
   $('panel').innerHTML = h;
 }
 
@@ -398,17 +483,16 @@ function render(focus) {
   justSeated = null;
   if (k) {
     const el = k === 'title' ? $('ptitle') : document.querySelector(`[data-k="${k}"]`);
-    /* In the narrow sheet the panel sits below the plan, so bring its title into view. */
-    if (el) el.focus({ preventScroll: wide.matches || k !== 'title' });
+    if (el) el.focus({ preventScroll: true });
   }
 }
 
 /* ---------- Sheet, for narrow screens ---------- */
-const behind = v => ['top', 'list', 'bar'].forEach(i => $(i).inert = v);
+const behind = v => ['book', 'bar'].forEach(i => $(i).inert = v);
 function openSheet() {
   if (wide.matches || $('side').classList.contains('open')) return;
   returnTo = document.activeElement && document.activeElement.dataset.k;
-  $('toast').hidden = true; /* it would cover the sheet's buttons */
+  $('strip').hidden = true; /* it would cover the sheet's buttons */
   $('side').classList.add('open'); $('side').scrollTop = 0; behind(true);
   document.documentElement.style.overflow = 'hidden';
 }
@@ -420,12 +504,14 @@ function closeSheet() {
 }
 wide.addEventListener('change', () => { closeSheet(); render(); });
 
-/* ---------- Changes, each with undo ---------- */
-function change(message, fn) {
-  previous = JSON.stringify(bookings);
+/* ---------- Changes, each with undo ----------
+   Wide: Undo sits with the party's other buttons. Narrow: a strip above the bar, and in the party's sheet. */
+function change(b, message, undo, fn) {
+  const before = JSON.stringify(bookings);
   fn();
-  $('toast').hidden = false; $('toast-text').textContent = message;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 12000);
+  last = { before, id: b.id, undo };
+  $('strip').hidden = false; $('strip-text').textContent = message; $('say').textContent = message;
+  clearTimeout(stripTimer); stripTimer = setTimeout(() => $('strip').hidden = true, 12000);
 }
 function finish(id) {
   ui = { mode: 'booking', id };
@@ -433,13 +519,14 @@ function finish(id) {
   render('r' + id);
 }
 function seat(b, table) {
-  change(`${b.name} seated at table ${table}`, () => Object.assign(b, { status: 'in', table, since: now() }));
+  change(b, `${b.name} seated at table ${table}`, 'Undo seating', () => Object.assign(b, { status: 'in', table, since: now() }));
   justSeated = b.id; finish(b.id);
 }
 function startWalkin(table) {
   const t = TABLES.find(t => t.n === table);
+  const back = ui.mode === 'booking' ? ui.id : ui.back;
   openSheet();
-  ui = { mode: 'walkin', size: t ? Math.min(2, t.seats) : 2, name: '', note: '', table: table || null, chosen: !!table };
+  ui = { mode: 'walkin', size: t ? Math.min(2, t.seats) : 2, name: '', note: '', table: table || null, chosen: !!table, back };
   render('title');
 }
 
@@ -454,11 +541,11 @@ const actions = {
   'confirm-move'() {
     const b = find(ui.id), n = ui.table;
     if (ui.seat) return seat(b, n);
-    change(`${b.name} moved to table ${n}`, () => b.table = n); finish(b.id);
+    change(b, `${b.name} moved to table ${n}`, 'Undo move', () => b.table = n); finish(b.id);
   },
-  noshow(d) { const b = find(+d.id); change(`${b.name} marked as a no-show, table ${b.table} released`, () => b.status = 'noshow'); finish(b.id); },
-  restore(d) { const b = find(+d.id); change(`${b.name} is back on the list`, () => b.status = 'due'); finish(b.id); },
-  left(d) { const b = find(+d.id); change(`Table ${b.table} cleared`, () => b.status = 'left'); finish(b.id); },
+  noshow(d) { const b = find(+d.id); change(b, `${b.name} marked as a no-show, table ${b.table} released`, 'Undo no-show', () => b.status = 'noshow'); finish(b.id); },
+  restore(d) { const b = find(+d.id); change(b, `${b.name} is back on the list`, 'Undo', () => b.status = 'due'); finish(b.id); },
+  left(d) { const b = find(+d.id); change(b, `Table ${b.table} cleared`, 'Undo clearing', () => b.status = 'left'); finish(b.id); },
   table(d) {
     const n = +d.n;
     if (picking()) { ui.table = n; ui.chosen = true; return render(); }
@@ -471,24 +558,26 @@ const actions = {
   size(d) { ui.size = +d.n; if (!ui.chosen) ui.table = null; render(); },
   'confirm-walkin'() {
     const text = ui.note.trim(), id = Math.max(...bookings.map(b => b.id)) + 1;
-    const b = { id, time: now(), since: now(), name: ui.name.trim() || 'Walk-in', size: ui.size, table: ui.table, status: 'in', note: text, kind: /allerg/i.test(text) ? 'allergy' : '' };
-    change(`${b.name}, ${guests(b.size)}, seated at table ${b.table}`, () => bookings.push(b));
+    const b = { id, time: now(), since: now(), name: ui.name.trim() || 'Walk-in', size: ui.size, table: ui.table, status: 'in', walkin: true, note: text, kind: /allerg/i.test(text) ? 'allergy' : '' };
+    change(b, `${b.name}, ${guests(b.size)}, seated at table ${b.table}`, 'Undo seating', () => bookings.push(b));
     justSeated = id; finish(id);
   },
   cancel() {
-    ui = ui.mode === 'move' ? { mode: 'booking', id: ui.id } : { mode: 'idle' };
-    const was = ui.mode === 'idle' && closeSheet();
-    render(was ? returnTo : ui.mode === 'idle' ? 'walkin' : 'title');
+    if (ui.mode === 'move') { ui = { mode: 'booking', id: ui.id }; return render('title'); }
+    const was = closeSheet();
+    ui = wide.matches && ui.back && find(ui.back) ? { mode: 'booking', id: ui.back } : { mode: 'idle' };
+    render(was ? returnTo : 'walkin');
   },
-  floor() { openSheet(); ui = { mode: 'idle' }; render('floor-title'); },
+  floor() { openSheet(); ui = { mode: 'idle' }; render('title'); },
   close() { closeSheet(); ui = { mode: 'idle' }; render(returnTo); },
   undo() {
-    if (!previous) return;
-    bookings = JSON.parse(previous); previous = null;
-    $('toast').hidden = true;
+    if (!last) return;
+    const id = last.id;
+    bookings = JSON.parse(last.before); last = null;
+    $('strip').hidden = true; $('say').textContent = 'Change undone';
     closeSheet();
-    ui = find(ui.id) ? { mode: 'booking', id: ui.id } : { mode: 'idle' };
-    render(ui.id ? 'r' + ui.id : 'walkin');
+    ui = find(id) ? { mode: 'booking', id } : { mode: 'idle' };
+    render(find(id) ? 'r' + id : wide.matches ? 'walkin' : 'walkin-bar');
   }
 };
 document.addEventListener('click', e => {

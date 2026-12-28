@@ -15,18 +15,21 @@ const results = json('experiments/results.json');
 const enFindings = json('site/findings.json');
 const sizes = json('site/media/sizes.json');
 const tr = json('site/tr.json');
-const rulesOf = file => {
-  const rules = [...read(file).matchAll(/^### (\d+)\. (.+)$/gm)].map(m => ({ n: +m[1], name: m[2] }));
-  if (rules.length !== 30) throw new Error(`expected 30 rules in ${file}, found ${rules.length}`);
-  return rules;
+// Reads the steps (I1, U1, D1...) and the 30 rules out of the skill, so the site cannot drift from it.
+const partsOf = file => {
+  const md = read(file), steps = [...md.matchAll(/^### ([IUD]?\d+)\. (.+)$/gm)].map(m => ({ n: m[1], name: m[2] }));
+  const parts = { I: [], U: [], D: [], R: [] };
+  for (const s of steps) parts[/^[IUD]/.test(s.n) ? s.n[0] : 'R'].push(s);
+  if (parts.I.length !== 3 || parts.U.length !== 8 || parts.D.length !== 8 || parts.R.length !== 30) throw new Error('unexpected step count in ' + file);
+  return parts;
 };
-const enChanges = id => json(`experiments/pages/${id}/changes.json`);
+const enChanges = id => json(`experiments/pages-rework/${id}/changes.json`);
 const content = {
-  en: { briefs: enBriefs, findings: enFindings, rules: rulesOf('skills/dont-slop-ui/SKILL.md'), changes: enChanges },
+  en: { briefs: enBriefs, findings: enFindings, parts: partsOf('skills/dont-slop-ui/SKILL.md'), changes: enChanges },
   tr: {
     briefs: enBriefs.map(b => ({ ...b, ...tr.briefs[b.id] })),
-    findings: { ...enFindings, ...tr.findings, rows: enFindings.rows.map(([k]) => [k, tr.findings.rows[k]]) },
-    rules: rulesOf('tr/SKILL.md'),
+    findings: { ...enFindings, ...tr.findings, rows: enFindings.rows.map(([k]) => [k, tr.findings.rows[k]]), columns: enFindings.columns.map((c, i) => [c[0], c[1], tr.findings.columns[i]]) },
+    parts: partsOf('tr/dont-slop-ui/SKILL.md'),
     changes: id => {
       const list = enChanges(id);
       if (list.length !== tr.changes[id].length) throw new Error(`tr.json: ${id} needs ${list.length} changes`);
@@ -36,11 +39,12 @@ const content = {
 };
 
 const site = lang => {
-const t = text[lang], { briefs, findings, rules, changes } = content[lang];
-const install = t.install(SITE, t.skill);
+const t = text[lang], { briefs, findings, parts, changes } = content[lang];
+const install = `mkdir -p ~/.claude/skills/dont-slop-ui && curl -fsSL ${SITE}/${t.skill} -o ~/.claude/skills/dont-slop-ui/SKILL.md`;
+const npx = `npx skills add ${REPO.replace('https://github.com/', '')}${t.base}`;
 const homePath = t.base || '/';
 
-const page = ({ title, description, path, body }) => `<!doctype html>
+const page = ({ title, description, path, body, og = t.og }) => `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
@@ -54,7 +58,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${t.base + path || '/'}">
-<meta property="og:image" content="${SITE}/media/${t.og}">
+<meta property="og:image" content="${SITE}/media/${og}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -63,75 +67,71 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <script src="/app.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header><a href="${homePath}">dont-slop-ui</a>${['examples', 'results', 'rules'].map((id, i) => `<a href="${homePath}#${id}">${t.nav[i]}</a>`).join('')}<a class="lang" href="${text[t.other.lang].base + path || '/'}" lang="${t.other.lang}" hreflang="${t.other.lang}">${t.other.label}</a></header>
+<nav class="nav" aria-label="${t.menu}"><a class="home" href="${homePath}">dont-slop-ui</a>${Object.entries(t.nav).map(([id, label]) => `<a${id === 'examples' ? ' class="keep"' : ''} href="${homePath}#${id}">${label}</a>`).join('')}<a class="lang" href="${text[t.other.lang].base + path || '/'}" lang="${t.other.lang}" hreflang="${t.other.lang}" aria-label="${t.other.name}">${t.other.label}</a></nav>
 <main>
 ${body}
 </main>
 <footer>
 <p>${t.credit}</p>
-<p><a href="/SKILL.md">${t.links[0]}</a>, <a href="/SKILL.tr.md">${t.links[1]}</a>${REPO && `, <a href="${REPO}">${t.links[2]}</a>`}</p>
+<nav><a href="/SKILL.md">${t.links[0]}</a><a href="/SKILL.tr.md">${t.links[1]}</a>${REPO && `<a href="${REPO}">${t.links[2]}</a>`}</nav>
+<div class="word" aria-hidden="true">dont-slop-ui</div>
 </footer>
-</div>
 </body>
 </html>
 `;
 
-const video = (b, lazy = true) => `<video src="/media/${b.id}/wipe${t.video}.mp4" poster="/media/${b.id}/poster${t.video}.webp" width="1600" height="900" muted loop playsinline preload="${lazy ? 'none' : 'metadata'}" aria-label="${esc(t.videoLabel(b.screen))}"></video>`;
+const rail = (id, label, body) => `<section class="rail cut"${id && ` id="${id}"`}><div class="label">${label}</div><div class="in">${body}</div></section>`;
+const icons = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="c" d="M7 7V4.5A1.5 1.5 0 0 1 8.500 3h7A1.500 1.500 0 0 1 17 4.500v7a1.500 1.500 0 0 1-1.500 1.500H13M4.500 7h7A1.500 1.500 0 0 1 13 8.500v7a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3 15.500v-7A1.500 1.500 0 0 1 4.500 7Z"/><path class="k" d="m4 10.500 4 4 8-9"/></svg>';
+// lines: [tab, sign, text, note]. One entry shows no tabs.
+const copyBox = (id, label, lines) => `<div class="term" id="${id}">${lines.length > 1 ? `<div class="tabs" role="tablist" aria-label="${label}">${lines.map(([tab], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${tab}</button>`).join('')}</div>` : ''}
+${lines.map(([, sign, value, note], i) => `<div class="panel"${lines.length > 1 ? ` role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"` : ''}${i ? ' hidden' : ''}><div class="line-in"><code><i aria-hidden="true">${sign}</i><span>${esc(value)}</span></code><button class="copy" type="button" aria-label="${t.copy}" title="${t.copy}">${icons}</button></div>${note ? `<small>${note}</small>` : ''}</div>`).join('')}<span class="said" role="status" data-copied="${t.copied}" data-failed="${t.copyFailed}"></span></div>`;
+// A film opens on the page before the skill, a card rests on the page after it.
+const video = (b, { film, eager } = {}) => `<video src="/media/${b.id}/morph.mp4" poster="/media/${b.id}/${film ? 'before-desktop' : 'morph'}.webp" width="1920" height="1200" muted loop playsinline preload="${eager ? 'auto' : 'none'}"${film ? '' : ' data-start="6.2"'} aria-label="${esc(t.filmLabel(b.screen))}"></video>`;
 const hero = briefs.find(b => b.id === findings.hero);
-const shot = (kind, which) => `<img draggable="false" class="${which}" src="/media/${hero.id}/${which}-${kind === 'd' ? 'desktop' : 'mobile'}.webp" alt="${esc(t.shotAlt(hero.screen, kind === 'm', which === 'after'))}">`;
 
 const total = (arm, which, key) => briefs.reduce((n, b) => n + (results[arm][b.id][which][key] || 0), 0);
-const decimal = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const avg = (arm, which, key) => decimal.format(total(arm, which, key) / briefs.length);
-const facts = (arm, which) => t.of(total(arm, which, 'facts'), total(arm, which, 'factsTotal'));
-const row = (label, f) => `<tr><th scope="row">${label}</th>${['haiku', 'opus'].flatMap(a => ['before', 'after'].map(w => `<td>${f(a, w)}</td>`)).join('')}</tr>`;
+const cells = f => findings.columns.map(([arm, which]) => `<td>${f(arm, which)}</td>`).join('');
 const points = list => `<ul>${list.map(([h, p]) => `<li><h3>${esc(h)}</h3>${esc(p)}</li>`).join('')}</ul>`;
+const shot = (name, title, note) => `<figure class="rise"><div class="shot"><img src="/media/identity/${name}.webp" width="1440" height="900" loading="lazy" alt="${esc(note ? `${title}. ${note}` : title)}"></div><figcaption><b>${title}</b>${note || ''}</figcaption></figure>`;
 
 const home = `
-<div class="hero">
-<div><h1>${t.h1}</h1>
-<p>${t.lead}</p></div>
-<div><div class="install"><code id="cmd">${esc(install)}</code><button class="btn" type="button" data-copy="#cmd" data-copied="${t.copied}" data-failed="${t.copyFailed}">${t.copy}</button></div>
-<small>${t.installNote}</small></div>
-</div>
-<div class="compare">
-<div class="shot d">${shot('d', 'before')}${shot('d', 'after')}<i></i></div>
-<div class="shot m">${shot('m', 'before')}${shot('m', 'after')}<i></i></div>
-</div>
-<label class="range"><span>${t.before}</span><input type="range" min="0" max="100" value="50" aria-label="${t.slider}"><span>${t.after}</span></label>
+<h1 class="name"><span>${t.name[0]}</span> <span class="line">${t.name[1]}</span></h1>
+<div class="intro"><p class="lead">${t.lead}</p>${copyBox('install', t.install, [['npx', '$', npx, t.npxNote], ['curl', '$', install, t.curlNote]])}</div>
+<section class="film cut"><div class="frame">${video(hero, { film: true, eager: true })}</div>
+<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol></section>
 
-<section id="examples"><h2>${t.examples}</h2>
-<p>${t.examplesNote}</p>
-<ul class="examples">${briefs.map(b => `<li><a href="${t.base}/examples/${b.id}">${video(b)}<h3>${esc(b.screen)}</h3><small>${esc(b.sector)}</small></a></li>`).join('\n')}</ul></section>
+${rail('skill', t.nav.skill, `<h2>${t.skillTitle}</h2>
+<ul class="parts">${Object.entries(t.parts).map(([k, [name, note]]) => `<li class="rise"><div><h2>${name}</h2><p>${note}</p></div><ol class="steps${k === 'R' ? ' many' : ''}">${parts[k].map(s => `<li><span>${s.n}</span>${esc(s.name)}</li>`).join('')}</ol></li>`).join('')}</ul>`)}
 
-<section id="results"><h2>${t.results}</h2>
-<p>${t.resultsNote}</p>
-<table><thead><tr><th></th>${t.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
-${findings.rows.map(([k, label]) => row(label, (a, w) => avg(a, w, k))).join('\n')}
-${row(t.facts, facts)}
+${rail('identity', t.nav.identity, `<h2>${t.identityTitle}</h2><p>${t.identityNote}</p>
+<h3>${t.without}</h3><div class="trio">${[1, 2, 3].map(n => shot(`none-${n}`, t.run(n))).join('')}</div>
+<h3>${t.withId}</h3><div class="trio big">${Object.entries(t.people).map(([id, [name, note]]) => shot(id, name, note)).join('')}</div>
+<h3>${t.identityHow}</h3><p>${t.identityHowNote}</p>${copyBox('prompt', t.identityHow, [['', '&gt;', t.identityPrompt]])}`)}
+
+${rail('examples', t.nav.examples, `<h2>${t.examples}</h2><p>${findings.examplesNote}</p>
+<ul class="examples">${briefs.map(b => `<li class="rise"><a href="${t.base}/examples/${b.id}"><div class="shot">${video(b)}</div><div class="cap"><h3>${esc(b.screen)}</h3><span>${esc(b.sector)}</span></div></a></li>`).join('\n')}</ul>`)}
+
+${rail('results', t.nav.results, `<h2>${t.results}</h2><p>${findings.resultsNote}</p>
+<table><thead><tr><th></th>${findings.columns.map(c => `<th>${c[2]}</th>`).join('')}</tr></thead><tbody>
+${findings.rows.map(([k, label]) => `<tr><th scope="row">${label}</th>${cells((a, w) => avg(a, w, k))}</tr>`).join('\n')}
+<tr><th scope="row">${findings.factsLabel}</th>${cells((a, w) => t.of(total(a, w, 'facts'), total(a, w, 'factsTotal')))}</tr>
 </tbody></table>
-<div class="two">
-<div><h2>${t.pros}</h2>${points(findings.pros)}</div>
-<div><h2>${t.cons}</h2>${points(findings.cons)}</div>
-</div>
-<p class="note small">${esc(findings.method)}</p></section>
-
-<section id="rules"><h2>${t.rules}</h2>
-<p>${t.rulesNote}</p>
-<ol class="rules">${rules.map(r => `<li><span>${r.n}</span>${esc(r.name)}</li>`).join('')}</ol></section>`;
+<div class="two"><div><h2>${t.pros}</h2>${points(findings.pros)}</div><div><h2>${t.cons}</h2>${points(findings.cons)}</div></div>
+<h3>${t.method}</h3><p class="note" style="margin-top:12px">${esc(findings.method)}</p>`)}`;
 
 const example = (b, i) => {
   const next = briefs[(i + 1) % briefs.length];
   const img = (which, device) => { const [iw, ih] = sizes[b.id][`${which}-${device}`]; return `<figure><figcaption>${t[which]}</figcaption><img src="/media/${b.id}/${which}-${device}-full.webp" width="${iw}" height="${ih}" loading="lazy" alt="${t.fullAlt(device === 'mobile', which === 'after')}"></figure>`; };
   return `
-<div class="top"><h1>${esc(b.screen)}</h1><div class="player">${video(b, false)}</div></div>
-<section><h2>${t.changed}</h2>
-<ul class="changes">${changes(b.id).map(c => `<li><span>${t.rule(c.rule)}</span>${esc(c.change)}</li>`).join('')}</ul></section>
-<section><h2>${t.desktop}</h2><div class="pair">${img('before', 'desktop')}${img('after', 'desktop')}</div></section>
-<section><h2>${t.mobile}</h2><div class="pair phone">${img('before', 'mobile')}${img('after', 'mobile')}</div></section>
-<section><h2>${t.brief}</h2><p class="note">${esc(b.brief)}</p>${t.briefNote && `<p class="note small">${t.briefNote}</p>`}</section>
-<nav class="next" aria-label="${t.navLabel}"><a href="${homePath}#examples">${t.all}</a><a href="${t.base}/examples/${next.id}">${esc(t.next(next.screen))}</a></nav>`;
+<h1 class="name sub"><span>${esc(b.screen)}</span></h1>
+<div class="player film"><div class="frame">${video(b, { film: true, eager: true })}</div><ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol></div>
+${rail('', t.changed, `<ul class="changes">${changes(b.id).map(c => `<li><span>${t.step(String(c.rule))}</span>${esc(c.change)}</li>`).join('')}</ul>`)}
+${rail('', t.desktop, `<div class="pair">${img('before', 'desktop')}${img('after', 'desktop')}</div>`)}
+${rail('', t.mobile, `<div class="pair phone">${img('before', 'mobile')}${img('after', 'mobile')}</div>`)}
+${rail('', t.brief, `<p style="margin:0">${esc(b.brief)}</p>${t.briefNote && `<p class="note" style="margin-top:12px">${t.briefNote}</p>`}`)}
+<div class="next cut"><a class="btn" href="${homePath}#examples">${t.all}</a><a class="btn main" href="${t.base}/examples/${next.id}">${esc(t.next(next.screen))}</a></div>`;
 };
 
 const out = join(dist, t.base);
@@ -146,7 +146,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 for (const f of ['style.css', 'app.js', 'icon.svg', 'fonts', 'media']) cpSync(join(root, 'site', f), join(dist, f), { recursive: true });
 cpSync(join(root, 'skills/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.md'));
-cpSync(join(root, 'tr/SKILL.md'), join(dist, 'SKILL.tr.md'));
+cpSync(join(root, 'tr/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.tr.md'));
 const paths = Object.keys(text).flatMap(site);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p => `<url><loc>${SITE}${p}</loc></url>`).join('')}</urlset>\n`);

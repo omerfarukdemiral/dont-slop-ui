@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!--
+  Purpose: the visitor picks a free hour with Pip and books it.
+  Main task: 1. pick a tag  2. name and email  3. book. Everything on one screen at desktop.
+
+  Direction (from IDENTITY.md)
+  World: a fruit stall. A rail with price tags hanging off it, a starburst price sign, the counter where you pay.
+  Type: Futura Condensed ExtraBold (fallback Impact) for display, Avenir Next 600 for text. Sizes: 176, 60, 26, 18.
+  Colour: ground #FF5FA2, ink #1B0B2E, brand #FFE14A, support #FF6B1A (price) and #00A86B (book).
+  Signature: every free slot is a price tag on the rail. Pick one and it lands on the counter.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book an hour with Pip Okoro, £90</title>
+<style>
+/* local() only reads installed fonts, nothing is downloaded */
+@font-face {
+  font-family: "Stall";
+  src: local("Futura-CondensedExtraBold"), local("Futura Condensed ExtraBold"), local("Impact");
+}
+:root {
+  --pink: #FF5FA2; --ink: #1B0B2E; --yellow: #FFE14A; --green: #00A86B; --orange: #FF6B1A;
+  --display: 176px; --heading: 60px; --title: 26px; --body: 18px;
+  --pad: 64px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--pink); color: var(--ink);
+  font: 600 var(--body)/1.3 "Avenir Next", Avenir, sans-serif;
+}
+h1, h2, h3, .loud {
+  font-family: "Stall", Impact, sans-serif; font-weight: 400;
+  text-transform: uppercase; line-height: 1;
+}
+button, input { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Hero */
+.hero { position: relative; padding-top: 24px; padding-bottom: 22px; }
+.who { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; min-height: 36px; }
+.who .loud { font-size: var(--title); }
+h1 { font-size: var(--display); line-height: .86; letter-spacing: -.01em; margin: 16px 0 14px -4px; }
+h1 span { display: block; white-space: nowrap; }
+.bag ul { list-style: none; padding: 0; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.bag li { display: flex; gap: 8px; }
+.bag svg { flex: none; width: 18px; height: 18px; margin-top: 3px; }
+.burst {
+  position: absolute; right: var(--pad); top: 20px; width: 440px; height: 440px;
+  display: grid; place-content: center; text-align: center; transform: rotate(4deg);
+}
+.burst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.burst p { position: relative; }
+.burst .amount { font-size: var(--display); line-height: .86; letter-spacing: -.01em; }
+.burst .per { font-size: var(--title); margin-top: 4px; }
+.cut { fill: var(--fill); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Rail with tags */
+.stall { position: relative; padding-bottom: 24px; }
+.stall::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; background: var(--ink); }
+.stall .wrap { position: relative; display: grid; grid-template-columns: 280px 2fr 2fr 1fr; gap: 0 32px; }
+.stall h2 { font-size: var(--heading); line-height: .95; padding-top: 80px; }
+.stall h2 span { display: block; white-space: nowrap; }
+.day h3 {
+  height: 52px; line-height: 52px; font-size: var(--title); color: var(--yellow); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tags { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+.tag {
+  --fill: var(--yellow);
+  position: relative; display: block; height: 172px; padding-top: 58px; text-align: center; cursor: pointer;
+  transform: rotate(var(--tilt)); transform-origin: 50% 0; transition: transform .16s ease-out;
+}
+.tag input { position: absolute; inset: 22px 0 0; width: 100%; height: calc(100% - 22px); opacity: 0; cursor: inherit; }
+.tag svg { position: absolute; left: 0; top: 22px; width: 100%; height: calc(100% - 22px); overflow: visible; }
+.tag .cut { transition: fill .16s; }
+.tag::before { /* string */
+  content: ""; position: absolute; z-index: 1; left: 50%; top: -2px; width: 4px; height: 42px; margin-left: -2px; background: var(--ink);
+}
+.tag::after { /* hole */
+  content: ""; position: absolute; left: 50%; top: 34px; width: 16px; height: 16px; margin-left: -8px;
+  border: 4px solid var(--ink); border-radius: 50%; background: var(--pink);
+}
+.tag b, .tag i { position: relative; display: block; font-style: normal; pointer-events: none; }
+.tag b { font-size: var(--heading); font-variant-numeric: tabular-nums; }
+.tag i { margin-top: 2px; }
+.tag:hover { --fill: #fff; transform: rotate(calc(var(--tilt) * -1)); }
+.tag:active { transform: rotate(0); }
+.tag:has(:checked) { --fill: var(--ink); color: var(--yellow); transform: rotate(4deg); }
+.tag:has(:checked)::before { background: var(--ink); }
+.tag:has(:checked)::after { border-color: var(--yellow); }
+.tag:has(:focus-visible) { outline: 4px solid #fff; outline-offset: 2px; }
+.tag:has(:disabled) { cursor: default; transform: rotate(var(--tilt)); }
+.tag:has(:disabled:not(:checked)) { --fill: var(--pink); }
+.tag.gone b { text-decoration: line-through; text-decoration-thickness: 6px; }
+.none { grid-column: 2 / -1; padding-top: 80px; font-size: var(--title); }
+
+/* Counter */
+.counter { flex: 1 0 auto; background: var(--ink); color: #fff; padding: 24px 0 20px; }
+.row { display: grid; grid-template-columns: 280px 1fr 1fr 340px; gap: 0 28px; min-height: 134px; align-items: start; }
+.picked {
+  --fill: transparent;
+  position: relative; height: 84px; padding: 0 16px 0 56px; display: flex; flex-direction: column; justify-content: center;
+}
+.picked svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.picked .cut { stroke: #fff; stroke-dasharray: 10 8; }
+.picked::after {
+  content: ""; position: absolute; left: 24px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  border: 4px solid #fff; border-radius: 50%;
+}
+.picked p { position: relative; }
+.picked .loud { font-size: var(--title); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.picked.on { --fill: var(--yellow); color: var(--ink); transform: rotate(-2deg); }
+.picked.on .cut { stroke: var(--yellow); stroke-dasharray: none; }
+.picked.on::after { border-color: var(--ink); background: var(--ink); }
+.picked.drop { animation: drop .2s ease-out; }
+@keyframes drop { from { transform: translateY(-20px) rotate(4deg); } }
+.msg { min-height: 24px; margin-top: 4px; color: var(--pink); }
+.slotcol .msg { margin-top: 12px; }
+.field label { display: block; height: 26px; }
+.field input {
+  display: block; width: 100%; height: 52px; padding: 0 12px;
+  background: #fff; color: var(--ink); border: 4px solid #fff; outline: 0;
+}
+.field input:focus { border-color: var(--orange); box-shadow: 0 0 0 4px var(--yellow); }
+.field input[aria-invalid="true"] { border-color: var(--pink); }
+.go {
+  width: 100%; height: 52px; border: 0; background: var(--green); color: var(--ink);
+  font-size: var(--title); transition: background .16s;
+}
+.pay .go { margin-top: 26px; }
+.go:hover { background: #fff; }
+.go:active { background: var(--yellow); }
+.go[aria-disabled="true"] { background: #fff; cursor: progress; }
+.pay p { margin-top: 8px; }
+button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; }
+.done { grid-template-columns: 280px 1fr 340px; }
+.done h2 { font-size: var(--heading); color: var(--yellow); outline: 0; }
+.done .what { overflow-wrap: anywhere; margin-top: 4px; }
+.acts { display: grid; gap: 12px; }
+.plain { height: 52px; width: 100%; border: 4px solid #fff; background: none; color: #fff; transition: background .16s, color .16s; }
+.plain:hover { background: #fff; color: var(--ink); }
+.next { display: none; }
+
+@media (max-width: 1380px) {
+  :root { --display: 150px; }
+  .burst { width: 380px; height: 380px; }
+}
+@media (max-width: 1240px) {
+  :root { --display: 13vw; --pad: 32px; }
+  .who { max-width: 58vw; }
+  .burst { width: 32vw; height: 32vw; }
+  .burst .amount { font-size: 12vw; }
+  .bag { max-width: 60vw; }
+  .stall { padding-top: 0; }
+  .stall::before { top: 80px; }
+  .stall .wrap { grid-template-columns: 2fr 2fr 1fr; gap: 0 20px; }
+  .stall h2 { grid-column: 1 / -1; height: 80px; padding: 8px 0 0; }
+  .stall h2 span { display: inline; }
+  .none { grid-column: 1 / -1; }
+  .row { grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+  .slotcol { order: 0; }
+  .pay { order: 1; }
+  .field { order: 2; }
+  .done .acts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1240px) and (min-width: 761px) {
+  /* tab order stays: tag, name, email, book */
+  .slotcol, .pay, .field { order: 0; }
+  .slotcol { grid-column: 1 / -1; max-width: 340px; }
+  .pay { grid-column: 1 / -1; }
+  .pay .go { margin-top: 0; }
+}
+@media (max-width: 960px) { :root { --heading: 48px; --title: 22px; } }
+@media (max-width: 760px) {
+  :root { --display: 19.5vw; --heading: 48px; --title: 24px; --pad: 16px; }
+  .hero { padding-top: 16px; padding-bottom: 20px; }
+  .who { max-width: none; }
+  h1 { margin: 16px 0 12px -2px; }
+  /* list on the left, price sign on the right */
+  .bag { max-width: none; padding-right: 172px; min-height: 164px; }
+  .bag ul { display: grid; gap: 8px; }
+  .burst { top: auto; bottom: 16px; right: 8px; width: 168px; height: 168px; }
+  .burst .amount { font-size: 64px; }
+  .burst .per { font-size: var(--body); margin-top: 0; }
+  .stall { padding-bottom: 32px; }
+  .stall::before { display: none; }
+  .stall .wrap { display: block; }
+  .stall h2 { height: auto; padding: 0 0 12px; }
+  .day h3 { background: var(--ink); margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); height: 44px; line-height: 44px; }
+  .day + .day { margin-top: 20px; }
+  .tags { grid-template-columns: 1fr 1fr; }
+  .tag { height: 148px; padding-top: 56px; }
+  .counter { padding: 28px 0 32px; }
+  .row, .done { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .slotcol, .pay, .field { order: 0; }
+  .picked { max-width: 320px; }
+  .pay .go { margin-top: 4px; height: 60px; }
+  .done { gap: 20px; }
+  .done .acts { grid-template-columns: 1fr; }
+  .next {
+    position: fixed; z-index: 5; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff;
+  }
+  .next .go { width: auto; padding: 0 20px; font-size: var(--title); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="who">
+    <p class="loud">Pip Okoro</p>
+    <p>Independent product consultant for small shops and first products</p>
+  </div>
+  <h1><span>One hour.</span> <span>No waffle.</span></h1>
+  <div class="bag">
+    <p>A video call with Pip. You go home with:</p>
+    <ul id="included"></ul>
+  </div>
+  <div class="burst" style="--fill: var(--orange)">
+    <svg viewBox="-100 -100 200 200" aria-hidden="true"><polygon class="cut" id="star" points=""/></svg>
+    <p class="loud amount">£90</p>
+    <p class="loud per">per hour</p>
+  </div>
+</header>
+
+<main style="display: contents">
+<form id="form" novalidate style="display: contents">
+  <section class="stall">
+    <div class="wrap" id="rail" role="radiogroup" aria-labelledby="pick" aria-describedby="slotmsg">
+      <h2 id="pick"><span>Pick a slot,</span> <span>love.</span></h2>
+    </div>
+  </section>
+
+  <section class="counter" id="counter" aria-label="Your booking">
+    <div class="wrap">
+      <div class="row" id="open">
+        <div class="slotcol">
+          <div class="picked" data-picked></div>
+          <p class="msg" id="slotmsg" role="status"></p>
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" aria-describedby="namemsg" required>
+          <p class="msg" id="namemsg"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="emailmsg" required>
+          <p class="msg" id="emailmsg"></p>
+        </div>
+        <div class="pay">
+          <button class="go loud" id="book" aria-describedby="cancelby">Book for £90</button>
+          <p id="cancelby" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="row done" id="done" hidden>
+        <div class="picked" data-picked></div>
+        <div>
+          <h2 id="donehead" tabindex="-1">Booked, love.</h2>
+          <p class="what" id="donetext"></p>
+        </div>
+        <div class="acts">
+          <button type="button" class="plain" id="ics">Add to calendar</button>
+          <button type="button" class="plain" id="cancel">Cancel booking</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</form>
+</main>
+
+<div class="next" id="next" hidden>
+  <p id="nexttext"></p>
+  <button type="button" class="go loud" id="nextgo">Add details</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Set taken: true on a slot to show it as gone.
+const SLOTS = [
+  { at: '2027-01-12T10:00', taken: false },
+  { at: '2027-01-12T14:00', taken: false },
+  { at: '2027-01-13T09:00', taken: false },
+  { at: '2027-01-13T16:00', taken: false },
+  { at: '2027-01-15T11:00', taken: false }
+];
+const INCLUDED = ['One question answered in depth', 'Written summary within 24 hours', 'One follow-up email'];
+
+// Replace with the real booking request. Reject the promise when it fails.
+const reserve = booking => new Promise(resolve => setTimeout(resolve, 600));
+
+// Times are handled as wall-clock time, so the visitor's device cannot shift them.
+const HOUR = 36e5;
+const ms = at => Date.parse(at + ':00Z');
+const day = t => {
+  const d = new Date(t);
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' +
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+};
+const time = t => new Date(t).toISOString().slice(11, 16);
+
+let slot = null, booked = false, busy = false, counterSeen = false;
+
+$('included').innerHTML = INCLUDED.map(t =>
+  `<li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M2 9l5 5 9-11"/></svg>${t}</li>`).join('');
+
+// Starburst with slightly uneven, hand-cut points
+$('star').setAttribute('points', Array.from({ length: 36 }, (_, i) => {
+  const r = i % 2 ? 80 + (i % 3) : 97 - (i % 5);
+  const a = i * Math.PI / 18;
+  return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1);
+}).join(' '));
+
+const CUTS = ['M36 2 L142 4 L174 34 L171 147 L4 148 L2 36 Z', 'M32 4 L146 2 L173 38 L174 148 L2 145 L5 33 Z'];
+const TILTS = [-3, 2, -2, 3, -2.5];
+
+function drawRail() {
+  const days = {};
+  SLOTS.forEach((s, i) => (days[s.at.slice(0, 10)] ||= []).push(i));
+  $('rail').querySelectorAll('.day, .none').forEach(n => n.remove());
+  if (SLOTS.every(s => s.taken)) {
+    $('rail').insertAdjacentHTML('beforeend', '<p class="none loud">All gone. Every slot is booked.</p>');
+    return;
+  }
+  $('rail').insertAdjacentHTML('beforeend', Object.values(days).map(list => {
+    const id = 'd' + list[0];
+    return `<div class="day" role="group" aria-labelledby="${id}"><h3 id="${id}">${day(ms(SLOTS[list[0]].at))}</h3>
+      <div class="tags" style="--n:${list.length}">${list.map(i => {
+        const t = ms(SLOTS[i].at), gone = SLOTS[i].taken;
+        return `<label class="tag${gone ? ' gone' : ''}" style="--tilt:${TILTS[i % 5]}deg">
+          <svg viewBox="0 0 176 150" preserveAspectRatio="none" aria-hidden="true"><path class="cut" d="${CUTS[i % 2]}"/></svg>
+          <input type="radio" name="slot" value="${i}" ${gone ? 'disabled' : ''}>
+          <b class="loud">${time(t)}</b><i>${gone ? 'Gone' : 'to ' + time(t + HOUR)}</i></label>`;
+      }).join('')}</div></div>`;
+  }).join(''));
+}
+
+function update(drop) {
+  const t = slot === null ? null : ms(SLOTS[slot].at);
+  document.querySelectorAll('[data-picked]').forEach(el => {
+    el.classList.toggle('on', t !== null);
+    el.innerHTML = '<svg viewBox="0 0 280 84" preserveAspectRatio="none" aria-hidden="true"><path class="cut" d="M30 3 L277 5 L275 81 L32 80 L3 54 L4 28 Z"/></svg>' +
+      (t === null ? '<p>Your tag goes here</p>' : `<p class="loud">${day(t)}</p><p>${time(t)} to ${time(t + HOUR)}</p>`);
+    if (drop) { el.classList.remove('drop'); void el.offsetWidth; el.classList.add('drop'); }
+  });
+  $('cancelby').textContent = t === null
+    ? 'Free cancellation until 24 hours before.'
+    : `Free cancellation until ${day(t - 24 * HOUR)}, ${time(t)}.`;
+  document.querySelectorAll('.tag input').forEach(r => {
+    const s = SLOTS[r.value], mine = +r.value === slot, start = ms(s.at);
+    r.checked = mine;
+    r.disabled = s.taken || booked || busy;
+    r.closest('.tag').querySelector('i').textContent =
+      s.taken ? 'Gone' : mine ? (booked ? 'Yours' : 'Picked') : 'to ' + time(start + HOUR);
+  });
+  $('open').hidden = booked;
+  $('done').hidden = !booked;
+  if (t !== null) $('nexttext').textContent = `${day(t)}, ${time(t)}`;
+  updateNext();
+}
+function updateNext() { $('next').hidden = slot === null || booked || counterSeen; }
+
+const checks = {
+  name: v => v ? '' : 'Pop your name in.',
+  email: v => !v ? 'Pop your email in.' : /^\S+@\S+\.\S+$/.test(v) ? '' : 'Use the form name@shop.com.'
+};
+function check(id) {
+  const error = checks[id]($(id).value.trim());
+  $(id + 'msg').textContent = error;
+  $(id).setAttribute('aria-invalid', String(!!error));
+  return !error;
+}
+for (const id of ['name', 'email']) {
+  $(id).addEventListener('blur', () => { if ($(id).value.trim()) check(id); });
+  $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') check(id); });
+}
+
+$('rail').addEventListener('change', e => {
+  slot = +e.target.value;
+  $('slotmsg').textContent = '';
+  update(true);
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy || booked) return;
+  const nameOk = check('name'), emailOk = check('email');
+  $('slotmsg').textContent = slot === null ? 'Pick a tag off the rail first.' : '';
+  if (slot === null) {
+    const first = document.querySelector('.tag input:not(:disabled)');
+    if (first) first.focus();
+    return;
+  }
+  if (!nameOk) return $('name').focus();
+  if (!emailOk) return $('email').focus();
+
+  const name = $('name').value.trim(), email = $('email').value.trim();
+  const lock = on => {
+    busy = on;
+    $('book').textContent = on ? 'Booking...' : 'Book for £90';
+    $('book').setAttribute('aria-disabled', String(on));
+    $('name').readOnly = $('email').readOnly = on;
+  };
+  lock(true); update();
+  try {
+    await reserve({ slot: SLOTS[slot].at, name, email });
+    booked = true;
+  } catch {
+    $('slotmsg').textContent = 'Not booked. Try again.';
+  }
+  lock(false); update();
+  if (booked) {
+    const t = ms(SLOTS[slot].at);
+    $('donetext').textContent = `One hour on video with Pip, £90. Your summary goes to ${email} within 24 hours of the call. Cancel free until ${day(t - 24 * HOUR)}, ${time(t)}.`;
+    $('donehead').focus();
+  }
+});
+
+$('cancel').addEventListener('click', () => {
+  booked = false; slot = null;
+  update();
+  $('slotmsg').textContent = 'Cancelled. Nothing to pay.';
+  document.querySelector('.tag input:not(:disabled)').focus();
+});
+
+$('ics').addEventListener('click', () => {
+  const stamp = t => new Date(t).toISOString().replace(/[-:]/g, '').slice(0, 15);
+  const t = ms(SLOTS[slot].at);
+  const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pip Okoro//Booking//EN', 'BEGIN:VEVENT',
+    'UID:' + stamp(t) + '@pip-okoro', 'DTSTAMP:' + stamp(Date.now()) + 'Z',
+    'DTSTART:' + stamp(t), 'DTEND:' + stamp(t + HOUR),
+    'SUMMARY:Video call with Pip Okoro', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
+  a.download = 'pip-okoro.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('ics').textContent = 'Calendar file saved';
+  setTimeout(() => { $('ics').textContent = 'Add to calendar'; }, 2500);
+});
+
+$('nextgo').addEventListener('click', () => $('name').focus());
+new IntersectionObserver(([entry]) => { counterSeen = entry.isIntersecting; updateNext(); },
+  { rootMargin: '0px 0px -120px 0px' }).observe($('counter'));
+
+drawRail();
+update();
+</script>
+</body>
+</html>

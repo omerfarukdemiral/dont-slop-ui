@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a class · Northside Strength</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #f4f3ef;
+  color: #1b1d22;
+  font-size: 16px;
+  line-height: 1.4;
+  min-width: 0;
+}
+button { font: inherit; }
+:focus-visible { outline: 3px solid #1c4fa3; outline-offset: 2px; }
+
+/* Top bar */
+.topbar { background: #1b1d22; color: #fff; }
+.topbar-inner {
+  max-width: 1120px; margin: 0 auto; padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { font-weight: 800; font-size: 18px; letter-spacing: .02em; }
+.brand span { color: #ff8a4c; }
+.topbar small { color: #c9ccd3; font-size: 13px; text-align: right; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.01em; }
+.lead { margin: 0 0 20px; color: #5f6470; }
+
+.panel { background: #fff; border: 1px solid #e2e0da; border-radius: 14px; }
+
+/* Week and day picker */
+.week { padding: 16px; }
+.week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.week-label { font-weight: 600; font-size: 15px; text-align: center; }
+.icon-btn {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px;
+  border: 1px solid #d6d4cc; background: #fff; color: #1b1d22;
+  font-size: 20px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-btn:hover:not(:disabled) { background: #f4f3ef; }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day {
+  min-width: 0; min-height: 64px; padding: 8px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid #e2e0da; border-radius: 12px; background: #fafaf7;
+  color: inherit; cursor: pointer;
+}
+.day:hover { border-color: #b9b6ac; }
+.day-wd { font-size: 12px; color: #5f6470; text-transform: uppercase; letter-spacing: .04em; }
+.day-num { font-size: 20px; font-weight: 700; }
+.day-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.day.has-booking .day-dot { background: #2f9e62; }
+.day[aria-pressed="true"] { background: #1b1d22; border-color: #1b1d22; color: #fff; }
+.day[aria-pressed="true"] .day-wd { color: #d6d9e0; }
+
+/* Session header */
+.session { margin-top: 24px; }
+.session-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+h2 { font-size: 20px; margin: 0; }
+h2:focus { outline: none; }
+.session-meta { color: #5f6470; font-size: 14px; }
+
+/* Class list */
+.list { overflow: hidden; }
+.cols {
+  --cols: 96px minmax(0, 1fr) 84px 130px 190px;
+}
+.col-head {
+  display: grid; grid-template-columns: var(--cols); gap: 16px;
+  padding: 12px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+  color: #5f6470; background: #faf9f6; border-bottom: 1px solid #e2e0da;
+}
+.classes { list-style: none; margin: 0; padding: 0; }
+.class {
+  position: relative;
+  display: grid; grid-template-columns: var(--cols);
+  grid-template-areas: "time main len places action";
+  gap: 16px; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid #ece9e2;
+}
+.class:last-child { border-bottom: 0; }
+.class::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: transparent;
+}
+.class.is-booked::before { background: #2f9e62; }
+.class.is-running { background: #f5f8fe; }
+.class.is-running::before { background: #1c4fa3; }
+.class.is-past { color: #7a7d84; }
+.class.is-past .c-coach { color: #7a7d84; }
+
+.c-time { grid-area: time; }
+.start { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.end { font-size: 13px; color: #5f6470; font-variant-numeric: tabular-nums; }
+.c-main { grid-area: main; min-width: 0; }
+.c-name { font-weight: 650; font-size: 16px; overflow-wrap: break-word; }
+.c-coach { font-size: 14px; color: #5f6470; }
+.c-len { grid-area: len; font-size: 15px; }
+.c-places { grid-area: places; font-size: 15px; font-variant-numeric: tabular-nums; }
+.c-action { grid-area: action; min-width: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 6px; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; line-height: 1.5;
+}
+.badge-booked { background: #e6f4ec; color: #17653e; }
+.badge-full { background: #fff1dc; color: #7a4700; }
+.badge-running { background: #e5eefc; color: #1c4fa3; }
+.badge-done { background: #eeeeec; color: #55585f; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #1c4fa3; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: pulse 1.6s ease-in-out infinite; }
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.btn {
+  width: 100%; min-height: 44px; padding: 10px 14px;
+  border-radius: 10px; border: 1px solid transparent;
+  font-weight: 650; font-size: 15px; cursor: pointer;
+}
+.btn-primary { background: #c2410c; color: #fff; }
+.btn-primary:hover { background: #a53609; }
+.btn-secondary { background: #fff; color: #1b1d22; border-color: #c9c6bd; }
+.btn-secondary:hover { background: #f4f3ef; }
+.state-text { display: block; text-align: center; font-size: 14px; color: #5f6470; }
+
+.places-none { color: #7a7d84; }
+
+.footnote { margin-top: 16px; font-size: 13px; color: #5f6470; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 20px;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px;
+  background: #1b1d22; color: #fff; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Narrow screens */
+@media (max-width: 720px) {
+  .topbar-inner { padding: 14px 16px; }
+  .topbar small { font-size: 12px; }
+  main { padding: 18px 16px 48px; }
+  h1 { font-size: 24px; }
+  .week { padding: 12px; }
+  .days { gap: 5px; }
+  .day { min-height: 60px; }
+  .day-num { font-size: 18px; }
+  .week-label { font-size: 14px; }
+  .col-head { display: none; }
+  .class {
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "time main main"
+      "time len places"
+      "action action action";
+    gap: 10px 14px;
+    padding: 16px;
+  }
+  .c-len, .c-places { font-size: 14px; }
+  .c-action { margin-top: 4px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Northside <span>Strength</span></div>
+    <small>Member class booking</small>
+  </div>
+</header>
+
+<main>
+  <h1>Book a class</h1>
+  <p class="lead">Pick a day, then book, join a waiting list or cancel.</p>
+
+  <section class="panel week" aria-label="Choose a day">
+    <div class="week-nav">
+      <button type="button" class="icon-btn" id="prev-week" aria-label="Previous week">&#8249;</button>
+      <div class="week-label" id="week-label"></div>
+      <button type="button" class="icon-btn" id="next-week" aria-label="Next week">&#8250;</button>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="session" aria-labelledby="day-title">
+    <div class="session-head">
+      <h2 id="day-title" tabindex="-1"></h2>
+      <div class="session-meta" id="day-meta"></div>
+    </div>
+
+    <div class="panel list">
+      <div class="col-head cols" aria-hidden="true">
+        <span>Time</span><span>Class</span><span>Length</span><span>Places</span><span></span>
+      </div>
+      <ul class="classes cols" id="classes" aria-labelledby="day-title"></ul>
+    </div>
+
+    <p class="footnote">Demo clock: <span id="clock-text"></span>. Classes that have started are marked In progress and cannot be booked.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Pinned demo clock so the "running now" state is visible on the sample date.
+  var NOW = { date: '2027-01-05', time: '09:40' };
+  var BASE = '2027-01-05'; // first day of the picker (a Tuesday)
+
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                'August', 'September', 'October', 'November', 'December'];
+
+  var COACHES = ['Maya Reyes', 'Jordan Kim', 'Sam Okafor', 'Priya Nair',
+                 'Tom Hale', 'Lena Brandt', 'Marco Silva', 'Ava Thompson'];
+
+  // Tuesday 5 January 2027: the sample schedule.
+  var TUESDAY = [
+    { start: '06:30', len: 60, name: 'Dawn Strength',        coach: 'Maya Reyes',   left: 4 },
+    { start: '07:30', len: 45, name: 'HIIT Circuit',         coach: 'Jordan Kim',   left: 6 },
+    { start: '09:00', len: 60, name: 'Power Lifting Basics', coach: 'Sam Okafor',   left: 3 },
+    { start: '10:15', len: 45, name: 'Mobility & Recovery',  coach: 'Priya Nair',   left: 9 },
+    { start: '12:00', len: 45, name: 'Lunch Kettlebells',    coach: 'Tom Hale',     left: 2 },
+    { start: '17:30', len: 45, name: 'Spin Intervals',       coach: 'Lena Brandt',  left: 0, waitlist: 3 },
+    { start: '18:15', len: 60, name: 'Boxing Fundamentals',  coach: 'Marco Silva',  left: 5 },
+    { start: '19:30', len: 60, name: 'Full Body Strength',   coach: 'Ava Thompson', left: 3, booked: true }
+  ];
+
+  // Template for the other days (generated).
+  var TEMPLATE = [
+    { start: '07:00', len: 45, name: 'HIIT Circuit',         coach: 1 },
+    { start: '09:30', len: 60, name: 'Full Body Strength',   coach: 7 },
+    { start: '12:15', len: 45, name: 'Mobility & Recovery',  coach: 3 },
+    { start: '17:30', len: 45, name: 'Spin Intervals',       coach: 5, full: true },
+    { start: '18:15', len: 60, name: 'Boxing Fundamentals',  coach: 6 },
+    { start: '19:30', len: 45, name: 'Power Lifting Basics', coach: 2 }
+  ];
+
+  // ---------- date helpers (UTC, so no timezone drift) ----------
+  function parseKey(key) {
+    var p = key.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  }
+  function toKey(d) { return d.toISOString().slice(0, 10); }
+  function addDays(key, n) {
+    var d = parseKey(key);
+    d.setUTCDate(d.getUTCDate() + n);
+    return toKey(d);
+  }
+  function longDate(key) {
+    var d = parseKey(key);
+    return WEEKDAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+  function addMins(hhmm, m) {
+    var p = hhmm.split(':').map(Number);
+    var t = p[0] * 60 + p[1] + m;
+    return pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function placesText(n) { return n === 1 ? '1 place left' : n + ' places left'; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  // ---------- data ----------
+  var days = {}; // key -> array of class objects (mutated by booking actions)
+
+  function makeClass(key, i, c) {
+    return {
+      start: c.start,
+      end: addMins(c.start, c.len),
+      len: c.len,
+      name: c.name,
+      coach: c.coach,
+      left: c.left,
+      waitlist: c.waitlist || 0,   // people already waiting (not counting you)
+      onWaitlist: false,
+      booked: !!c.booked
+    };
+  }
+
+  function buildDay(key) {
+    if (key === BASE) {
+      return TUESDAY.map(function (c, i) { return makeClass(key, i, c); });
+    }
+    var dom = parseKey(key).getUTCDate();
+    return TEMPLATE.map(function (t, i) {
+      var left = t.full ? 0 : 1 + ((dom * 7 + i * 4) % 9);
+      return makeClass(key, i, {
+        start: t.start, len: t.len, name: t.name, coach: COACHES[t.coach],
+        left: left, waitlist: t.full ? 2 : 0
+      });
+    });
+  }
+
+  function getDay(key) {
+    if (!days[key]) days[key] = buildDay(key);
+    return days[key];
+  }
+
+  function statusOf(c, key) {
+    if (key < NOW.date || (key === NOW.date && c.end <= NOW.time)) return 'past';
+    if (key === NOW.date && c.start <= NOW.time) return 'running';
+    return 'upcoming';
+  }
+
+  // ---------- state ----------
+  var state = { offset: 0, selected: BASE };
+
+  // ---------- rendering ----------
+  function button(action, key, idx, label, text, kind, c) {
+    return '<button type="button" class="btn ' + kind + '" data-action="' + action +
+      '" data-key="' + key + '" data-idx="' + idx + '" aria-label="' +
+      esc(label + ' ' + c.name + ', ' + c.start + ' with ' + c.coach) + '">' + text + '</button>';
+  }
+
+  function rowHtml(c, idx, key) {
+    var st = statusOf(c, key);
+    var cls = 'class';
+    var badge = '';
+    var places = '';
+    var action = '';
+
+    if (st === 'past') {
+      cls += ' is-past';
+      badge = '<span class="badge badge-done">Finished</span>';
+      places = '<span class="places-none">—</span>';
+      action = '<span class="state-text">Not available</span>';
+    } else if (st === 'running') {
+      cls += ' is-running';
+      badge = '<span class="badge badge-running"><span class="live-dot" aria-hidden="true"></span>In progress · ends ' + c.end + '</span>';
+      places = '<span class="places-none">—</span>';
+      action = '<span class="state-text">Already started</span>';
+    } else if (c.booked) {
+      cls += ' is-booked';
+      badge = '<span class="badge badge-booked">&#10003; Booked by you</span>';
+      places = placesText(c.left);
+      action = button('cancel', key, idx, 'Cancel booking for', 'Cancel booking', 'btn-secondary', c);
+    } else if (c.left > 0) {
+      places = placesText(c.left);
+      action = button('book', key, idx, 'Book', 'Book class', 'btn-primary', c);
+    } else {
+      badge = c.onWaitlist
+        ? '<span class="badge badge-full">Full · you are #' + (c.waitlist + 1) + ' on the waiting list</span>'
+        : '<span class="badge badge-full">Full · ' + c.waitlist + ' waiting</span>';
+      places = 'Full';
+      action = c.onWaitlist
+        ? button('unwait', key, idx, 'Leave waiting list for', 'Leave waiting list', 'btn-secondary', c)
+        : button('wait', key, idx, 'Join waiting list for', 'Join waiting list', 'btn-secondary', c);
+    }
+
+    return '<li class="' + cls + '">' +
+      '<div class="c-time"><div class="start">' + c.start + '</div><div class="end">to ' + c.end + '</div></div>' +
+      '<div class="c-main"><div class="c-name">' + esc(c.name) + '</div>' +
+        '<div class="c-coach">Coach ' + esc(c.coach) + '</div>' + badge + '</div>' +
+      '<div class="c-len">' + c.len + ' min</div>' +
+      '<div class="c-places">' + places + '</div>' +
+      '<div class="c-action">' + action + '</div>' +
+    '</li>';
+  }
+
+  function renderWeek() {
+    var start = addDays(BASE, state.offset * 7);
+    var end = addDays(start, 6);
+    var s = parseKey(start), e = parseKey(end);
+    document.getElementById('week-label').textContent =
+      s.getUTCDate() + ' ' + MONTHS[s.getUTCMonth()].slice(0, 3) + ' – ' +
+      e.getUTCDate() + ' ' + MONTHS[e.getUTCMonth()].slice(0, 3) + ' ' + e.getUTCFullYear();
+    document.getElementById('prev-week').disabled = state.offset === 0;
+
+    var list = [];
+    for (var i = 0; i < 7; i++) list.push(addDays(start, i));
+    if (list.indexOf(state.selected) === -1) state.selected = list[0];
+
+    document.getElementById('days').innerHTML = list.map(function (key) {
+      var d = parseKey(key);
+      var booked = getDay(key).some(function (c) { return c.booked; });
+      return '<button type="button" class="day' + (booked ? ' has-booking' : '') + '" data-day="' + key +
+        '" aria-pressed="' + (key === state.selected) + '" aria-label="' + longDate(key) +
+        (booked ? ', you have a booking' : '') + '">' +
+        '<span class="day-wd">' + WEEKDAYS[d.getUTCDay()].slice(0, 3) + '</span>' +
+        '<span class="day-num">' + d.getUTCDate() + '</span>' +
+        '<span class="day-dot" aria-hidden="true"></span></button>';
+    }).join('');
+  }
+
+  function renderDay() {
+    var key = state.selected;
+    var classes = getDay(key);
+    var mine = classes.filter(function (c) { return c.booked; }).length;
+
+    document.getElementById('day-title').textContent = longDate(key);
+    document.getElementById('day-meta').textContent =
+      classes.length + ' classes · ' + mine + ' booked by you';
+    document.getElementById('classes').innerHTML =
+      classes.map(function (c, i) { return rowHtml(c, i, key); }).join('');
+  }
+
+  function render() {
+    renderWeek();
+    renderDay();
+  }
+
+  // ---------- feedback ----------
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  // ---------- events ----------
+  document.getElementById('prev-week').addEventListener('click', function () {
+    if (state.offset > 0) { state.offset--; state.selected = addDays(BASE, state.offset * 7); render(); }
+  });
+  document.getElementById('next-week').addEventListener('click', function () {
+    state.offset++;
+    state.selected = addDays(BASE, state.offset * 7);
+    render();
+    document.querySelector('[data-day="' + state.selected + '"]').focus();
+  });
+
+  document.addEventListener('click', function (e) {
+    var dayBtn = e.target.closest('[data-day]');
+    if (dayBtn) {
+      state.selected = dayBtn.getAttribute('data-day');
+      render();
+      document.querySelector('[data-day="' + state.selected + '"]').focus();
+      return;
+    }
+
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+
+    var key = btn.getAttribute('data-key');
+    var idx = Number(btn.getAttribute('data-idx'));
+    var c = getDay(key)[idx];
+    var action = btn.getAttribute('data-action');
+    var dateText = longDate(key) + ' at ' + c.start;
+
+    if (action === 'book' && c.left > 0 && !c.booked) {
+      c.booked = true;
+      c.left--;
+      toast('Booked ' + c.name + ', ' + dateText + '.');
+    } else if (action === 'cancel' && c.booked) {
+      c.booked = false;
+      c.left++;
+      toast('Cancelled your booking for ' + c.name + '.');
+    } else if (action === 'wait' && c.left === 0 && !c.onWaitlist) {
+      c.onWaitlist = true;
+      toast("You're #" + (c.waitlist + 1) + ' on the waiting list for ' + c.name + '.');
+    } else if (action === 'unwait' && c.onWaitlist) {
+      c.onWaitlist = false;
+      toast('Removed from the waiting list for ' + c.name + '.');
+    }
+
+    render();
+    var again = document.querySelector('[data-action][data-key="' + key + '"][data-idx="' + idx + '"]');
+    if (again) again.focus();
+    else document.getElementById('day-title').focus();
+  });
+
+  document.getElementById('clock-text').textContent = longDate(NOW.date) + ', ' + NOW.time;
+  render();
+})();
+</script>
+</body>
+</html>

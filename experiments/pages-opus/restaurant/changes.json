@@ -1,10 +1,10 @@
 [
-  {"rule": 28, "change": "Removed the card around the floor plan and the outlines on ordinary buttons."},
-  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
-  {"rule": 26, "change": "On desktop, Add walk-in is now secondary, so seating the selected party stands out."},
-  {"rule": 24, "change": "Seated tables are now sage green, so cream no longer means both seated and primary."},
-  {"rule": 30, "change": "Booking times and group headings now line up with the Olmo name above."},
-  {"rule": 8, "change": "Every booking row now ends in a chevron showing that it opens."},
-  {"rule": 5, "change": "Removed the separate Late heading, since the yellow row already says 20 min late."},
-  {"rule": 2, "change": "Deleted the hints telling the host to tap a table or booking."}
+  {"rule": "D3", "change": "The selected party's name and table are now 56 px, the largest text on desktop."},
+  {"rule": "D4", "change": "The selected party sits on a full-width band that turns yellow when they are late."},
+  {"rule": "D6", "change": "Bookings and floor plan now fill two full-height halves, with seating buttons above the plan."},
+  {"rule": "U2", "change": "On phones, the next party leads the list with a large name and full-width button."},
+  {"rule": "D5", "change": "Chairs on the floor plan now fill to show party size for upcoming bookings too."},
+  {"rule": 26, "change": "Row Seat buttons and desktop Add walk-in are now tinted, leaving one main filled button."},
+  {"rule": 17, "change": "About a dozen text sizes became four: small, body, heading and one large size."},
+  {"rule": "U5", "change": "On desktop, Undo moved from a timed pop-up to the party's own buttons."}
 ]

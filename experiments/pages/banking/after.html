@@ -3,174 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fenwick Joinery Ltd: Business current account</title>
+<title>Fenwick Joinery Ltd, business current account</title>
+<!--
+TASK: The owner of Fenwick Joinery Ltd checks the account and pays a bill.
+QUESTIONS, IN ORDER: How much is in the account? What came in and went out? What is due, and can I pay it now?
+STEPS: 1. Read the balance (top panel). 2. Read the latest 7 transactions. 3. Pay Travis Timber (Pay invoice) or Make a payment, then confirm in the sheet.
+
+DIRECTION
+- World: a joiner's workshop. Carpenter's marking ink (navy) on pale blue-grey paper. The balance is one board, cut into pots like timber.
+- Type: one system sans for everything. The balance is the only large size.
+- Colour: paper #ebeef2, ink #14202e, navy #0b2540 owns the balance panel. Pot marks #dce5f0 (VAT) and #8fb0d6 (Payroll). Status colours only for money in, failed and pending.
+- Signature: the pots board inside the balance panel. VAT and Payroll are filled, the rest of the balance is left bare. Its labels replace a pots list.
+Swap test: a sofa shop could not use the pots board, so the direction is specific.
+-->
 <style>
 :root{
   --navy:#0b2540;
-  --ink:#1b2430;
-  --muted:#5b6675;
-  --line:#e3e7ed;
-  --bg:#f3f5f8;
-  --card:#ffffff;
+  --ink:#14202e;
+  --muted:#4f5b6b;
+  --paper:#ebeef2;
+  --white:#ffffff;
+  --rule:#e4e9f0;
+  --hairline:#d5dce6;
+  --edge:#8c97a8;
+  --soft:#dce5f0;
+  --mid:#8fb0d6;
+  --on-navy:#c9d4e3;
+  --in:#0d6b52;
+  --in-dark:#8fe3c4;
   --red:#b42318;
   --red-bg:#fde7e5;
   --amber:#7a4f00;
   --amber-bg:#fdf1d8;
+  --green-bg:#e2f4ec;
   --focus:#1d4ed8;
-  /* Type scale: three sizes only */
-  --fs-display:32px;
-  --fs-body:16px;
-  --fs-small:13px;
+  --radius:8px;
+  --radius-s:4px;
 }
 *{box-sizing:border-box}
-[hidden]{display:none !important}
 html,body{margin:0;padding:0}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg);
+  background:var(--paper);
   color:var(--ink);
-  font-size:var(--fs-body);
-  line-height:1.5;
+  font-size:16px;
+  line-height:1.4;
 }
 button,input,select{font:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h2{text-wrap:balance}
+p{text-wrap:pretty}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nowrap{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
 
 /* Header */
 .top{
-  background:var(--navy);
-  color:#fff;
-  padding:16px;
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
+  background:var(--white);
+  border-bottom:1px solid var(--hairline);
+  padding:12px 16px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;
 }
-.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{
-  width:40px;height:40px;border-radius:8px;background:#fff;color:var(--navy);
-  display:grid;place-items:center;font-weight:800;font-size:var(--fs-display);line-height:1;flex:none;
+  width:40px;height:40px;border-radius:var(--radius);background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;
 }
-.co{font-weight:700;overflow-wrap:anywhere}
-.sub{font-size:var(--fs-small);opacity:.8}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
-.nav a{
-  color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;opacity:.85;
+.co{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--muted)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a,.nav button{
+  min-height:44px;padding:10px 12px;border-radius:var(--radius);border:0;background:transparent;
+  color:var(--navy);font-size:16px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;
 }
-.nav a[aria-current="page"]{background:rgba(255,255,255,.14);opacity:1}
-.nav a:hover{opacity:1}
+.nav a:hover,.nav button:hover{background:var(--paper)}
+.nav a[aria-current="page"]{background:var(--soft);font-weight:600}
 
-/* Layout: one width, one left line */
+/* Layout: one width, one left line. Phone: one column in reading order.
+   Wide: the left column holds the balance and the invoice, the right column holds the transactions, so both columns end together. */
 .wrap{
   max-width:1200px;
   margin:0 auto;
-  padding:24px 16px 48px;
-  display:grid;
-  gap:16px;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"hero" "invoice" "pots" "txns";
+  padding:16px 16px 40px;
+  display:flex;flex-direction:column;gap:16px;
 }
+.main,.side{display:contents}
 @media (min-width:900px){
   .wrap{
-    padding:32px 24px 48px;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:"hero txns" "invoice txns" "pots txns";
+    display:grid;
+    grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    gap:24px;
+    align-items:stretch;
+    padding:24px 24px 48px;
   }
+  .main,.side{display:flex;flex-direction:column;gap:24px;min-width:0}
+  .txns{flex:1}
 }
-.card{
-  background:var(--card);
-  border-radius:12px;
-  padding:24px;
-  min-width:0;
-}
-.card h2{margin:0 0 16px;font-size:var(--fs-body);font-weight:700}
-.label{margin:0;color:var(--muted);font-size:var(--fs-small)}
 
-/* Balance */
-.hero{grid-area:hero}
+.card{background:var(--white);border-radius:var(--radius);padding:20px;min-width:0}
+.card h2{margin:0 0 12px;font-size:18px;line-height:1.3}
+
+/* Balance panel: the one large surface */
+.hero{background:var(--navy);color:#fff;border-radius:var(--radius);padding:24px 20px;min-width:0}
+.hero .label{margin:0;font-size:13px;color:var(--on-navy)}
 .balance{
-  font-size:var(--fs-display);font-weight:700;margin:8px 0 0;letter-spacing:-.5px;
-  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.02em;
+  margin:4px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
-.asat{margin:8px 0 0;font-size:var(--fs-small);color:var(--muted)}
-.io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
-.io span{display:block;font-size:var(--fs-small);color:var(--muted)}
-.io strong{display:block;font-size:var(--fs-body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:4px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.asat{margin:6px 0 0;font-size:13px;color:var(--on-navy)}
+.io{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  margin:20px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.2);
+}
+.io > div{min-width:0;padding-right:12px}
+.io > div + div{padding-left:16px;padding-right:0;border-left:1px solid rgba(255,255,255,.2)}
+.io dt{font-size:13px;color:var(--on-navy)}
+.io dd{margin:4px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.io .in{color:var(--in-dark)}
 
-.btn{
-  padding:12px 16px;min-height:44px;border-radius:8px;cursor:pointer;
-  border:1px solid #b9c2cf;background:#fff;color:var(--ink);font-weight:600;
+/* Pots: one board. VAT and Payroll are filled, the rest of the balance is left bare. */
+.pots{margin:24px 0 0}
+.pots-title{margin:0 0 12px;font-size:18px;line-height:1.3}
+.board{
+  display:flex;gap:3px;height:20px;margin:0;
+  border:1px solid rgba(255,255,255,.45);border-radius:var(--radius-s);overflow:hidden;
 }
-.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn:hover:not(:disabled){filter:brightness(.96)}
+.seg{flex:1 1 0;min-width:0;height:100%}
+.seg.vat{background:var(--soft)}
+.seg.payroll{background:var(--mid)}
+.seg.rest{background:transparent}
+.pot-list{list-style:none;margin:12px 0 0;padding:0}
+.pot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 0;border-top:1px solid rgba(255,255,255,.2);
+}
+.pot:first-child{border-top:0;padding-top:0}
+.pot .name{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--on-navy)}
+.pot .amt{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.key{width:10px;height:10px;border-radius:2px;flex:none}
+.key.vat{background:var(--soft)}
+.key.payroll{background:var(--mid)}
+.key.rest{border:1px solid rgba(255,255,255,.6)}
+@media (min-width:600px){
+  .pot-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .pot{display:block;padding:0;border-top:0}
+  .pot .name{margin-bottom:2px}
+}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hero :focus-visible{outline-color:#fff}
+
+/* Buttons: one filled button per section */
+.btn{
+  min-height:44px;padding:10px 16px;border-radius:var(--radius);cursor:pointer;
+  border:1px solid var(--edge);background:var(--white);color:var(--ink);
+  font-size:16px;font-weight:600;line-height:1.2;
+  transition:background-color 150ms ease,filter 150ms ease;
+}
+.btn:hover:not(:disabled){filter:brightness(.95)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.block{width:100%}
-
-/* Pots */
-.pots{grid-area:pots}
-.pot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
-.pot:first-of-type{border-top:0;padding-top:0}
-.pot .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.soft{background:var(--soft);border-color:var(--soft);color:var(--navy)}
+.hero .btn.primary{background:#fff;border-color:#fff;color:var(--navy)}
+.hero .btn.secondary{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
 
 /* Invoice */
-.invoice{grid-area:invoice}
-.inv-payee{font-weight:700;overflow-wrap:anywhere}
-.inv-amt{font-size:var(--fs-display);font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 0}
-.inv-due{margin:8px 0 0;color:var(--muted);font-size:var(--fs-small)}
-.invoice .btn{margin-top:24px}
+.inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inv-payee{margin:0;font-size:16px;font-weight:600}
+.inv-due{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.inv-amt{margin:0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.invoice .btn{margin-top:16px}
+.inv-reason{margin:8px 0 0;font-size:13px;color:var(--muted)}
 
 /* Transactions */
-.txns{grid-area:txns}
+.txns{display:flex;flex-direction:column}
 .tx-list{list-style:none;margin:0;padding:0}
 .tx{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
-  padding:16px 0;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 0;border-top:1px solid var(--rule);
 }
-.tx:first-child{border-top:0;padding-top:0}
+.tx:first-child{border-top:0;padding-top:4px}
 .tx-main{min-width:0;flex:1 1 auto}
-.tx-name{
-  font-weight:700;overflow-wrap:anywhere;
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-}
-.tx-meta{font-size:var(--fs-small);color:var(--muted);overflow-wrap:anywhere}
-.tx-date{white-space:nowrap}
+.tx-name{font-weight:600;overflow-wrap:anywhere}
+.tx-meta{margin-top:2px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .amtv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-.amtv.failed{color:var(--muted);font-weight:600}
-.badge{font-size:var(--fs-small);font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.amtv.in{color:var(--in)}
+.amtv.failed{color:var(--muted);text-decoration:line-through;font-weight:600}
+.badge{
+  display:inline-block;margin-left:8px;vertical-align:1px;
+  font-size:13px;font-weight:700;padding:1px 8px;border-radius:var(--radius-s);white-space:nowrap;
+}
 .badge.pending{background:var(--amber-bg);color:var(--amber)}
 .badge.failed{background:var(--red-bg);color:var(--red)}
-.note{font-size:var(--fs-small);color:var(--muted);margin:16px 0 0}
+.empty{margin:0;padding:8px 0 0;color:var(--muted)}
+/* margin-top:auto pins the note to the bottom when the card is stretched beside a taller column */
+.note{margin:auto 0 0;padding-top:12px;font-size:13px;color:var(--muted)}
 
 /* Payment sheet */
 .overlay{
-  position:fixed;inset:0;background:rgba(11,37,64,.45);
-  display:grid;place-items:end center;padding:0;z-index:10;
+  position:fixed;inset:0;background:rgba(11,37,64,.5);
+  display:grid;align-items:end;justify-items:center;z-index:10;
 }
+.overlay[hidden]{display:none}
 .sheet{
-  background:#fff;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
-  scrollbar-width:thin;scrollbar-color:#c9d1dc transparent;
-  border-radius:16px 16px 0 0;padding:24px 16px;
+  background:var(--white);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+  border-radius:var(--radius) var(--radius) 0 0;padding:20px 20px 24px;
+  scrollbar-width:thin;scrollbar-color:#b9c2cf transparent;
 }
 @media (min-width:600px){
-  .overlay{place-items:center;padding:16px}
-  .sheet{border-radius:16px;padding:24px}
+  .overlay{align-items:center;padding:16px}
+  .sheet{border-radius:var(--radius)}
 }
-.sheet h2{margin:0 0 8px;font-size:var(--fs-display);font-weight:700;line-height:1.2}
-.sheet label{display:block;font-weight:600;font-size:var(--fs-small);margin-top:16px}
-.sheet input,.sheet select{
-  display:block;width:100%;margin-top:8px;padding:12px;min-height:44px;
-  border:1px solid #b9c2cf;border-radius:8px;background:#fff;color:var(--ink);font-size:var(--fs-body);
+.sheet h2{margin:0 0 4px;font-size:18px}
+.lead{margin:0;color:var(--muted)}
+.field{margin-top:16px}
+.field label{display:block;font-weight:600}
+.field input,.field select{
+  display:block;width:100%;margin-top:6px;padding:10px 12px;min-height:44px;font-size:16px;
+  border:1px solid var(--edge);border-radius:var(--radius);background:var(--white);color:var(--ink);
 }
-.sheet input[readonly]{background:var(--bg);color:var(--muted)}
-.hint{display:block;font-size:var(--fs-small);color:var(--muted);font-weight:400;margin-top:8px}
-.error{color:var(--red);font-size:var(--fs-small);min-height:20px;margin:16px 0 0}
-.row-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.field input[readonly]{background:var(--paper);color:var(--muted)}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted);min-height:18px}
+.error{margin:6px 0 0;font-size:13px;color:var(--red);min-height:18px}
+.consequence{margin:16px 0 0;font-size:13px;color:var(--muted)}
+#pay-error{margin-top:4px}
+.row-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .done-icon{
-  width:48px;height:48px;border-radius:50%;background:var(--bg);color:var(--navy);
-  display:grid;place-items:center;margin-bottom:16px;
+  width:48px;height:48px;border-radius:var(--radius);background:var(--green-bg);color:var(--in);
+  display:grid;place-items:center;margin-bottom:12px;
 }
-.success p{margin:0 0 8px;color:var(--ink)}
+.success p{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -185,60 +248,84 @@ button,input,select{font:inherit}
   </div>
   <nav class="nav" aria-label="Main">
     <a href="#" aria-current="page">Home</a>
-    <a href="#">Payments</a>
-    <a href="#">Statements</a>
+    <button type="button" data-pay="travis">Payments</button>
   </nav>
 </header>
 
 <main class="wrap">
+  <h1 class="sr-only">Home</h1>
 
-  <section class="card hero" aria-labelledby="bal-label">
-    <p class="label" id="bal-label">Current account balance</p>
-    <p class="balance" id="balance">£48,216.40</p>
-    <p class="asat">As at 28 Dec 2026</p>
+  <div class="main">
 
-    <div class="io">
-      <div>
-        <span>Money in (latest 7)</span>
-        <strong id="money-in">£0.00</strong>
+    <section class="hero" aria-labelledby="bal-label">
+      <p class="label" id="bal-label">Current account balance</p>
+      <p class="balance" id="balance">£48,216.40</p>
+      <p class="asat">As at 28 Dec 2026</p>
+
+      <dl class="io">
+        <div>
+          <dt>Money in, latest 7</dt>
+          <dd class="in" id="money-in">£0.00</dd>
+        </div>
+        <div>
+          <dt>Money out, latest 7</dt>
+          <dd id="money-out">£0.00</dd>
+        </div>
+      </dl>
+
+      <div class="pots" aria-labelledby="pots-title">
+        <h2 class="pots-title" id="pots-title">Pots</h2>
+        <div class="board" aria-hidden="true">
+          <span class="seg vat" id="seg-vat"></span>
+          <span class="seg payroll" id="seg-payroll"></span>
+          <span class="seg rest" id="seg-rest"></span>
+        </div>
+        <ul class="pot-list">
+          <li class="pot">
+            <span class="name"><span class="key vat" aria-hidden="true"></span>VAT</span>
+            <span class="amt" id="pot-vat"></span>
+          </li>
+          <li class="pot">
+            <span class="name"><span class="key payroll" aria-hidden="true"></span>Payroll</span>
+            <span class="amt" id="pot-payroll"></span>
+          </li>
+          <li class="pot">
+            <span class="name"><span class="key rest" aria-hidden="true"></span>Not in a pot</span>
+            <span class="amt" id="pot-rest"></span>
+          </li>
+        </ul>
       </div>
-      <div>
-        <span>Money out (latest 7)</span>
-        <strong id="money-out">£0.00</strong>
+
+      <div class="actions">
+        <button class="btn primary" type="button" data-pay="travis">Make a payment</button>
+        <button class="btn secondary" type="button" data-pay="brightwater">Pay a supplier</button>
       </div>
-    </div>
+    </section>
 
-    <div class="actions">
-      <button class="btn primary" type="button" data-pay="travis">Make a payment</button>
-    </div>
-  </section>
+    <section class="card invoice" aria-labelledby="inv-title">
+      <h2 id="inv-title">Upcoming invoice</h2>
+      <div class="inv-top">
+        <div>
+          <p class="inv-payee">Travis Timber</p>
+          <p class="inv-due" id="inv-due"></p>
+        </div>
+        <p class="inv-amt" id="inv-amount">£2,140.00</p>
+      </div>
+      <button class="btn soft block" type="button" id="inv-btn" data-pay="travis">Pay invoice</button>
+      <p class="inv-reason" id="inv-reason"></p>
+    </section>
 
-  <section class="card invoice" aria-labelledby="inv-title">
-    <h2 id="inv-title">Upcoming invoice</h2>
-    <div class="inv-payee">Travis Timber</div>
-    <div class="inv-amt" id="inv-amount">£2,140.00</div>
-    <p class="inv-due" id="inv-due"></p>
-    <button class="btn block" type="button" id="inv-btn" data-pay="travis">Pay invoice</button>
-  </section>
+  </div>
 
-  <section class="card pots" aria-labelledby="pots-title">
-    <h2 id="pots-title">Pots</h2>
-    <div class="pot">
-      <div class="name">VAT</div>
-      <div class="amt">£9,840.00</div>
-    </div>
-    <div class="pot">
-      <div class="name">Payroll</div>
-      <div class="amt">£12,500.00</div>
-    </div>
-  </section>
+  <div class="side">
 
-  <section class="card txns" aria-labelledby="tx-title">
-    <h2 id="tx-title">Latest transactions</h2>
-    <ul class="tx-list" id="tx-list"></ul>
-    <p class="note">Totals exclude failed payments.</p>
-  </section>
+    <section class="card txns" aria-labelledby="tx-title">
+      <h2 id="tx-title">Latest transactions</h2>
+      <ul class="tx-list" id="tx-list"></ul>
+      <p class="note">Failed payments are not counted in money in or money out.</p>
+    </section>
 
+  </div>
 </main>
 
 <!-- Payment sheet -->
@@ -247,28 +334,36 @@ button,input,select{font:inherit}
 
     <form id="pay-form" novalidate>
       <h2 id="pay-title">Make a payment</h2>
+      <p class="lead">From this account, balance <span id="lead-bal"></span></p>
 
-      <label for="payee">Pay to
+      <div class="field">
+        <label for="payee">Pay to</label>
         <select id="payee" name="payee">
           <option value="travis">Travis Timber, invoice due 4 Jan 2027</option>
           <option value="brightwater">Brightwater Tools Ltd</option>
           <option value="other">Other payee</option>
         </select>
-      </label>
+      </div>
 
-      <label id="other-wrap" for="other-name" hidden>Payee name
-        <input id="other-name" name="otherName" type="text" autocomplete="off" maxlength="60">
-      </label>
+      <div class="field" id="other-wrap" hidden>
+        <label for="other-name">Payee name</label>
+        <input id="other-name" name="otherName" type="text" autocomplete="off" maxlength="60" aria-describedby="other-err">
+        <p class="error" id="other-err" role="alert"></p>
+      </div>
 
-      <label for="amount">Amount (£)
-        <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" value="">
-        <span class="hint" id="amount-hint"></span>
-      </label>
+      <div class="field">
+        <label for="amount">Amount (£)</label>
+        <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint amount-err">
+        <p class="hint" id="amount-hint"></p>
+        <p class="error" id="amount-err" role="alert"></p>
+      </div>
 
-      <label for="reference">Reference
+      <div class="field">
+        <label for="reference">Reference</label>
         <input id="reference" name="reference" type="text" autocomplete="off" maxlength="18">
-      </label>
+      </div>
 
+      <p class="consequence" id="consequence"></p>
       <p class="error" id="pay-error" role="alert"></p>
 
       <div class="row-btns">
@@ -279,12 +374,12 @@ button,input,select{font:inherit}
 
     <div class="success" id="success" hidden>
       <div class="done-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
       <h2>Payment sent</h2>
       <p id="success-text"></p>
       <div class="row-btns">
-        <button class="btn primary" type="button" id="done-btn">Close</button>
+        <button class="btn primary" type="button" id="done-btn">Back to home</button>
       </div>
     </div>
 
@@ -297,9 +392,10 @@ button,input,select{font:inherit}
 
   // Mock "today" for the prototype.
   var TODAY = new Date(2026, 11, 28);
-  var INVOICE = { payee: "Travis Timber", amount: 2140.00, due: new Date(2027, 0, 4) };
+  var INVOICE = { amount: 2140.00, dueIso: "2027-01-04", due: new Date(2027, 0, 4) };
+  var POTS = { vat: 9840.00, payroll: 12500.00 };
   var PAYEES = {
-    travis: { name: "Travis Timber", fixed: true, amount: INVOICE.amount, ref: "Travis Timber invoice" },
+    travis: { name: "Travis Timber", fixed: true, amount: INVOICE.amount, ref: "Travis Timber" },
     brightwater: { name: "Brightwater Tools Ltd", fixed: false, amount: null, ref: "" }
   };
 
@@ -335,33 +431,35 @@ button,input,select{font:inherit}
     return e;
   }
   function round2(n) { return Math.round(n * 100) / 100; }
+  function setMsg(node, msg) { node.textContent = msg || ""; }
 
   function visibleTxns() { return state.txns.slice(0, 7); }
 
   function renderList() {
     var list = $("tx-list");
     list.textContent = "";
-    visibleTxns().forEach(function (t) {
+    var rows = visibleTxns();
+    if (!rows.length) {
+      list.appendChild(el("li", "empty", "No transactions yet. Payments in and out will appear here."));
+      return;
+    }
+    rows.forEach(function (t) {
       var li = el("li", "tx");
       var main = el("div", "tx-main");
-
-      // Status badge sits beside the name; only exceptions get one.
-      var name = el("div", "tx-name");
-      name.appendChild(el("span", null, t.name));
+      var name = el("div", "tx-name", t.name);
       if (t.status === "pending") name.appendChild(el("span", "badge pending", "Pending"));
       if (t.status === "failed") name.appendChild(el("span", "badge failed", "Failed"));
-      main.appendChild(name);
 
-      var meta = el("div", "tx-meta", t.type + ", ");
-      meta.appendChild(el("span", "tx-date", fmtDate(t.date)));
+      var meta = el("div", "tx-meta");
+      meta.appendChild(document.createTextNode(t.type + (t.ref ? ", ref " + t.ref : "") + ", "));
+      meta.appendChild(el("span", "nowrap", fmtDate(t.date)));
+      main.appendChild(name);
       main.appendChild(meta);
 
-      var cls = t.status === "failed" ? "failed" : "";
+      var cls = t.status === "failed" ? "failed" : (t.amount > 0 ? "in" : "");
       var sign = t.amount > 0 ? "+" : "-";
-      var amt = el("span", "amtv " + cls, sign + fmt(Math.abs(t.amount)));
-
       li.appendChild(main);
-      li.appendChild(amt);
+      li.appendChild(el("span", "amtv " + cls, sign + fmt(Math.abs(t.amount))));
       list.appendChild(li);
     });
   }
@@ -376,35 +474,68 @@ button,input,select{font:inherit}
     $("money-out").textContent = fmt(round2(outTotal));
   }
 
+  // Pots board: each filled part is its share of the balance. The rest is what is not in a pot, and stays bare.
+  function renderPots() {
+    var rest = Math.max(round2(state.balance - POTS.vat - POTS.payroll), 0);
+    var total = Math.max(state.balance, POTS.vat + POTS.payroll);
+    var parts = { vat: POTS.vat, payroll: POTS.payroll, rest: rest };
+    Object.keys(parts).forEach(function (k) {
+      var seg = $("seg-" + k);
+      seg.style.flexGrow = String(parts[k] / total * 100);
+      seg.hidden = parts[k] <= 0;
+    });
+    $("pot-vat").textContent = fmt(POTS.vat);
+    $("pot-payroll").textContent = fmt(POTS.payroll);
+    $("pot-rest").textContent = fmt(rest);
+  }
+
   function renderInvoice() {
-    var due = $("inv-due");
-    var btn = $("inv-btn");
+    var days = Math.round((INVOICE.due - TODAY) / 86400000);
+    var due = $("inv-due"), btn = $("inv-btn"), reason = $("inv-reason");
+    $("inv-amount").textContent = fmt(INVOICE.amount);
     if (state.invoicePaid) {
-      due.textContent = "Paid " + fmtDate(isoOf(TODAY));
+      due.textContent = "Paid on " + fmtDate(isoOf(TODAY));
       btn.textContent = "Paid";
       btn.disabled = true;
+      reason.textContent = "This invoice is paid, so there is nothing left to pay.";
     } else {
-      var days = Math.round((INVOICE.due - TODAY) / 86400000);
-      due.textContent = "Due " + fmtDate(isoOf(INVOICE.due)) + ", in " + days + " days";
+      due.textContent = "Due " + fmtDate(INVOICE.dueIso) + ", in " + days + (days === 1 ? " day" : " days");
       btn.textContent = "Pay invoice";
       btn.disabled = false;
+      reason.textContent = "Sent from this account today. Cannot be cancelled once sent.";
     }
-    $("inv-amount").textContent = fmt(INVOICE.amount);
   }
 
   function renderAll() {
     $("balance").textContent = fmt(round2(state.balance));
+    $("lead-bal").textContent = fmt(round2(state.balance));
     renderTotals();
     renderList();
+    renderPots();
     renderInvoice();
   }
 
   // ---- Payment sheet ----
-  var overlay = $("overlay"), sheet = $("sheet"), form = $("pay-form");
-  var payee = $("payee"), otherWrap = $("other-wrap"), otherName = $("other-name");
-  var amount = $("amount"), reference = $("reference"), amountHint = $("amount-hint");
-  var errorEl = $("pay-error"), submitBtn = $("submit-btn");
+  var overlay = $("overlay"), form = $("pay-form");
+  var payee = $("payee"), otherWrap = $("other-wrap"), otherName = $("other-name"), otherErr = $("other-err");
+  var amount = $("amount"), reference = $("reference"), amountHint = $("amount-hint"), amountErr = $("amount-err");
+  var payErr = $("pay-error"), submitBtn = $("submit-btn");
+  var ALREADY_PAID = "This invoice is already paid, so it cannot be paid again.";
   var lastFocus = null;
+
+  // Returns an error message for the amount field, or "" when it is valid.
+  // An empty field is not an error while the user is still typing; it is one on submit.
+  function amountProblem(required) {
+    var raw = amount.value.replace(/[£,\s]/g, "");
+    if (!raw) return required ? "Enter an amount, for example 250.00." : "";
+    if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) {
+      return "Enter an amount in pounds and pence, for example 250.00.";
+    }
+    if (round2(Number(raw)) > state.balance) {
+      return "This is more than your balance of " + fmt(round2(state.balance)) + ".";
+    }
+    return "";
+  }
 
   function syncPayee() {
     var v = payee.value;
@@ -426,8 +557,10 @@ button,input,select{font:inherit}
       reference.value = "";
       amountHint.textContent = "Up to " + fmt(round2(state.balance)) + " available";
     }
-    submitBtn.disabled = (v === "travis" && state.invoicePaid);
-    errorEl.textContent = (v === "travis" && state.invoicePaid) ? "This invoice has already been paid." : "";
+    setMsg(amountErr, "");
+    var paidInvoice = v === "travis" && state.invoicePaid;
+    submitBtn.disabled = paidInvoice;
+    setMsg(payErr, paidInvoice ? ALREADY_PAID : "");
   }
 
   function openPay(which) {
@@ -435,7 +568,10 @@ button,input,select{font:inherit}
     payee.value = which || "travis";
     form.hidden = false;
     $("success").hidden = true;
-    errorEl.textContent = "";
+    setMsg(payErr, "");
+    setMsg(otherErr, "");
+    setMsg(amountErr, "");
+    $("consequence").textContent = "Sent today, " + fmtDate(isoOf(TODAY)) + ", from this account. A sent payment cannot be cancelled.";
     syncPayee();
     overlay.hidden = false;
     (payee.value === "other" ? otherName : payee).focus();
@@ -453,11 +589,21 @@ button,input,select{font:inherit}
   $("cancel-btn").addEventListener("click", closePay);
   $("done-btn").addEventListener("click", closePay);
 
+  // Validate when the user leaves a field; keep what they typed.
+  amount.addEventListener("blur", function () {
+    if (!amount.readOnly) setMsg(amountErr, amountProblem(false));
+  });
+  amount.addEventListener("input", function () { setMsg(amountErr, ""); });
+  otherName.addEventListener("blur", function () {
+    setMsg(otherErr, otherName.value.trim() ? "" : "Enter a payee name.");
+  });
+  otherName.addEventListener("input", function () { setMsg(otherErr, ""); });
+
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closePay(); });
   overlay.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closePay(); return; }
     if (e.key !== "Tab") return;
-    var f = Array.prototype.filter.call(sheet.querySelectorAll("button,input,select"), function (x) {
+    var f = Array.prototype.filter.call($("sheet").querySelectorAll("button,input,select"), function (x) {
       return !x.disabled && x.offsetParent !== null;
     });
     if (!f.length) return;
@@ -469,26 +615,15 @@ button,input,select{font:inherit}
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = payee.value;
-    var name;
-    if (v === "other") name = otherName.value.trim();
-    else name = PAYEES[v].name;
+    var name = v === "other" ? otherName.value.trim() : PAYEES[v].name;
 
-    if (!name) { errorEl.textContent = "Enter a payee name."; otherName.focus(); return; }
-    if (v === "travis" && state.invoicePaid) { errorEl.textContent = "This invoice has already been paid."; return; }
+    if (!name) { setMsg(otherErr, "Enter a payee name."); otherName.focus(); return; }
+    if (v === "travis" && state.invoicePaid) { setMsg(payErr, ALREADY_PAID); return; }
 
-    var raw = amount.value.replace(/[£,\s]/g, "");
-    if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) {
-      errorEl.textContent = "Enter an amount in pounds and pence, for example 250.00.";
-      amount.focus();
-      return;
-    }
-    var amt = round2(Number(raw));
-    if (amt > state.balance) {
-      errorEl.textContent = "This is more than your balance of " + fmt(round2(state.balance)) + ".";
-      amount.focus();
-      return;
-    }
+    var problem = amountProblem(true);
+    if (problem) { setMsg(amountErr, problem); amount.focus(); return; }
 
+    var amt = round2(Number(amount.value.replace(/[£,\s]/g, "")));
     var ref = reference.value.trim();
     state.balance = round2(state.balance - amt);
     state.txns.unshift({
@@ -505,7 +640,7 @@ button,input,select{font:inherit}
 
     form.hidden = true;
     $("success").hidden = false;
-    $("success-text").textContent = fmt(amt) + " sent to " + name + (ref ? " (" + ref + ")" : "") + ". Balance now " + fmt(state.balance) + ".";
+    $("success-text").textContent = fmt(amt) + " sent to " + name + (ref ? " (ref " + ref + ")" : "") + ". Balance now " + fmt(state.balance) + ".";
     $("done-btn").focus();
   });
 

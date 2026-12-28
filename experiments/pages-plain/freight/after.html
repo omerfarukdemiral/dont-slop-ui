@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipments · Freight Ops</title>
+<style>
+  :root {
+    color-scheme: light;
+    --blue: #14427a;
+    --blue-dark: #0e315c;
+    --selected: #e6eef8;
+    --ink: #17202b;
+    --ink-2: #505c6b;
+    --line: #dce1e7;
+    --control: #87929f;
+    --panel: #f3f5f7;
+    --amber: #ffc53d;
+    --amber-ink: #7d4b00;
+    --red: #b3261e;
+    --green: #1d6b43;
+    --gutter: 32px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: #fff; color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+  }
+  body.locked { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+  :focus-visible { outline: 3px solid #3b82d6; outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .topbar {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 11px var(--gutter); background: var(--blue); color: #fff; font-size: 14px;
+  }
+  .topbar strong { font-size: 15px; }
+
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px var(--gutter) 48px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: 16px 24px; margin-bottom: 20px; }
+  h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.015em; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .filter {
+    min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px;
+    background: none; color: var(--ink-2); white-space: nowrap;
+  }
+  .filter:hover { background: var(--panel); color: var(--ink); }
+  .filter b { margin-left: 3px; font-weight: 600; color: var(--ink); }
+  .filter[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 600; }
+  .filter[aria-pressed="true"] b { color: #fff; }
+  .search { margin-left: auto; width: 310px; }
+  .search input {
+    display: block; width: 100%; height: 40px; padding: 0 12px;
+    border: 1px solid var(--control); border-radius: 6px; background: #fff;
+  }
+  .search input::placeholder { color: var(--ink-2); opacity: 1; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 28px; align-items: start; }
+
+  /* Shipment table */
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: 13px 10px; vertical-align: top; font-weight: 400; }
+  th:first-child, td:first-child { padding-left: 12px; }
+  thead th { padding-top: 0; padding-bottom: 8px; font-size: 13px; color: var(--ink-2); }
+  .group th { padding-top: 26px; padding-bottom: 8px; font-size: 16px; font-weight: 650; }
+  tbody:first-of-type .group th { padding-top: 10px; }
+  .ship { border-top: 1px solid var(--line); cursor: pointer; }
+  tbody .ship:last-child { border-bottom: 1px solid var(--line); }
+  .ship:hover { background: var(--panel); }
+  .ship.selected { background: var(--selected); }
+  .ship.needs td { padding-top: 16px; padding-bottom: 16px; }
+  .ref {
+    padding: 0; border: 0; background: none; color: var(--blue); white-space: nowrap;
+    text-decoration: underline; text-decoration-color: #9db3cd; text-underline-offset: 3px;
+  }
+  .ship:hover .ref { text-decoration-color: currentColor; }
+  .cust { font-weight: 600; }
+  .eta { white-space: nowrap; }
+  .eta-label { display: none; }
+  .sub { display: block; font-size: 13px; color: var(--ink-2); }
+  .status { width: 27%; }
+
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-weight: 600; }
+  .tag.delayed { background: var(--amber); color: #2b1c00; }
+  .tag.customs { background: var(--red); color: #fff; }
+  .ontime { color: var(--green); }
+  .handled { color: var(--amber-ink); font-weight: 600; }
+  .status .sub { margin-top: 4px; }
+
+  .empty { padding: 48px 12px; border-top: 1px solid var(--line); }
+  .empty p { margin-bottom: 14px; }
+
+  .btn {
+    min-height: 44px; padding: 8px 16px; border: 1px solid var(--control); border-radius: 6px;
+    background: #fff; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-dark); }
+
+  /* Detail */
+  .detail {
+    position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto;
+    padding: 24px; border-radius: 10px; background: var(--panel);
+  }
+  .close {
+    display: none; min-height: 44px; margin: -8px 0 8px; padding: 0;
+    border: 0; background: none; color: var(--blue); font-weight: 600;
+  }
+  .detail h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+  .detail h2:focus { outline: none; }
+  .d-ref { margin: 2px 0 14px; color: var(--ink-2); }
+  .problem { margin-top: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .actions .btn { flex: 1 1 auto; }
+  .facts { margin-top: 24px; border-top: 1px solid var(--line); }
+  .facts div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { color: var(--ink-2); }
+  .facts dd { font-weight: 600; }
+  .facts .sub { font-weight: 400; }
+  .detail h3 { margin: 24px 0 8px; font-size: 16px; }
+  .timeline { list-style: none; }
+  .timeline li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 5px 0; }
+  .timeline time { color: var(--ink-2); }
+  .timeline .hot { font-weight: 600; }
+
+  .scrim { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(15, 25, 38, .5); }
+
+  .toast {
+    position: fixed; z-index: 50; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 24px);
+    padding: 6px 8px 6px 16px; border-radius: 8px; background: var(--ink); color: #fff;
+  }
+  .toast:not(.show) { visibility: hidden; }
+  .toast button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ffd87a; font-weight: 600; }
+
+  /* Below 1280px the detail opens over the list */
+  @media (max-width: 1279px) {
+    .layout { display: block; }
+    .detail {
+      display: none; position: fixed; z-index: 40; top: 0; right: 0; bottom: 0;
+      width: min(460px, 100%); max-height: none; border-radius: 0; background: #fff;
+      padding-bottom: 96px; overscroll-behavior: contain;
+    }
+    .detail.open, .scrim.open { display: block; }
+    .close { display: block; }
+  }
+  @media (max-width: 1000px) {
+    .toolbar { flex-wrap: wrap; }
+    .search { order: 1; flex: 1 1 240px; }
+    .filters { order: 2; flex-basis: 100%; }
+  }
+
+  /* Phone: each table row becomes a stacked entry */
+  @media (max-width: 760px) {
+    :root { --gutter: 16px; }
+    .wrap { padding-top: 18px; }
+    .toolbar { gap: 12px; margin-bottom: 12px; }
+    .search { flex-basis: 100%; margin: 0; }
+    .search input { height: 44px; font-size: 16px; }
+    .filters { gap: 2px; }
+    .filter { min-height: 44px; padding: 0 8px; font-size: 14px; }
+    table, tbody, .group, .group th { display: block; }
+    thead { display: none; }
+    .group th, .group th:first-child { padding: 22px 0 8px; }
+    tbody:first-of-type .group th { padding-top: 10px; }
+    .ship {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px;
+      margin: 0 calc(var(--gutter) * -1); padding: 14px var(--gutter);
+      grid-template-areas: "cust eta" "route status" "driver ref";
+    }
+    .ship.needs, .ship.was-late { grid-template-areas: "cust eta" "route route" "driver ref" "status status"; }
+    .ship td, .ship.needs td, .ship td:first-child { padding: 0; }
+    .ship .c-ref { grid-area: ref; text-align: right; }
+    .ship .cust { grid-area: cust; font-size: 16px; }
+    .ship .route { grid-area: route; }
+    .ship .driver { grid-area: driver; color: var(--ink-2); }
+    .ship .eta { grid-area: eta; text-align: right; font-weight: 600; }
+    .ship .eta .sub { font-weight: 400; }
+    .eta-label { display: inline; font-weight: 400; color: var(--ink-2); }
+    .ship .status { grid-area: status; width: auto; text-align: right; }
+    .ship.needs .status, .ship.was-late .status { margin-top: 8px; text-align: left; }
+    .detail { padding: 16px 16px 96px; }
+    .close { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="page">
+  <header class="topbar">
+    <strong>Freight Ops</strong>
+    <span>Mon 28 Dec 2026, <span id="clock">12:40</span></span>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <h1>Shipments</h1>
+      <div class="filters" id="filters" role="group" aria-label="Filter shipments"></div>
+      <div class="search" role="search">
+        <label class="sr-only" for="q">Search by reference, customer, city or driver</label>
+        <input id="q" type="search" placeholder="Reference, customer, city or driver" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="layout">
+      <section aria-label="Shipment list">
+        <table id="table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Reference</th>
+              <th role="columnheader" scope="col">Customer</th>
+              <th role="columnheader" scope="col">Origin → destination</th>
+              <th role="columnheader" scope="col">Driver</th>
+              <th role="columnheader" scope="col">ETA</th>
+              <th role="columnheader" scope="col">Status</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <p id="empty-text"></p>
+          <button type="button" class="btn" id="reset">Show all shipments</button>
+        </div>
+        <p class="sr-only" id="result-count" role="status"></p>
+      </section>
+      <div id="detail-slot"></div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail" aria-label="Shipment details"></aside>
+
+<div class="toast" id="toast">
+  <span id="toast-text" role="status"></span>
+  <button type="button" id="undo">Undo</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // day: 1 means the ETA falls on the next day (Tue 29 Dec).
+  var SHIPMENTS = [
+    { ref: "SF-24001", customer: "Northwind Foods", origin: "Hamburg", destination: "Vienna", driver: "Jan Kowalski",
+      eta: "14:20", status: "ontime", events: [
+        { t: "06:10", text: "Loaded at Hamburg DC" },
+        { t: "11:45", text: "On schedule at Regensburg" } ] },
+    { ref: "SF-24002", customer: "Atlas Pharma", origin: "Antwerp", destination: "Lyon", driver: "Sophie Laurent",
+      eta: "17:45", status: "ontime", events: [
+        { t: "07:20", text: "Loaded at Antwerp cold store" },
+        { t: "12:05", text: "Temperature log normal (2–8 °C)" } ] },
+    { ref: "SF-24003", customer: "Brightline Retail", origin: "Gdańsk", destination: "Prague", driver: "Tomasz Nowak",
+      eta: "19:10", planned: "16:10", status: "delayed", open: true,
+      cause: "Queue at the Bohumín border crossing",
+      problem: "Queue at the Bohumín border crossing. Confirm the new ETA of 19:10 with the customer’s receiving dock.",
+      action: "Mark ETA confirmed", doneNote: "New ETA confirmed", doneEvent: "Revised ETA accepted by customer",
+      events: [
+        { t: "05:30", text: "Departed Gdańsk depot" },
+        { t: "12:20", text: "Queued at Bohumín border crossing (+3 h)", hot: true },
+        { t: "12:40", text: "Revised ETA sent to Prague DC: 19:10" } ] },
+    { ref: "SF-24004", customer: "Kestrel Auto Parts", origin: "Turin", destination: "Zurich", driver: "Luca Romano",
+      eta: null, planned: "15:30", status: "customs", open: true,
+      cause: "Export declaration missing at Chiasso",
+      problem: "Export declaration missing at Chiasso. The truck cannot cross until the broker files it.",
+      action: "Mark papers received", doneNote: "Cleared to proceed", doneEvent: "Customs papers received, cleared to proceed",
+      events: [
+        { t: "07:00", text: "Loaded at Turin plant" },
+        { t: "12:15", text: "Held at Chiasso customs, export declaration missing", hot: true } ] },
+    { ref: "SF-24005", customer: "Verdant Produce", origin: "Valencia", destination: "Paris", driver: "Ana Ruiz",
+      eta: "09:30", day: 1, status: "ontime", events: [
+        { t: "Sun 18:00", text: "Loaded at Valencia packhouse" },
+        { t: "06:15", text: "Overnight rest completed" } ] },
+    { ref: "SF-24006", customer: "Halden Steel", origin: "Ostrava", destination: "Bratislava", driver: "Petr Dvořák",
+      eta: "20:15", status: "ontime", events: [
+        { t: "09:00", text: "Loaded at Ostrava mill" },
+        { t: "12:10", text: "On schedule at Žilina" } ] },
+    { ref: "SF-24007", customer: "Oakfield Dairy", origin: "Ghent", destination: "Cologne", driver: "Lars Jensen",
+      eta: "15:00", status: "ontime", events: [
+        { t: "08:40", text: "Loaded at Ghent dairy" },
+        { t: "11:55", text: "On schedule at Liège" } ] },
+    { ref: "SF-24008", customer: "Summit Electronics", origin: "Madrid", destination: "Porto", driver: "Diego Álvarez",
+      eta: "13:40", status: "ontime", events: [
+        { t: "06:30", text: "Loaded at Madrid warehouse" },
+        { t: "11:20", text: "On schedule at Salamanca" } ] },
+    { ref: "SF-24009", customer: "Pinecrest Textiles", origin: "Milan", destination: "Zurich", driver: "Elena Russo",
+      eta: "08:55", status: "delivered", events: [
+        { t: "05:10", text: "Loaded at Milan hub" },
+        { t: "08:55", text: "Delivered and signed by receiver" } ] }
+  ];
+
+  function needsAction(s) { return !!s.open; }
+  function isDelivered(s) { return s.status === "delivered"; }
+
+  var FILTERS = [
+    { id: "all", label: "All", test: function () { return true; } },
+    { id: "attn", label: "Needs action", test: needsAction },
+    { id: "ontime", label: "On time", test: function (s) { return s.status === "ontime"; } },
+    { id: "delivered", label: "Delivered", test: isDelivered }
+  ];
+  var GROUPS = [
+    { label: "Needs action", test: needsAction },
+    { label: "On the road", test: function (s) { return !needsAction(s) && !isDelivered(s); } },
+    { label: "Delivered", test: isDelivered }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var table = $("table"), detail = $("detail"), scrim = $("scrim"), q = $("q"), filters = $("filters");
+  var overlay = window.matchMedia("(max-width: 1279px)");
+  var state = { filter: "all", query: "", selected: null, undo: null };
+
+  function esc(v) {
+    return String(v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+  }
+  function fold(v) { return v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function find(ref) { return SHIPMENTS.find(function (s) { return s.ref === ref; }); }
+
+  // The sample day starts at 12:40 and runs forward, so logged events match the header clock.
+  var opened = Date.now();
+  function now() {
+    var m = (760 + Math.floor((Date.now() - opened) / 60000)) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+  setInterval(function () { $("clock").textContent = now(); }, 5000);
+
+  /* ---------- shared bits ---------- */
+  function statusHtml(s) {
+    if (s.status === "ontime") return '<span class="ontime">On time</span>';
+    if (s.status === "delivered") return "Delivered";
+    if (s.status === "delayed") {
+      return s.open ? '<span class="tag delayed">Delayed 3 h at the border</span>' : '<span class="handled">Delayed 3 h</span>';
+    }
+    return s.open ? '<span class="tag customs">Waiting for customs papers</span>' : '<span class="handled">Customs papers received</span>';
+  }
+  function etaHtml(s, inList) {
+    if (isDelivered(s)) return (inList ? '<span class="eta-label">Arrived </span>' : "") + esc(s.eta) +
+      (inList ? "" : '<span class="sub">Arrived</span>');
+    return (inList ? '<span class="eta-label">ETA </span>' : "") +
+      (s.eta ? (s.day ? "Tue " : "") + esc(s.eta) : "Not set") +
+      (s.planned ? '<span class="sub">Planned ' + esc(s.planned) + "</span>" : "");
+  }
+
+  /* ---------- list ---------- */
+  function rowHtml(s) {
+    var note = s.open ? s.cause : s.doneNote;
+    var cls = "ship" + (s.open ? " needs" : s.doneNote ? " was-late" : "") + (s.ref === state.selected ? " selected" : "");
+    return '<tr role="row" class="' + cls + '" data-ref="' + s.ref + '">' +
+      '<td role="cell" class="c-ref"><button type="button" class="ref"' + (s.ref === state.selected ? ' aria-current="true"' : "") +
+        ' aria-label="Open ' + s.ref + ", " + esc(s.customer) + '">' + s.ref + "</button></td>" +
+      '<td role="cell" class="cust">' + esc(s.customer) + "</td>" +
+      '<td role="cell" class="route">' + esc(s.origin) + " → " + esc(s.destination) + "</td>" +
+      '<td role="cell" class="driver">' + esc(s.driver) + "</td>" +
+      '<td role="cell" class="eta">' + etaHtml(s, true) + "</td>" +
+      '<td role="cell" class="status">' + statusHtml(s) + (note ? '<span class="sub">' + esc(note) + "</span>" : "") + "</td></tr>";
+  }
+  function sortKey(s) { return (s.day || 0) + (s.eta || s.planned); }
+
+  function renderList() {
+    var test = FILTERS.find(function (f) { return f.id === state.filter; }).test;
+    var needle = fold(state.query);
+    var shown = SHIPMENTS.filter(function (s) {
+      return test(s) && fold([s.ref, s.customer, s.origin, s.destination, s.driver].join(" ")).indexOf(needle) !== -1;
+    });
+    Array.from(table.tBodies).forEach(function (b) { b.remove(); });
+    table.insertAdjacentHTML("beforeend", GROUPS.map(function (g) {
+      var rows = shown.filter(g.test);
+      // Most urgent list keeps its order; the rest runs by next arrival.
+      if (g.test !== needsAction) rows.sort(function (a, b) { return sortKey(a) < sortKey(b) ? -1 : 1; });
+      return rows.length ? '<tbody role="rowgroup"><tr role="row" class="group"><th role="rowheader" scope="rowgroup" colspan="6">' + g.label +
+        "</th></tr>" + rows.map(rowHtml).join("") + "</tbody>" : "";
+    }).join(""));
+    table.hidden = !shown.length;
+    $("empty").hidden = !!shown.length;
+    $("empty-text").textContent = state.query
+      ? "No shipments match “" + state.query + "”" + (state.filter === "all" ? "." : " in this filter.")
+      : state.filter === "attn" ? "Nothing needs action right now." : "No shipments in this filter.";
+    $("result-count").textContent = shown.length + (shown.length === 1 ? " shipment" : " shipments") + " shown";
+  }
+
+  filters.innerHTML = FILTERS.map(function (f) {
+    return '<button type="button" class="filter" data-filter="' + f.id + '">' + f.label + " <b></b></button>";
+  }).join("");
+  function renderFilters() {
+    FILTERS.forEach(function (f, i) {
+      var b = filters.children[i];
+      b.setAttribute("aria-pressed", String(f.id === state.filter));
+      b.querySelector("b").textContent = SHIPMENTS.filter(f.test).length;
+    });
+  }
+
+  /* ---------- detail ---------- */
+  function renderDetail() {
+    var s = find(state.selected);
+    if (!s) { detail.innerHTML = "<p>Select a shipment to see its details.</p>"; return; }
+    var text = s.open ? s.problem : s.doneNote ? s.doneNote + "." : "";
+    detail.innerHTML =
+      '<button type="button" class="close" data-act="close">← Back to shipments</button>' +
+      '<h2 tabindex="-1" id="d-title">' + esc(s.customer) + "</h2>" +
+      '<p class="d-ref">' + s.ref + "</p>" +
+      "<p>" + statusHtml(s) + "</p>" +
+      (text ? '<p class="problem">' + esc(text) + "</p>" : "") +
+      '<div class="actions">' +
+        (s.open ? '<button type="button" class="btn primary" data-act="resolve">' + s.action + "</button>" : "") +
+        '<button type="button" class="btn" data-act="log">Log driver contact</button>' +
+      "</div>" +
+      '<dl class="facts">' +
+        "<div><dt>Origin</dt><dd>" + esc(s.origin) + "</dd></div>" +
+        "<div><dt>Destination</dt><dd>" + esc(s.destination) + "</dd></div>" +
+        "<div><dt>Driver</dt><dd>" + esc(s.driver) + "</dd></div>" +
+        "<div><dt>ETA</dt><dd>" + etaHtml(s, false) + "</dd></div>" +
+      "</dl>" +
+      "<h3>Timeline</h3>" +
+      '<ol class="timeline">' + s.events.map(function (e) {
+        return "<li" + (e.hot ? ' class="hot"' : "") + "><time>" + e.t + "</time><span>" + esc(e.text) + "</span></li>";
+      }).join("") + "</ol>";
+  }
+
+  function setOpen(open) {
+    open = open && overlay.matches;
+    detail.classList.toggle("open", open);
+    scrim.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    $("page").inert = open;
+    if (open) { detail.setAttribute("role", "dialog"); detail.setAttribute("aria-modal", "true"); }
+    else { detail.removeAttribute("role"); detail.removeAttribute("aria-modal"); }
+  }
+  function focusRow() {
+    var b = table.querySelector('[data-ref="' + state.selected + '"] .ref');
+    (b || filters.querySelector('[aria-pressed="true"]')).focus();
+  }
+  function closeDetail() { setOpen(false); focusRow(); }
+
+  function select(ref) {
+    state.selected = ref;
+    // Update in place so keyboard focus stays on the row.
+    table.querySelectorAll(".ship").forEach(function (r) {
+      var on = r.dataset.ref === ref;
+      r.classList.toggle("selected", on);
+      if (on) r.querySelector(".ref").setAttribute("aria-current", "true");
+      else r.querySelector(".ref").removeAttribute("aria-current");
+    });
+    renderDetail();
+    detail.scrollTop = 0;
+    if (overlay.matches) { setOpen(true); $("d-title").focus(); }
+  }
+  function renderAll() { renderFilters(); renderList(); renderDetail(); }
+
+  /* ---------- actions ---------- */
+  var toastTimer;
+  function hideToast() { $("toast").classList.remove("show"); state.undo = null; }
+  function showToast(msg, undo) {
+    clearTimeout(toastTimer);
+    $("toast-text").textContent = msg;
+    state.undo = undo;
+    $("toast").classList.add("show");
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+  function act(name) {
+    var s = find(state.selected);
+    var event = { t: now(), text: name === "log" ? "Driver contacted by ops" : s.doneEvent };
+    var wasOpen = s.open;
+    s.events.push(event);
+    if (name === "resolve") s.open = false;
+    renderAll();
+    if (name === "log") detail.querySelector('[data-act="log"]').focus();
+    else $("d-title").focus();
+    showToast(name === "log" ? "Driver contact logged on " + s.ref : s.ref + ": " + s.doneNote.toLowerCase(), function () {
+      s.events.splice(s.events.indexOf(event), 1);
+      if (name === "resolve") s.open = wasOpen;
+      renderAll();
+    });
+  }
+
+  /* ---------- events ---------- */
+  filters.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filter]");
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    renderFilters(); renderList();
+  });
+  table.addEventListener("click", function (e) {
+    var r = e.target.closest("[data-ref]");
+    if (r) select(r.dataset.ref);
+  });
+  detail.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "close") closeDetail(); else act(b.dataset.act);
+  });
+  q.addEventListener("input", function () { state.query = q.value.trim(); renderList(); });
+  $("reset").addEventListener("click", function () {
+    state.filter = "all"; state.query = ""; q.value = "";
+    renderFilters(); renderList();
+    filters.children[0].focus();
+  });
+  $("undo").addEventListener("click", function () {
+    var undo = state.undo;
+    clearTimeout(toastTimer);
+    hideToast();
+    if (undo) undo();
+    if (detail.classList.contains("open") || !overlay.matches) $("d-title").focus(); else focusRow();
+  });
+  scrim.addEventListener("click", closeDetail);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && detail.classList.contains("open")) closeDetail();
+  });
+
+  // Wide: the detail sits beside the list. Narrow: it lives outside #page so the list can go inert behind it.
+  function place() {
+    if (overlay.matches) document.body.insertBefore(detail, $("toast"));
+    else {
+      $("detail-slot").replaceWith(detail);
+      if (!state.selected) state.selected = (SHIPMENTS.find(needsAction) || SHIPMENTS[0]).ref;
+    }
+    if (overlay.matches && !$("detail-slot")) {
+      var slot = document.createElement("div");
+      slot.id = "detail-slot";
+      document.querySelector(".layout").appendChild(slot);
+    }
+    setOpen(false);
+    renderAll();
+  }
+  overlay.addEventListener("change", place);
+  place();
+})();
+</script>
+</body>
+</html>

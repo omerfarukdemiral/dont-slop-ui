@@ -1,10 +1,10 @@
 [
-  {"rule": 5, "change": "Header alert pills removed; row flags already show the same facts."},
-  {"rule": 6, "change": "Stage pills became plain text; only interview and waiting flags stay badges."},
-  {"rule": 28, "change": "AI summary no longer sits in a bordered box."},
-  {"rule": 19, "change": "Removed the subtitle, including the unverified remote-friendly claim."},
-  {"rule": 5, "change": "Removed the Jobs / Engineering breadcrumb above the title."},
-  {"rule": 18, "change": "Removed arrows and middle dots; commas now separate role, city and interview details."},
-  {"rule": 1, "change": "Selected row lost its coloured left stripe."},
-  {"rule": 14, "change": "Detail section labels are sentence case, not small uppercase."}
+  {"rule": "D1", "change": "Serif headings and a dark teal band replace the generic blue look."},
+  {"rule": "D6", "change": "Alerts sit in the band and the detail panel runs the full list height."},
+  {"rule": 6, "change": "Stage is plain text; only interview-today and waiting rows get a badge."},
+  {"rule": 17, "change": "Font sizes cut from about nine to four: 32, 20, 16 and 13 pixels."},
+  {"rule": 1, "change": "Removed the blue stripe on the selected row; selection is a tint."},
+  {"rule": "U2", "change": "Candidates needing attention now sort to the top of the list."},
+  {"rule": 14, "change": "Uppercase section labels became plain serif headings."},
+  {"rule": "U5", "change": "Moving a candidate shows an Undo button for six seconds."}
 ]

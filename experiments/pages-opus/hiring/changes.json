@@ -1,10 +1,10 @@
 [
-  {"rule": 6, "change": "Stage is plain text; only the late reply and today's interview get badges."},
-  {"rule": 24, "change": "Green now marks only the primary button, and red only the overdue reply."},
-  {"rule": 5, "change": "One line in the header replaces the \"AI summary\" label on all nine rows."},
-  {"rule": 28, "change": "The message box and the lines between experience and activity entries are gone."},
-  {"rule": 17, "change": "Six font sizes became three: 24, 16 and 14 pixels."},
-  {"rule": 8, "change": "Each clickable candidate row now has a small chevron on the right."},
-  {"rule": 15, "change": "The candidate panel no longer has its own scrollbar; the page scrolls once."},
-  {"rule": 7, "change": "Moving a candidate no longer pushes down the content below the button."}
+  {"rule": "D4", "change": "The open candidate now sits on a full-height dark green panel."},
+  {"rule": "D5", "change": "Each row shows a strip with one block per day, coloured by stage."},
+  {"rule": "D3", "change": "The open candidate's name grew from 26 to 44 pixels on desktop."},
+  {"rule": 2, "change": "The \"AI summary:\" label repeated in every row is now stated once above the list."},
+  {"rule": 24, "change": "Today's interview is now amber instead of the green used for the brand."},
+  {"rule": 28, "change": "The lines between experience and activity entries are gone; spacing separates them."},
+  {"rule": "U5", "change": "Moves stay undoable after leaving a candidate, and \"Mark as replied\" gained an undo."},
+  {"rule": 7, "change": "The move button keeps its place and size after a candidate moves."}
 ]

@@ -1,25 +1,40 @@
 <!DOCTYPE html>
+<!--
+  Purpose: the recruiter opens a candidate and moves them to the next stage.
+
+  Person and moment: a recruiter starting the day with one open job and nine candidates.
+  Main task: 1. pick a candidate, 2. read the summary, 3. press "Move to ...". The most urgent one is already open.
+  Questions in order: Who needs me today? Who is this? Where are they in the process? What is next?
+
+  World: a wall calendar with days crossed off, a CV on the desk, a hiring pipeline.
+  Type: Seravek (humanist sans, kept from the old page) at two extremes, 44 px name against 16 and 14 px text.
+  Colour: paper #f3f7f4, ink #16211e, brand green #0b4a3b, supporting pale green #cfe3da.
+          Red means a late reply, amber means today. Neither is used for anything else.
+  Signature: the day strip. One block per day from 24 Nov to today, filled from the day a person applied,
+             in the tone of the stage they were in. Marta's twelve unanswered days are twelve red blocks.
+  Kept from the old page: typeface, green, split view, four-step stage track, "Open next" flow.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Senior Backend Engineer: candidates</title>
-<!-- Purpose: the recruiter opens a candidate and moves them to the next stage. -->
 <style>
 :root {
   color-scheme: light;
+  --paper: #f3f7f4;
   --ink: #16211e;
-  --muted: #51605b;
-  --line: #dde2e0;
-  --paper: #ffffff;
-  --panel: #f4f6f5;
-  --hover: #f4f6f5;
-  --pick: #e7ebe9;
-  --action: #0b5b48;      /* primary button only */
-  --action-dark: #074435;
-  --late: #a12a10;        /* overdue reply only */
-  --late-bg: #fbe6e0;
-  --heading: 24px;
+  --muted: #4a5b55;
+  --line: #d3dfd9;
+  --hover: #e5eee9;
+  --pick: #cfe3da;
+  --green: #0b4a3b;
+  --green-deep: #073629;
+  --on-green: #bdd6cc;
+  --late: #a92f14;
+  --today: #724600;
+  --big: 44px;
+  --head: 24px;
   --small: 14px;
   --pad: 32px;
 }
@@ -28,122 +43,160 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.5 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", "Source Sans 3", sans-serif;
+  font: 16px/1.4 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", "Source Sans 3", sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
 }
-h1, h2, h3, p, ul { margin: 0; padding: 0; }
-ul { list-style: none; }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 [tabindex="-1"]:focus { outline: none; }
-svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: 100vh; }
-.list { container-type: inline-size; min-width: 0; padding-bottom: 32px; }
-
-/* Header and stage filter */
-.top { padding: 32px var(--pad) 0; }
-h1, .sheet h2 { font-size: var(--heading); line-height: 32px; font-weight: 600; }
-.top p { color: var(--muted); }
-.stages { display: flex; gap: 24px; margin: 16px var(--pad) 0; border-bottom: 1px solid var(--line); }
-.stages button {
-  display: flex; gap: 8px; align-items: baseline;
-  min-height: 44px; padding: 8px 0; margin-bottom: -1px;
-  background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap;
-}
-.stages b { font-weight: 400; font-variant-numeric: tabular-nums; }
-.stages button:hover { color: var(--ink); }
-.stages button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
-
-/* Candidate rows */
-.group h2 { padding: 24px var(--pad) 8px; font-size: 16px; font-weight: 600; }
-.row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr) 80px 104px 112px 16px;
-  grid-template-areas: "name role city stage applied chev" "sum sum sum flag flag chev";
-  gap: 4px 16px;
-  padding: 12px var(--pad);
-}
-.row + .row::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 1px; background: var(--line); }
-.row:hover { background: var(--hover); }
-.row button { grid-area: name; justify-self: start; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; }
-.row button::after { content: ""; position: absolute; inset: 0; }
-.row button:focus-visible { outline: none; }
-.row button:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; }
-.role { grid-area: role; }
-.city { grid-area: city; }
-.stage { grid-area: stage; white-space: nowrap; }
-.applied { grid-area: applied; text-align: right; white-space: nowrap; }
-.sum { grid-area: sum; color: var(--muted); }
-.chev { grid-area: chev; align-self: center; color: var(--muted); }
-.flag { grid-area: flag; justify-self: end; align-self: start; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: var(--small); line-height: 20px; font-weight: 600; white-space: nowrap; background: #d5dcd9; }
-.badge.late { background: var(--late-bg); color: var(--late); }
-.empty { padding: 32px var(--pad); color: var(--muted); }
-
-/* Open candidate. Sticky with no overflow, so the page keeps a single scroll area. */
-.detail { background: var(--panel); min-width: 0; }
-.sheet { position: sticky; top: 0; padding: 32px var(--pad); }
-.back { display: none; }
-
-/* The text line keeps its height when empty, so nothing below moves after a stage change. */
-.act { margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
-.act p { min-height: 24px; }
-.buttons { display: flex; gap: 8px; }
-.btn { min-height: 44px; padding: 8px 16px; border-radius: 6px; font-weight: 600; background: var(--paper); border: 1px solid #87958f; }
-.btn:hover { border-color: var(--ink); }
-.btn.primary { flex: 1; background: var(--action); border-color: var(--action); color: #fff; }
-.btn.primary:hover { background: var(--action-dark); }
-
-.sheet section { margin-top: 24px; }
-.act + section { margin-top: 12px; }
-.sheet h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-.sheet h3.late { color: var(--late); }
-.note { color: var(--muted); font-size: var(--small); }
-.message { margin-bottom: 12px; }
-.pairs { margin-top: 8px; }
-h3 + .pairs { margin-top: 0; }
-.pairs li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 2px 0; }
-.pairs li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* The list adapts to its own width, not the window's */
-@container (max-width: 800px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto 16px;
-    grid-template-areas: "name stage chev" "role applied chev" "city city chev" "sum sum chev" "flag flag chev";
-    gap: 0 12px;
-  }
-  .sum { margin-top: 4px; }
-  .flag { justify-self: start; margin-top: 8px; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: 100vh; }
+.list { container-type: inline-size; min-width: 0; padding-bottom: 32px; }
+
+/* Header and stage filter. The filter swatches are also the key to the day strips. */
+.top { padding: 28px var(--pad) 0; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+h1 { font-size: var(--head); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+.top p { color: var(--muted); white-space: nowrap; }
+.stages { display: flex; gap: 28px; margin: 12px var(--pad) 0; border-bottom: 1px solid var(--line); }
+.stages button {
+  display: flex; gap: 8px; align-items: center;
+  min-height: 48px; padding: 8px 0; margin-bottom: -1px;
+  background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted);
 }
-@container (max-width: 560px) {
-  .stages { gap: 8px; justify-content: space-between; }
-  .stages button { flex-direction: column-reverse; gap: 0; align-items: flex-start; font-size: var(--small); line-height: 20px; }
+.stages b { color: var(--ink); font-weight: 600; }
+.stages button:hover { color: var(--ink); border-color: var(--line); }
+.stages button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--green); }
+.stages i { width: 8px; height: 16px; }
+
+/* Stage tones, light to dark along the process */
+.s0 { background: #fff; box-shadow: inset 0 0 0 1.5px #4f8a76; }
+.s1 { background: #7fb5a1; }
+.s2 { background: #2f7f68; }
+.s3 { background: #06291f; }
+.s-late { background: #c93c1c; }
+.s-today { background: #e59a00; }
+
+/* Column heads, rows and day strips share one grid */
+.head, .row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 316px; gap: 0 24px; padding-inline: var(--pad); }
+.head { padding-top: 16px; font-size: var(--small); color: var(--muted); }
+.key { display: none; }
+.axis { position: relative; height: 20px; }
+.axis span { position: absolute; top: 0; white-space: nowrap; }
+.axis span:last-child { right: 0; color: var(--ink); font-weight: 600; }
+
+.group h2 { padding: 24px var(--pad) 8px; font-size: 16px; font-weight: 600; color: var(--green); }
+.group + .group h2 { padding-top: 32px; }
+.group h2 span { font-weight: 400; color: var(--muted); }
+.row { position: relative; padding-block: 12px; grid-template-areas: "who about days"; transition: background-color .15s; }
+.row + .row::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 1px; background: var(--line); }
+.row:hover { background: var(--hover); }
+.who { grid-area: who; font-size: var(--small); color: var(--muted); }
+.who span { display: block; }
+.row button { display: block; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font-size: 16px; font-weight: 600; }
+.row button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.row button:focus-visible { outline: none; }
+.row button:focus-visible::after { outline: 3px solid var(--green); outline-offset: -3px; }
+.about { grid-area: about; min-width: 0; text-wrap: pretty; }
+.keep { white-space: nowrap; }
+.flag { font-weight: 600; }
+.late { color: var(--late); }
+.soon { color: var(--today); }
+.days { grid-area: days; min-width: 0; }
+.days p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.days p span:last-child { color: var(--muted); font-size: var(--small); }
+.strip { display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 2px; height: 18px; margin-top: 8px; }
+/* Days before the application are a thin line, so they do not look like a loading skeleton */
+.strip i { align-self: center; height: 2px; background-color: rgba(11, 74, 59, .24); }
+.strip i[class] { height: 100%; }
+.strip .s0 { background-color: #fff; }
+.strip .s1 { background-color: #7fb5a1; }
+.strip .s2 { background-color: #2f7f68; }
+.strip .s3 { background-color: #06291f; }
+.strip .s-late { background-color: #c93c1c; }
+.strip .s-today { background-color: #e59a00; }
+.chev { display: none; }
+.empty { padding: 32px var(--pad); color: var(--muted); }
+
+/* Open candidate: the brand colour owns this whole side */
+.detail { background: var(--green); color: #fff; min-width: 0; }
+.detail :focus-visible { outline-color: #fff; }
+.sheet {
+  position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 28px var(--pad) 40px;
+  scrollbar-width: thin; scrollbar-color: #2f6f5d transparent;
+}
+.back { display: none; }
+.sheet h2 { font-size: var(--big); line-height: 1.02; font-weight: 600; letter-spacing: -.02em; margin-bottom: 12px; overflow-wrap: break-word; text-wrap: balance; }
+.facts { color: var(--on-green); }
+.track { display: grid; grid-template-columns: 1fr 1.4fr 1fr 1fr; gap: 4px; margin-top: 24px; font-size: var(--small); color: var(--on-green); }
+.track li { border-top: 8px solid #2c6655; padding-top: 6px; }
+.track .done { border-color: #fff; }
+.track [aria-current] { color: #fff; font-weight: 600; }
+
+/* Both lines keep their height in every state, so nothing jumps after a move */
+.act { margin-top: 12px; }
+.state { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
+.primary, .second { min-height: 44px; padding: 8px 16px; border-radius: 6px; font-weight: 600; }
+.primary { display: block; width: 100%; min-height: 52px; background: #fff; border: 0; color: var(--green); }
+.primary:hover { background: var(--pick); }
+.primary:active { background: #b7d3c7; }
+.second { background: transparent; border: 1px solid currentColor; }
+.act .second:hover { background: #1b5a4a; }
+.last { min-height: 52px; display: flex; align-items: center; color: var(--on-green); }
+
+.sheet section { margin-top: 28px; }
+.sheet h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.sheet .due { font-size: var(--head); line-height: 1.2; color: #ffcb66; margin: 0; }
+.note { color: var(--on-green); font-size: var(--small); margin-top: 4px; }
+.message { background: var(--paper); color: var(--ink); border-radius: 6px; padding: 16px; }
+.message :focus-visible { outline-color: var(--green); }
+.message .second { width: 160px; margin-top: 12px; color: var(--green); }
+.message .second:hover { background: var(--pick); }
+.pairs li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+.pairs li > span:first-child { color: var(--on-green); }
+
+/* The list adapts to its own width, not the window's */
+@container (max-width: 860px) {
+  .head { display: block; }
+  .head > span { display: none; }
+  .head .key { display: block; margin-bottom: 12px; }
+  .row { grid-template-columns: minmax(0, 1fr) 20px; grid-template-areas: "who who" "about about" "days days"; gap: 8px 12px; padding-block: 16px; }
+  .who { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .who button { grid-column: 1 / -1; padding-right: 32px; }
+  .chev { display: block; grid-row: 1; grid-column: 2; align-self: start; margin: 2px -6px 0 0; justify-self: end; color: var(--muted); }
+  .strip { margin-top: 4px; }
 }
 @media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr) 400px; } :root { --pad: 24px; } }
 @media (min-width: 821px) {
   .row.picked { background: var(--pick); }
+  .row.picked::before, .row.picked + .row::before { display: none; }
 }
 @media (max-width: 820px) {
-  :root { --pad: 16px; }
+  :root { --pad: 16px; --big: 36px; }
   .app { display: block; }
-  .detail { display: none; min-height: 100vh; min-height: 100dvh; background: var(--paper); }
+  .detail { display: none; min-height: 100vh; min-height: 100dvh; }
   .open .list { display: none; }
   .open .detail { display: block; }
-  .top { padding-top: 24px; }
-  .sheet { position: static; padding: 8px var(--pad) 136px; }
-  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; padding: 0 8px 0 0; border: 0; background: none; font-weight: 600; }
-  /* Text sits above the buttons here, so the buttons stay put at the bottom edge. */
+  .top { display: block; padding-block: 24px 20px; background: var(--green); color: #fff; }
+  h1 { font-size: var(--big); line-height: 1.02; letter-spacing: -.02em; }
+  .top p { margin-top: 8px; color: var(--on-green); }
+  .stages { gap: 4px; justify-content: space-between; margin-top: 8px; }
+  .stages button { display: grid; grid-template-columns: auto 1fr; gap: 0 6px; font-size: var(--small); text-align: left; min-width: 44px; }
+  .stages b { grid-row: 1; font-size: 16px; }
+  .stages i { grid-row: 1; height: 14px; }
+  .stages span { grid-row: 2; grid-column: 1 / -1; white-space: nowrap; }
+  .sheet { position: static; max-height: none; overflow: visible; padding: 8px var(--pad) calc(168px + env(safe-area-inset-bottom)); }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; padding: 0 8px 0 0; border: 0; background: none; font-weight: 600; }
   .act {
-    position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0; flex-direction: column-reverse;
-    padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom));
-    background: var(--paper); border-top: 1px solid var(--line);
+    position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: 8px var(--pad) calc(12px + env(safe-area-inset-bottom));
+    background: var(--green-deep);
   }
-  .act p:empty { display: none; }
-  .act + section { margin-top: 24px; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -151,9 +204,15 @@ h3 + .pairs { margin-top: 0; }
   <main class="list">
     <header class="top">
       <h1>Senior Backend Engineer</h1>
-      <p>Today is 28 Dec. Candidate summaries are written by AI.</p>
+      <p>Today, 28 Dec</p>
     </header>
     <div class="stages" id="stages" role="group" aria-label="Filter candidates by stage"></div>
+    <div class="head" aria-hidden="true">
+      <p class="key">One block is one day. Summaries are written by AI.</p>
+      <span>Candidate</span>
+      <span>AI summary</span>
+      <div class="axis" id="axis"></div>
+    </div>
     <div id="rows"></div>
   </main>
   <aside class="detail" aria-label="Open candidate"><div class="sheet" id="sheet"></div></aside>
@@ -163,7 +222,7 @@ h3 + .pairs { margin-top: 0; }
 <script>
 const STAGES = ["New", "Phone screen", "Interview", "Offer"];
 
-// Sample data. "Today" is fixed at 28 December so the waiting time and interview stay true.
+// Sample data. "Today" is fixed at 28 Dec so the waiting time and interview stay true.
 const people = [
   { id: "marta", name: "Marta Kowalczyk", role: "Backend Engineer, Parcelwise", city: "Kraków", applied: "9 Dec", stage: 1,
     waiting: 12, message: "Thanks for the call yesterday. Could this role work as a four-day week? I'm also in another process, so it would help to know the next step and rough timing.",
@@ -209,63 +268,87 @@ const $ = id => document.getElementById(id);
 const narrow = matchMedia("(max-width: 820px)");
 let filter = null, current = "marta", moved = null, listScroll = 0;
 
-const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const CHEV_RIGHT = icon("m9 18 6-6-6-6");
-const CHEV_LEFT = icon("m15 18-6-6 6-6");
-
 const find = id => people.find(p => p.id === id);
 const dueToday = p => Boolean(p.waiting || (p.interview && p.stage === 2));
+
+// Day strip: day 0 is 24 Nov, day 34 is today, 28 Dec.
+const TODAY = 34;
+const dayOf = date => { const [d, m] = date.split(" "); return Number(d) + (m === "Nov" ? -24 : 6); };
+const newest = (a, b) => dayOf(b.applied) - dayOf(a.applied);
+// Which stage a log entry started, or -1 when it did not start one.
+function stageStarted(text) {
+  if (text === "Applied") return 0;
+  if (text === "Phone screen held") return 1;
+  return text.startsWith("Moved to ") ? STAGES.indexOf(text.slice(9)) : -1;
+}
+function strip(p) {
+  const starts = p.log.map(([date, text]) => [dayOf(date), stageStarted(text)]).filter(s => s[1] >= 0);
+  let cells = "";
+  for (let d = 0; d <= TODAY; d++) {
+    const at = starts.filter(s => s[0] <= d).map(s => s[1]);
+    let tone = at.length ? `s${Math.max(...at)}` : "";
+    if (p.waiting && d > TODAY - p.waiting) tone = "s-late";
+    else if (d === TODAY && !p.waiting && dueToday(p)) tone = "s-today";
+    cells += tone ? `<i class="${tone}"></i>` : "<i></i>";
+  }
+  return `<div class="strip" aria-hidden="true">${cells}</div>`;
+}
+$("axis").innerHTML = ["24 Nov", "1 Dec", "8 Dec", "15 Dec"].map(t =>
+  `<span style="left:${dayOf(t) / 35 * 100}%">${t}</span>`).join("") + "<span>Today</span>";
+
+const chevron = turn => `<svg ${turn ? "" : 'class="chev"'} width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${turn ? "M12 5l-5 5 5 5" : "M8 5l5 5-5 5"}"/></svg>`;
+
+// Keeps words such as "on-call" and "energy-meter" on one line.
+const keep = text => text.replace(/\S+-\S+/g, '<span class="keep">$&</span>');
+
 function visible() {
   const shown = people.filter(p => filter === null || p.stage === filter);
-  return [...shown.filter(dueToday), ...shown.filter(p => !dueToday(p))];
+  return [...shown.filter(dueToday), ...shown.filter(p => !dueToday(p)).sort(newest)];
 }
-// Badges mark only the two exceptions: an overdue reply and an interview today.
 function flag(p) {
-  if (p.waiting) return `<span class="flag badge late">Waiting ${p.waiting} days for a reply</span>`;
-  if (dueToday(p)) return `<span class="flag badge">Interview today at ${p.interview}</span>`;
+  if (p.waiting) return `<p class="flag late">Waiting ${p.waiting} days for a reply</p>`;
+  if (dueToday(p)) return `<p class="flag soon">Interview today at ${p.interview}</p>`;
   return "";
 }
-
 function row(p) {
   const picked = p.id === current;
   return `<li class="row ${picked ? "picked" : ""}">
-    <button data-key="row-${p.id}" data-open="${p.id}" ${picked ? 'aria-current="true"' : ""}>${p.name}</button>
-    <span class="role">${p.role}</span>
-    <span class="city">${p.city}</span>
-    <span class="stage">${STAGES[p.stage]}</span>
-    <span class="applied">Applied ${p.applied}</span>
-    <span class="sum">${p.sum}</span>
-    ${flag(p)}
-    <span class="chev">${CHEV_RIGHT}</span>
+    <div class="who"><button data-key="row-${p.id}" data-open="${p.id}" ${picked ? 'aria-current="true"' : ""}>${p.name}</button>
+      <span>${p.role}</span><span>${p.city}</span></div>
+    <div class="about">${flag(p)}<p><span class="sr">AI summary: </span>${keep(p.sum)}</p></div>
+    <div class="days"><p><span>${STAGES[p.stage]}</span><span>Applied ${p.applied}</span></p>${strip(p)}</div>
+    ${chevron(false)}
   </li>`;
 }
-function group(title, list) {
-  return list.length ? `<section class="group"><h2>${title}</h2><ul>${list.map(row).join("")}</ul></section>` : "";
+function group(title, note, list) {
+  return list.length ? `<section class="group"><h2>${title} <span>${note}</span></h2><ul>${list.map(row).join("")}</ul></section>` : "";
 }
 
 function action(p) {
-  if (moved && moved.id === p.id) {
-    const next = moved.next && find(moved.next);
-    return `<div class="buttons"><button class="btn" data-do="undo" data-key="undo">Undo move</button>
-      ${next ? `<button class="btn primary" data-next="${next.id}" data-key="next">Open ${next.name}</button>` : ""}</div>
-      <p id="movedText" tabindex="-1">Moved to ${STAGES[p.stage]}</p>`;
-  }
-  if (p.stage === STAGES.length - 1) return `<p>Offer is the last stage.</p>`;
-  return `<div class="buttons"><button class="btn primary" data-do="move" data-key="move">Move to ${STAGES[p.stage + 1]}</button></div><p></p>`;
+  const start = p.log.find(e => stageStarted(e[1]) >= 0);
+  const text = p.stage === 0 ? `New since ${start[0]}` : `${start[1]} ${start[0]}`;
+  const state = `<div class="state"><span id="stateText" tabindex="-1">${text}</span>
+    ${p.moves ? `<button class="second" data-do="undo" data-key="undo">Undo move</button>` : ""}</div>`;
+  if (moved && moved.id === p.id && moved.next)
+    return `${state}<button class="primary" data-next="${moved.next}" data-key="next">Open ${find(moved.next).name}</button>`;
+  if (p.stage === STAGES.length - 1) return `${state}<p class="last">Offer is the last stage.</p>`;
+  return `${state}<button class="primary" data-do="move" data-key="move">Move to ${STAGES[p.stage + 1]}</button>`;
 }
 
 function detail(p) {
   const pairs = list => `<ul class="pairs">${list.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>`;
-  return `<button class="back" data-do="back" data-key="back">${CHEV_LEFT}All candidates</button>
+  return `<button class="back" data-do="back" data-key="back">${chevron(true)}All candidates</button>
     <h2 id="personName" tabindex="-1">${p.name}</h2>
     <p>${p.role}</p>
-    ${pairs([["Stage", STAGES[p.stage]], ["City", p.city], ["Applied", p.applied]])}
+    <p class="facts">${p.city}, applied ${p.applied}</p>
+    <ol class="track" aria-label="Stage">${STAGES.map((s, i) =>
+      `<li class="${i <= p.stage ? "done" : ""}" ${i === p.stage ? 'aria-current="step"' : ""}>${s}</li>`).join("")}</ol>
     <div class="act">${action(p)}</div>
-    ${p.waiting ? `<section><h3 class="late">Waiting ${p.waiting} days for a reply</h3>
-      <p class="message">${p.message}</p>
-      <button class="btn" data-do="replied" data-key="replied">Mark as replied</button></section>` : ""}
-    ${!p.waiting && dueToday(p) ? `<section><h3>Interview today at ${p.interview}</h3></section>` : ""}
-    <section><h3>AI summary</h3><p>${p.sum}</p><p class="note">Based on the CV. Check it against the experience below.</p></section>
+    ${p.message ? `<section class="message"><h3 class="${p.waiting ? "late" : ""}">${p.waiting ? `Waiting ${p.waiting} days for a reply` : "Marked as replied"}</h3>
+      <p>${keep(p.message)}</p>
+      <button class="second" data-do="${p.waiting ? "replied" : "unreplied"}" data-key="reply">${p.waiting ? "Mark as replied" : "Undo replied"}</button></section>` : ""}
+    ${!p.waiting && dueToday(p) ? `<section><h3 class="due">Interview today at ${p.interview}</h3></section>` : ""}
+    <section><h3>AI summary</h3><p>${keep(p.sum)}</p><p class="note">Written by AI from the CV. Check it against the experience below.</p></section>
     <section><h3>Experience</h3>${pairs(p.jobs)}</section>
     <section><h3>Activity</h3>${pairs(p.log)}</section>`;
 }
@@ -275,21 +358,18 @@ function render() {
   const list = visible();
   $("stages").innerHTML = [null, 0, 1, 2, 3].map(s => {
     const n = people.filter(p => s === null || p.stage === s).length;
-    return `<button data-filter="${s === null ? "all" : s}" data-key="f-${s}" aria-pressed="${filter === s}">${s === null ? "All" : STAGES[s]} <b>${n}</b></button>`;
+    return `<button data-filter="${s === null ? "all" : s}" data-key="f-${s}" aria-pressed="${filter === s}">${s === null ? "" : `<i class="s${s}" aria-hidden="true"></i>`}<span>${s === null ? "All" : STAGES[s]}</span> <b>${n}</b></button>`;
   }).join("");
+  const due = list.filter(dueToday);
   $("rows").innerHTML = list.length
-    ? group("Needs action today", list.filter(dueToday)) +
-      group("Everyone else", list.filter(p => !dueToday(p)).sort(newest))
-    : `<p class="empty">No candidates in ${STAGES[filter]}.</p>`;
+    ? group("Needs action today", due.length, due) + group("Everyone else", "newest first", list.filter(p => !dueToday(p)))
+    : `<p class="empty">No candidates in ${STAGES[filter]}. Move someone here from the stage before.</p>`;
   $("sheet").innerHTML = detail(find(current));
   if (key) {
     const el = document.querySelector(`[data-key="${key}"]`);
     if (el) el.focus({ preventScroll: true });
   }
 }
-// The array is already ordered by date within "everyone else"; this keeps it so when a flagged person joins it.
-const day = p => { const [d, m] = p.applied.split(" "); return (m === "Dec" ? 100 : 0) + Number(d); };
-const newest = (a, b) => day(b) - day(a);
 
 const say = text => { $("status").textContent = text; };
 const isOpen = () => $("app").classList.contains("open");
@@ -304,11 +384,7 @@ function open(id, focusName) {
     focusName = true;
   }
   render();
-  if (!narrow.matches) {
-    // On a short window the end of the page pushes the panel up; bring the name back into view.
-    const top = $("sheet").getBoundingClientRect().top;
-    if (top < 0) scrollBy(0, top);
-  }
+  $("sheet").scrollTop = 0;
   if (focusName) $("personName").focus({ preventScroll: true });
 }
 function showList() {
@@ -324,24 +400,34 @@ function back() {
   showList();
   if (history.state && history.state.open) history.back();
 }
+function setFilter(value) {
+  filter = value;
+  const list = visible();
+  // Keep the open candidate if they are in the filtered list, otherwise open the first one.
+  if (list.length && !list.some(p => p.id === current)) { current = list[0].id; moved = null; }
+  render();
+}
 
 function move() {
   const p = find(current);
   if (p.stage >= STAGES.length - 1) return;
   // Pick the next person before the move, while this one still has a place in the list.
-  const flat = [...document.querySelectorAll("[data-open]")].map(b => b.dataset.open);
+  const flat = visible().map(x => x.id);
   const at = flat.indexOf(p.id);
   const next = [...flat.slice(at + 1), ...flat.slice(0, Math.max(at, 0))][0] || null;
   p.stage += 1;
+  p.moves = (p.moves || 0) + 1;
   p.log.unshift(["28 Dec", `Moved to ${STAGES[p.stage]}`]);
   moved = { id: p.id, next };
   render();
-  $("movedText").focus({ preventScroll: true });
+  $("stateText").focus({ preventScroll: true });
   say(`${p.name} moved to ${STAGES[p.stage]}`);
 }
 function undo() {
   const p = find(current);
+  if (!p.moves) return;
   p.stage -= 1;
+  p.moves -= 1;
   p.log.splice(p.log.findIndex(e => e[1].startsWith("Moved to")), 1);
   moved = null;
   render();
@@ -350,21 +436,28 @@ function undo() {
 }
 function replied() {
   const p = find(current);
+  p.waited = p.waiting;
   p.waiting = 0;
   p.log.unshift(["28 Dec", "Marked as replied"]);
   render();
-  $("personName").focus({ preventScroll: true });
   say(`${p.name} marked as replied`);
+}
+function unreplied() {
+  const p = find(current);
+  p.waiting = p.waited;
+  p.log.splice(p.log.findIndex(e => e[1] === "Marked as replied"), 1);
+  render();
+  say(`${p.name} is waiting for a reply again`);
 }
 
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
   // The second click of a double-click must not trigger the button that just appeared.
-  if (!b || e.detail > 1 && b.closest(".act")) return;
+  if (!b || e.detail > 1 && b.closest(".act, .message")) return;
   if (b.dataset.open) open(b.dataset.open);
   else if (b.dataset.next) open(b.dataset.next, true);
-  else if (b.dataset.filter) { filter = b.dataset.filter === "all" ? null : Number(b.dataset.filter); render(); }
-  else if (b.dataset.do) ({ move, undo, replied, back })[b.dataset.do]();
+  else if (b.dataset.filter) setFilter(b.dataset.filter === "all" ? null : Number(b.dataset.filter));
+  else if (b.dataset.do) ({ move, undo, replied, unreplied, back })[b.dataset.do]();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && narrow.matches && isOpen()) back(); });
 addEventListener("popstate", e => { if (!(e.state && e.state.open)) showList(); });

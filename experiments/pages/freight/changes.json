@@ -1,10 +1,10 @@
 [
-  {"rule": 6, "change": "Status badges now appear only on delayed and customs shipments."},
-  {"rule": 28, "change": "On narrow screens, shipments form one divided list, not separate cards."},
-  {"rule": 5, "change": "Removed the summary sentence and header timestamp; counts stay on the filter chips."},
-  {"rule": 1, "change": "Removed the coloured left stripes from rows and the alert."},
-  {"rule": 8, "change": "Each shipment row now ends with a chevron showing it opens."},
-  {"rule": 16, "change": "Resolve buttons now read Accept revised ETA and Mark papers received."},
-  {"rule": 18, "change": "Replaced arrows, middle dots, dashes and degree signs with plain words."},
-  {"rule": 17, "change": "Cut text sizes to three: 20, 15 and 13 pixels."}
+  {"rule": "D4", "change": "Dark asphalt header now holds the title, count and search."},
+  {"rule": "D5", "change": "ETA column is now a shared 06:00 to 21:00 time axis with dots."},
+  {"rule": "D3", "change": "Shipments needing action now shown as a large condensed uppercase count."},
+  {"rule": 6, "change": "Status badges now only on delayed and customs shipments; others are plain text."},
+  {"rule": 26, "change": "Selected filter is now a blue tint, so only the main button is filled."},
+  {"rule": 1, "change": "Removed coloured left stripes from rows and alerts."},
+  {"rule": "D6", "change": "Cards now show the ETA and its axis on the right, beside route and driver."},
+  {"rule": 16, "change": "Resolve button now names the fix: Accept revised ETA or Mark papers received."}
 ]

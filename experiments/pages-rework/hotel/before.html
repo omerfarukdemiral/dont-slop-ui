@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Hotel Miramar, Porto</title>
+<style>
+:root{
+  --ink:#1b2230;
+  --muted:#5d6676;
+  --line:#d8dde6;
+  --line-strong:#9aa4b5;
+  --soft:#f3f5f8;
+  --accent:#1d5c74;
+  --accent-hover:#174c60;
+  --focus:#4f9bb8;
+  --err:#b42318;
+  --ok-bg:#e8f4ee;
+  --ok-ink:#14532d;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.5;color:var(--ink);background:var(--soft);
+}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Top bar */
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.topbar-inner{
+  max-width:1120px;margin:0 auto;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+}
+.brand{font-weight:700;font-size:17px;line-height:1.2;min-width:0}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.secure{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.secure svg{flex:none}
+
+/* Layout */
+.wrap{
+  max-width:1120px;margin:0 auto;padding:20px 16px 48px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:20px;
+}
+@media (min-width:960px){
+  .wrap{grid-template-columns:minmax(0,1fr) 380px;padding:36px 24px 64px;gap:32px;align-items:start}
+}
+.main{min-width:0}
+.aside{min-width:0}
+@media (min-width:960px){.aside{position:sticky;top:24px}}
+
+.crumbs{font-size:14px;color:var(--muted);margin:0 0 8px}
+.crumbs a{text-decoration:none}
+h1{font-size:26px;line-height:1.2;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 16px;line-height:1.3}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+@media (min-width:600px){.card{padding:24px}}
+.card + .card{margin-top:16px}
+
+/* Form controls */
+.stack{display:grid;gap:16px;min-width:0}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:560px){.grid-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.label{font-size:14px;font-weight:600}
+.opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],select{
+  width:100%;min-width:0;min-height:46px;padding:10px 12px;
+  border:1px solid var(--line-strong);border-radius:8px;background:#fff;color:var(--ink);
+  font-size:16px; /* >=16px prevents iOS zoom */
+}
+select{appearance:auto}
+input:focus,select:focus{border-color:var(--accent);outline:3px solid var(--focus);outline-offset:0}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.hint{font-size:13px;color:var(--muted)}
+.err{font-size:13px;color:var(--err);font-weight:500}
+.err:empty{display:none}
+.card-number-input{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;min-width:0}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.check-wrap{margin-top:20px}
+.check-wrap .err{margin-top:6px;margin-left:30px}
+
+.section-head{display:flex;align-items:center;gap:8px;margin:0 0 16px}
+.section-head h2{margin:0}
+.section-head svg{flex:none;color:var(--accent)}
+.section-sep{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+
+.alert{
+  display:none;margin:0 0 16px;padding:12px 14px;border-radius:8px;
+  background:#fdecea;color:var(--err);font-size:15px;font-weight:500;
+}
+.alert.show{display:block}
+
+.pay{
+  margin-top:20px;width:100%;min-height:54px;border:0;border-radius:10px;
+  background:var(--accent);color:#fff;font-weight:700;font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.pay:hover{background:var(--accent-hover)}
+.pay:disabled{opacity:.7;cursor:progress}
+.pay-note{margin:12px 0 0;font-size:13px;color:var(--muted);text-align:center}
+
+/* Summary */
+.hotel{display:flex;gap:12px;align-items:center;min-width:0}
+.hotel-badge{
+  flex:none;width:52px;height:52px;border-radius:10px;background:#dbe9ef;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+}
+.hotel-name{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.hotel-meta{font-size:14px;color:var(--muted)}
+.stay{margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.stay div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stay dt{color:var(--muted);flex:none}
+.stay dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.prices{margin:16px 0 0;padding:0;list-style:none;font-size:15px}
+.prices li{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.prices .sub{color:var(--muted)}
+.total{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  margin-top:10px;padding-top:14px;border-top:1px solid var(--line);
+  font-weight:700;font-size:18px;
+}
+.total span:last-child{font-size:22px;white-space:nowrap}
+.policy{
+  margin-top:18px;display:flex;gap:10px;align-items:flex-start;
+  padding:12px 14px;border-radius:8px;background:var(--ok-bg);color:var(--ok-ink);font-size:14px;
+}
+.policy svg{flex:none;margin-top:2px}
+
+/* Confirmation */
+.done{display:none}
+.done.show{display:block}
+.booking-only.hidden{display:none}
+.done-icon{
+  width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok-ink);
+  display:flex;align-items:center;justify-content:center;margin:0 0 16px;
+}
+.ref{
+  display:inline-block;margin:6px 0 16px;padding:8px 12px;border-radius:8px;
+  background:var(--soft);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;
+}
+.done p{margin:0 0 12px}
+#done-heading:focus{outline:none}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Hotel Miramar<small>Porto, Portugal</small></div>
+    <div class="secure">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Secure checkout
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <main class="main">
+    <!-- Booking step -->
+    <div class="booking-only" id="booking">
+      <p class="crumbs"><a href="#" onclick="return false">Room details</a> / Checkout</p>
+      <h1>Confirm and pay</h1>
+
+      <form id="checkout" novalidate>
+        <div class="alert" id="form-alert" role="alert"></div>
+
+        <section class="card" aria-labelledby="guest-h">
+          <div class="section-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <h2 id="guest-h">Guest details</h2>
+          </div>
+          <div class="stack">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-err" aria-invalid="false">
+              <span class="err" id="name-err" aria-live="polite"></span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-err" aria-invalid="false">
+                <span class="err" id="email-err" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required aria-describedby="phone-err" aria-invalid="false">
+                <span class="err" id="phone-err" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="arrival">Estimated arrival time</label>
+              <select id="arrival" name="arrival" required aria-describedby="arrival-err arrival-hint" aria-invalid="false">
+                <option value="">Select a time</option>
+                <option>Before 14:00</option>
+                <option>14:00 – 15:00</option>
+                <option>15:00 – 16:00</option>
+                <option>16:00 – 17:00</option>
+                <option>17:00 – 18:00</option>
+                <option>18:00 – 19:00</option>
+                <option>19:00 – 20:00</option>
+                <option>After 20:00</option>
+              </select>
+              <span class="hint" id="arrival-hint">Helps us have your room ready.</span>
+              <span class="err" id="arrival-err" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="pay-h">
+          <div class="section-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <h2 id="pay-h">Payment details</h2>
+          </div>
+          <div class="stack">
+            <div class="field">
+              <label for="card-name">Name on card</label>
+              <input type="text" id="card-name" name="cardName" autocomplete="cc-name" required aria-describedby="card-name-err" aria-invalid="false">
+              <span class="err" id="card-name-err" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="card-number">Card number</label>
+              <input type="text" id="card-number" class="card-number-input" name="cardNumber" autocomplete="cc-number" inputmode="numeric" maxlength="23" required aria-describedby="card-number-err" aria-invalid="false">
+              <span class="err" id="card-number-err" aria-live="polite"></span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="expiry">Expiry (MM/YY)</label>
+                <input type="text" id="expiry" name="expiry" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY" maxlength="5" required aria-describedby="expiry-err" aria-invalid="false">
+                <span class="err" id="expiry-err" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="cvc">Security code</label>
+                <input type="text" id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required aria-describedby="cvc-err cvc-hint" aria-invalid="false">
+                <span class="hint" id="cvc-hint">3 or 4 digits on the card.</span>
+                <span class="err" id="cvc-err" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="check-wrap">
+            <label class="check" for="terms">
+              <input type="checkbox" id="terms" name="terms" required aria-describedby="terms-err" aria-invalid="false">
+              <span>I have read and accept the cancellation policy and the booking terms.</span>
+            </label>
+            <span class="err" id="terms-err" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="pay" id="pay-btn">
+            Pay €396.00
+          </button>
+          <p class="pay-note">You will be charged €396.00 for this stay.</p>
+        </section>
+      </form>
+    </div>
+
+    <!-- Confirmation -->
+    <section class="card done" id="done" aria-labelledby="done-heading">
+      <div class="done-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h1 id="done-heading" tabindex="-1">Booking confirmed</h1>
+      <p>Thank you. Your stay at Hotel Miramar is booked.</p>
+      <p>Booking reference</p>
+      <div class="ref" id="ref">—</div>
+      <p>A confirmation will be sent to <strong id="confirm-email"></strong>.</p>
+    </section>
+  </main>
+
+  <aside class="aside" aria-labelledby="summary-h">
+    <section class="card booking-only" id="summary">
+      <h2 id="summary-h">Your stay</h2>
+      <div class="hotel">
+        <div class="hotel-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18c2 0 2-1.5 4-1.5S9 18 11 18s2-1.5 4-1.5S17 18 19 18"/><path d="M3 14c2 0 2-1.5 4-1.5S9 14 11 14s2-1.5 4-1.5S17 14 19 14"/><path d="M6 10V5h4v5M14 10V3h4v7"/></svg>
+        </div>
+        <div>
+          <div class="hotel-name">Hotel Miramar</div>
+          <div class="hotel-meta">Porto, Portugal</div>
+        </div>
+      </div>
+
+      <dl class="stay">
+        <div><dt>Room</dt><dd>Double room, river view</dd></div>
+        <div><dt>Check-in</dt><dd>Fri 12 Mar 2027</dd></div>
+        <div><dt>Check-out</dt><dd>Mon 15 Mar 2027</dd></div>
+        <div><dt>Nights</dt><dd>3</dd></div>
+        <div><dt>Guests</dt><dd>2 adults</dd></div>
+      </dl>
+
+      <ul class="prices">
+        <li><span class="sub">3 nights × €128.00</span><span>€384.00</span></li>
+        <li><span class="sub">City tax</span><span>€12.00</span></li>
+      </ul>
+      <div class="total"><span>Total</span><span>€396.00</span></div>
+
+      <div class="policy">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        <span><strong>Free cancellation</strong> until 10 March 2027.</span>
+      </div>
+    </section>
+  </aside>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var form = document.getElementById('checkout');
+  var payBtn = document.getElementById('pay-btn');
+  var alertBox = document.getElementById('form-alert');
+  var booking = document.getElementById('booking');
+  var summary = document.getElementById('summary');
+  var done = document.getElementById('done');
+
+  function $(id) { return document.getElementById(id); }
+
+  function luhn(digits) {
+    var sum = 0, alt = false;
+    for (var i = digits.length - 1; i >= 0; i--) {
+      var n = digits.charCodeAt(i) - 48;
+      if (alt) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+      alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+
+  // Front-end validation only. Real card handling must go through a PCI-compliant
+  // payment provider (hosted fields or tokenisation); raw card data should never be
+  // posted to your own server.
+  var validators = {
+    name: function (v) {
+      return v.trim().split(/\s+/).filter(Boolean).length >= 2 ? '' : 'Enter your first and last name.';
+    },
+    email: function (v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter a valid email address.';
+    },
+    phone: function (v) {
+      var digits = v.replace(/\D/g, '');
+      if (!/^[+\d\s().-]+$/.test(v) || digits.length < 7 || digits.length > 15) {
+        return 'Enter a valid phone number.';
+      }
+      return '';
+    },
+    arrival: function (v) {
+      return v ? '' : 'Choose an estimated arrival time.';
+    },
+    'card-name': function (v) {
+      return v.trim().length >= 2 ? '' : 'Enter the name as it appears on the card.';
+    },
+    'card-number': function (v) {
+      var digits = v.replace(/\D/g, '');
+      if (digits.length < 13 || digits.length > 19) return 'Enter a valid card number.';
+      return luhn(digits) ? '' : 'Check the card number and try again.';
+    },
+    expiry: function (v) {
+      var m = v.match(/^(\d{2})\/(\d{2})$/);
+      if (!m) return 'Use the format MM/YY.';
+      var month = parseInt(m[1], 10);
+      var year = 2000 + parseInt(m[2], 10);
+      if (month < 1 || month > 12) return 'Enter a valid month.';
+      var endOfMonth = new Date(year, month, 0, 23, 59, 59);
+      return endOfMonth >= new Date() ? '' : 'This card has expired.';
+    },
+    cvc: function (v) {
+      return /^\d{3,4}$/.test(v) ? '' : 'Enter the 3 or 4 digit security code.';
+    }
+  };
+
+  function setError(id, message) {
+    var input = $(id);
+    var err = $(id + '-err');
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    err.textContent = message;
+    return !message;
+  }
+
+  function validateField(id) {
+    var input = $(id);
+    var value = input.value;
+    return setError(id, validators[id](value));
+  }
+
+  function validateTerms() {
+    var terms = $('terms');
+    var msg = terms.checked ? '' : 'Please accept the cancellation policy and booking terms.';
+    terms.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    $('terms-err').textContent = msg;
+    return !msg;
+  }
+
+  var order = ['name', 'email', 'phone', 'arrival', 'card-name', 'card-number', 'expiry', 'cvc'];
+
+  // Formatting
+  $('card-number').addEventListener('input', function () {
+    var digits = this.value.replace(/\D/g, '').slice(0, 19);
+    this.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  $('expiry').addEventListener('input', function () {
+    var digits = this.value.replace(/\D/g, '').slice(0, 4);
+    this.value = digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
+  });
+  $('cvc').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 4);
+  });
+
+  // Validate on blur, and re-check while a field is already flagged
+  order.forEach(function (id) {
+    var input = $(id);
+    input.addEventListener('blur', function () {
+      if (input.value !== '' || input.getAttribute('aria-invalid') === 'true') validateField(id);
+    });
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true') validateField(id);
+    });
+  });
+  $('terms').addEventListener('change', function () {
+    if (this.getAttribute('aria-invalid') === 'true') validateTerms();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var firstInvalid = null;
+    order.forEach(function (id) {
+      if (!validateField(id) && !firstInvalid) firstInvalid = $(id);
+    });
+    if (!validateTerms() && !firstInvalid) firstInvalid = $('terms');
+
+    if (firstInvalid) {
+      alertBox.textContent = 'Please fix the highlighted fields to continue.';
+      alertBox.classList.add('show');
+      firstInvalid.focus();
+      return;
+    }
+
+    alertBox.classList.remove('show');
+    alertBox.textContent = '';
+
+    payBtn.disabled = true;
+    payBtn.textContent = 'Processing payment…';
+
+    // Simulated payment round trip. Replace with the provider call.
+    setTimeout(showConfirmation, 1400);
+  });
+
+  function showConfirmation() {
+    var ref = 'MIR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    $('ref').textContent = ref;
+    $('confirm-email').textContent = $('email').value.trim();
+
+    booking.classList.add('hidden');
+    summary.classList.add('hidden');
+    done.classList.add('show');
+
+    var heading = $('done-heading');
+    heading.focus();
+    window.scrollTo(0, 0);
+  }
+})();
+</script>
+</body>
+</html>

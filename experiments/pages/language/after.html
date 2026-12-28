@@ -1,25 +1,43 @@
 <!DOCTYPE html>
+<!--
+Main task: a visitor picks an evening course level and reserves a place.
+Steps: choose a level (or press a level row), enter name and email, press "Reserve my place".
+
+Direction (dont-slop-ui D1):
+- World: a printed course programme on cream paper, a green board with one box per evening, a street address in Manchester.
+- Type: Palatino / Georgia for headlines, system sans for text. One display family, one text family.
+- Colour: paper #faf5ec, ink #1f1b16, Calle green #1e4d40 as the large band, terracotta #b8452a for the one filled button per section, sun #f1b434 for the low-seat badge.
+- Signature: the ten-week course strip. One box per weekly evening, each course on its own row.
+Swap test: a dental practice would not fit this programme, so the direction holds.
+-->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evening Spanish courses in Manchester | Calle School</title>
-<meta name="description" content="Ten-week evening Spanish courses at Calle School, Manchester. One evening a week, 18:30 to 20:30, groups of up to 12. £240 per course, including the book.">
+<title>Evening Spanish Courses in Manchester | Calle School</title>
+<meta name="description" content="10-week evening Spanish courses at Calle School, Manchester. One evening a week, 18:30 to 20:30, groups of up to 12. £240 including the book.">
 <link rel="icon" href="data:,">
 <style>
   :root {
+    --cream: #faf5ec;
     --paper: #ffffff;
     --ink: #1f1b16;
     --muted: #5d5448;
-    --accent: #b8452a;
-    --accent-dark: #8f331d;
-    --line: #e2d9c8;
-    --field-line: #cdbfa6;
-    --hover: #f7f3ea;
-    --disabled: #b9ada0;
-    /* Three type sizes only: heading, body, small. */
-    --fs-heading: clamp(1.75rem, 4vw, 2.75rem);
-    --fs-body: 1rem;
+    --terra: #b8452a;
+    --terra-dark: #7a3320;
+    --green: #1e4d40;
+    --green-soft: #e3eee9;
+    --sun: #f1b434;
+    --band-ink: #f5efe4;
+    --line: #e6dccb;
+    --field-line: #8a7c68;
+    --radius: 12px;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --font-text: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* Four sizes only: display, heading, body, small */
+    --fs-display: clamp(3.25rem, 8vw, 6rem);
+    --fs-head: clamp(1.75rem, 3.4vw, 2.5rem);
+    --fs-body: 1.0625rem;
     --fs-small: .875rem;
   }
 
@@ -28,42 +46,54 @@
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--paper);
+    background: var(--cream);
     color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-text);
     font-size: var(--fs-body);
-    line-height: 1.5;
+    line-height: 1.6;
     overflow-wrap: break-word;
   }
-  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  img, svg { max-width: 100%; }
+  a { color: var(--green); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  [id] { scroll-margin-top: 84px; }
 
-  /* One width and one left line for every section. */
   .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+  @media (max-width: 389px) { .wrap { width: calc(100% - 28px); } }
   .wrap > * { min-width: 0; }
 
-  h1, h2, h3 { font-size: var(--fs-heading); font-weight: 600; line-height: 1.15; margin: 0; }
+  h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h1 { font-size: var(--fs-display); line-height: 1; letter-spacing: -.03em; }
+  h2, h3 { font-size: var(--fs-head); line-height: 1.1; letter-spacing: -.015em; }
   p { margin: 0; }
   .lead { color: var(--muted); max-width: 36em; }
-  .small { font-size: var(--fs-small); }
 
-  /* Buttons: one filled button per section, the rest are ghost. */
+  /* Buttons: one filled button per section, everything else is a ghost */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: .5rem;
     min-height: 48px;
-    padding: 12px 24px;
+    padding: .7rem 1.25rem;
     border: 0;
-    border-radius: 999px;
-    background: var(--accent);
+    border-radius: var(--radius);
+    background: var(--terra);
     color: #fff;
     font: inherit;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
   }
-  .btn:hover { background: var(--accent-dark); }
-  .btn:disabled { background: var(--disabled); cursor: not-allowed; }
+  .btn:hover { background: var(--terra-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { background: #b9ada0; cursor: not-allowed; }
   .btn-ghost {
     background: transparent;
     color: var(--ink);
@@ -71,12 +101,25 @@
   }
   .btn-ghost:hover { background: var(--ink); color: #fff; }
 
+  /* The one status badge: amber means few places left */
+  .badge {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: var(--radius);
+    background: var(--sun);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   /* Header */
   header.top {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: var(--paper);
+    background: rgba(250,245,236,.95);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
   }
   .top .wrap {
@@ -84,136 +127,309 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 64px;
+    min-height: 72px;
   }
-  .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
-  .top .btn { min-height: 40px; padding: 8px 16px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-mark {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    background: var(--green);
+    display: grid;
+    place-items: center;
+    color: var(--sun);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1;
+    flex: none;
+  }
+  .top .btn { min-height: 44px; padding: .5rem 1.1rem; }
 
-  /* Sections */
-  section.block { padding: clamp(48px, 8vw, 80px) 0; border-top: 1px solid var(--line); }
-  .hero { padding: clamp(48px, 8vw, 96px) 0; }
+  /* Hero: headline on the left, course terms as a panel that fills the column height */
+  .hero { padding: clamp(48px, 8vw, 104px) 0 clamp(56px, 8vw, 104px); }
   .hero-grid {
     display: grid;
-    gap: 48px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 80px);
   }
   @media (min-width: 900px) {
-    .hero-grid { grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; }
+    .hero-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); }
   }
-  .hero .lead { margin-top: 16px; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
-  .block h2 { margin-bottom: 32px; }
+  .hero .lead { margin-top: 24px; }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .price-note { margin-top: 16px; font-size: var(--fs-small); color: var(--muted); }
 
-  /* Key facts: one definition list, used in the hero and on each level */
-  .kv { margin: 0; display: grid; }
-  .kv > div {
+  .terms {
+    list-style: none;
+    margin: 0;
+    padding: 8px clamp(20px, 3vw, 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: var(--fs-head);
+    line-height: 1.15;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  .terms li { padding: 22px 0; border-top: 1px solid var(--line); }
+  .terms li:first-child { border-top: 0; }
+
+  /* Levels band: brand colour owns one large surface */
+  section.band {
+    background: var(--green);
+    color: var(--band-ink);
+    padding: clamp(64px, 9vw, 112px) 0;
+  }
+  section.band :focus-visible { outline-color: var(--sun); }
+  .level-list {
+    list-style: none;
+    margin: clamp(40px, 5vw, 64px) 0 0;
+    padding: 0;
+    border-top: 1px solid rgba(245,239,228,.3);
+  }
+  .level-list li { border-bottom: 1px solid rgba(245,239,228,.3); }
+  .level-row {
     display: grid;
-    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
-    gap: 8px 16px;
-    padding: 12px 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 32px 14px;
+    margin: 0 -14px;
+    border-radius: var(--radius);
+    color: var(--band-ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  @media (min-width: 900px) {
+    .level-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+  }
+  .level-row:hover,
+  .level-row:focus-visible { background: rgba(245,239,228,.1); }
+  .row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .row-desc { margin-top: 12px; color: rgba(245,239,228,.92); }
+  .row-meta {
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    color: rgba(245,239,228,.85);
+    font-variant-numeric: tabular-nums;
+  }
+  .row-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-weight: 700;
+  }
+  .row-go svg { width: 18px; height: 18px; flex: none; }
+  /* Signature: ten boxes, one per weekly evening, on each course's row */
+  .weeks {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .weeks span {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid rgba(245,239,228,.6);
+    border-radius: 10px;
+    font-size: var(--fs-small);
+    line-height: 1;
+  }
+
+  /* Teachers and address */
+  section.block { padding: clamp(64px, 9vw, 112px) 0; }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(48px, 6vw, 80px);
+  }
+  @media (min-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  .split h2 { margin-bottom: 28px; }
+  .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     border-top: 1px solid var(--line);
   }
-  .kv > div:last-child { border-bottom: 1px solid var(--line); }
-  .kv dt { color: var(--muted); }
-  .kv dd { margin: 0; font-weight: 600; }
-  @media (max-width: 559px) {
-    .hero .kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .people li {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
   }
-
-  /* Levels */
-  .levels { display: grid; gap: 40px; }
-  @media (min-width: 860px) {
-    .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  address {
+    font-style: normal;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
   }
-  /* Buttons sit at the bottom of each card so they line up across the row. */
-  .level { display: flex; flex-direction: column; gap: 16px; }
-  .level .btn { margin-top: auto; align-self: flex-start; }
-  .seats { font-size: var(--fs-small); font-weight: 700; color: var(--accent-dark); }
-
-  /* Teachers and location */
-  .split { display: grid; gap: 48px; }
-  @media (min-width: 900px) {
-    .split { grid-template-columns: 1fr 1fr; }
-  }
-  .split h2 { margin-bottom: 16px; }
-  .split p, .split address { font-style: normal; line-height: 1.6; }
+  .find-time { margin-top: 16px; color: var(--muted); }
 
   /* Reserve form */
-  .reserve-form { display: grid; gap: 24px; }
-  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
-  legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
-  .options { display: grid; gap: 8px; }
-  @media (min-width: 860px) {
-    .options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  section.reserve {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+  .reserve-form {
+    display: grid;
+    gap: 40px;
+    margin-top: 48px;
+    min-width: 0;
+  }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 16px; }
+  .options {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 760px) {
+    .options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .option {
     position: relative;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 56px;
-    padding: 12px 16px;
-    background: var(--paper);
-    border: 1px solid var(--field-line);
-    border-radius: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 96px;
+    padding: 18px 18px 18px 54px;
+    background: #fff;
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--radius);
     cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
   }
-  .option:hover { background: var(--hover); }
-  .option input { position: absolute; opacity: 0; pointer-events: none; }
-  .option { flex-wrap: wrap; }
-  .option-text { display: grid; min-width: 0; flex: 1 1 200px; }
-  .o-name { font-weight: 700; }
-  .o-meta { color: var(--muted); font-size: var(--fs-small); }
-  .option .seats { white-space: nowrap; }
-  .option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  /* Visible radio mark, so the selected state is not only a colour change */
+  .option::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--field-line);
+    background: #fff;
+  }
+  .option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px; height: 1px;
+    pointer-events: none;
+  }
+  .option .o-name { font-weight: 700; display: block; }
+  .option .o-meta { display: block; font-size: var(--fs-small); color: var(--muted); }
+  .option:has(input:checked) {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1.5px var(--green);
+    background: var(--green-soft);
+  }
+  .option:has(input:checked)::before {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 4px #fff;
+  }
   .option:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
   .option:has(input:disabled) { opacity: .5; cursor: not-allowed; }
-  .option:has(input:disabled):hover { background: var(--paper); }
 
-  .field-grid { display: grid; gap: 24px; }
-  @media (min-width: 560px) {
-    .field-grid { grid-template-columns: 1fr 1fr; }
-    .phone-field { grid-column: 1 / -1; }
+  .field-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
   }
-  @media (min-width: 860px) {
+  @media (min-width: 760px) {
     .field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .phone-field { grid-column: auto; }
   }
-  label.field { display: block; font-weight: 700; margin-bottom: 8px; }
+  label.field { display: block; font-weight: 700; margin-bottom: 6px; }
+  label.field .opt { font-weight: 400; color: var(--muted); }
   input[type="text"], input[type="email"], input[type="tel"] {
+    display: block;
     width: 100%;
     min-height: 48px;
-    padding: 12px 14px;
-    border: 1px solid var(--field-line);
-    border-radius: 10px;
-    background: var(--paper);
+    padding: .7rem .9rem;
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--radius);
+    background: #fff;
     font: inherit;
     color: var(--ink);
   }
-  input:focus { outline: 3px solid var(--ink); outline-offset: 0; }
-  input[aria-invalid="true"] { border-color: var(--accent); }
-  /* Error lines keep their space so nothing moves when they appear. */
+  input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--terra); box-shadow: inset 0 0 0 1px var(--terra); }
   .error {
-    min-height: 1.25em;
+    min-height: 1.4em;
     margin-top: 4px;
+    color: var(--terra-dark);
     font-size: var(--fs-small);
     font-weight: 700;
-    color: var(--accent-dark);
-  }
-  .form-foot .btn { width: 100%; }
-  @media (min-width: 560px) {
-    .form-foot .btn { width: auto; min-width: 200px; }
   }
 
-  .done { display: none; gap: 8px; }
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .btn-submit { min-width: 14rem; }
+  .form-foot small { flex: 1 1 280px; color: var(--muted); font-size: var(--fs-small); }
+  @media (max-width: 559px) {
+    .btn-submit { width: 100%; min-width: 0; }
+  }
+
+  .done {
+    display: none;
+    gap: 12px;
+    margin-top: 40px;
+    padding: clamp(24px, 4vw, 40px);
+    background: var(--green-soft);
+    border: 1px solid #b9d3c8;
+    border-radius: var(--radius);
+  }
   .done.show { display: grid; }
+  .done h3 { color: var(--green); }
+  .done p + p { color: var(--muted); font-size: var(--fs-small); }
 
-  @media (max-width: 389px) {
-    .wrap { width: calc(100% - 28px); }
+  footer.site-foot {
+    padding: 32px 0 48px;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    border-top: 1px solid var(--line);
   }
+  footer.site-foot .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    * { transition: none !important; }
   }
 </style>
 </head>
@@ -221,7 +437,10 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top">Calle School</a>
+    <a class="brand" href="#top" aria-label="Calle School home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      Calle School
+    </a>
     <a class="btn btn-ghost" href="#reserve">Reserve a place</a>
   </div>
 </header>
@@ -231,107 +450,117 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div>
-        <h1 id="hero-title">Evening Spanish courses in Manchester</h1>
+        <h1 id="hero-title">Learn Spanish one evening a week.</h1>
+        <p class="lead">Ten-week evening courses at Calle School in Manchester. Groups of up to 12, with the course book included.</p>
         <div class="hero-actions">
           <a class="btn" href="#reserve">Reserve a place</a>
           <a class="btn btn-ghost" href="#levels">See the levels</a>
         </div>
+        <p class="price-note">£240 per course, book included. No payment is taken today.</p>
       </div>
 
-      <dl class="kv" aria-label="Course details">
-        <div><dt>Length</dt><dd>10 weeks</dd></div>
-        <div><dt>Evenings</dt><dd>One evening a week, 18:30 to 20:30</dd></div>
-        <div><dt>Group size</dt><dd>Up to 12 people</dd></div>
-        <div><dt>Price</dt><dd>£240 per course, including the book</dd></div>
-      </dl>
+      <ul class="terms" aria-label="Course terms">
+        <li>10 weeks, one evening a week</li>
+        <li>18:30 to 20:30</li>
+        <li>Groups of up to 12 people</li>
+      </ul>
     </div>
   </section>
 
-  <section class="block" id="levels" aria-labelledby="levels-title">
+  <section class="band" id="levels" aria-labelledby="levels-title">
     <div class="wrap">
-      <h2 id="levels-title">Levels and start dates</h2>
+      <h2 id="levels-title">Three levels, one evening each.</h2>
 
-      <div class="levels">
-        <article class="level">
-          <h3>Beginner</h3>
-          <dl class="kv">
-            <div><dt>Day</dt><dd>Mondays</dd></div>
-            <div><dt>Starts</dt><dd>18 January 2027</dd></div>
-            <div><dt>Time</dt><dd>18:30 to 20:30</dd></div>
-          </dl>
-          <p class="seats" data-seats="beginner">3 places left</p>
-          <a class="btn btn-ghost" href="#reserve" data-pick="beginner">Reserve Beginner</a>
-        </article>
-
-        <article class="level">
-          <h3>Elementary</h3>
-          <dl class="kv">
-            <div><dt>Day</dt><dd>Tuesdays</dd></div>
-            <div><dt>Starts</dt><dd>19 January 2027</dd></div>
-            <div><dt>Time</dt><dd>18:30 to 20:30</dd></div>
-          </dl>
-          <a class="btn btn-ghost" href="#reserve" data-pick="elementary">Reserve Elementary</a>
-        </article>
-
-        <article class="level">
-          <h3>Intermediate</h3>
-          <dl class="kv">
-            <div><dt>Day</dt><dd>Wednesdays</dd></div>
-            <div><dt>Starts</dt><dd>20 January 2027</dd></div>
-            <div><dt>Time</dt><dd>18:30 to 20:30</dd></div>
-          </dl>
-          <a class="btn btn-ghost" href="#reserve" data-pick="intermediate">Reserve Intermediate</a>
-        </article>
-      </div>
+      <ul class="level-list">
+        <li>
+          <a class="level-row" href="#reserve" data-pick="beginner">
+            <div>
+              <div class="row-top">
+                <h3>Beginner</h3>
+                <span class="badge" data-seats="beginner">3 places left</span>
+              </div>
+              <p class="row-desc">Starting from zero, or close to it. Build up the basics of speaking, listening and reading.</p>
+              <p class="row-meta">Mondays, starts 18 January 2027</p>
+              <span class="row-go">Reserve Beginner <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="weeks" role="img" aria-label="Ten weekly evenings"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="level-row" href="#reserve" data-pick="elementary">
+            <div>
+              <div class="row-top">
+                <h3>Elementary</h3>
+              </div>
+              <p class="row-desc">You can handle everyday situations and simple conversations, and you want to strengthen your grammar and confidence.</p>
+              <p class="row-meta">Tuesdays, starts 19 January 2027</p>
+              <span class="row-go">Reserve Elementary <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="weeks" role="img" aria-label="Ten weekly evenings"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="level-row" href="#reserve" data-pick="intermediate">
+            <div>
+              <div class="row-top">
+                <h3>Intermediate</h3>
+              </div>
+              <p class="row-desc">Comfortable with the basics. Now you want to speak more fluently and tackle more complex structures.</p>
+              <p class="row-meta">Wednesdays, starts 20 January 2027</p>
+              <span class="row-go">Reserve Intermediate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="weeks" role="img" aria-label="Ten weekly evenings"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          </a>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section class="block" aria-label="Teachers and location">
+  <section class="block" aria-labelledby="teachers-title">
     <div class="wrap split">
       <div>
-        <h2 id="teachers-title">Teachers</h2>
-        <p>Lucía Romero and Diego Paz</p>
+        <h2 id="teachers-title">Your teachers</h2>
+        <ul class="people">
+          <li>Lucía Romero</li>
+          <li>Diego Paz</li>
+        </ul>
       </div>
+
       <div>
-        <h2 id="location-title">Location</h2>
+        <h2>Find us</h2>
         <address>
           Calle School<br>
           22 Tib Street<br>
           Manchester M4 1LN
         </address>
+        <p class="find-time">Classes run 18:30 to 20:30 on your course evening.</p>
       </div>
     </div>
   </section>
 
-  <section class="block" id="reserve" aria-labelledby="reserve-title">
+  <section class="block reserve" id="reserve" aria-labelledby="reserve-title">
     <div class="wrap">
-      <h2 id="reserve-title">Reserve a place</h2>
+      <h2 id="reserve-title">Reserve your place</h2>
 
       <form class="reserve-form" id="reserve-form" novalidate>
         <fieldset>
-          <legend>Level</legend>
+          <legend>Choose your level</legend>
           <div class="options" role="radiogroup" aria-describedby="level-error">
             <label class="option">
               <input type="radio" name="level" value="beginner">
-              <span class="option-text">
-                <span class="o-name">Beginner</span>
-                <span class="o-meta">Mondays, starts 18 January 2027</span>
-              </span>
-              <span class="seats" data-seats="beginner">3 places left</span>
+              <span class="o-name">Beginner</span>
+              <span class="o-meta">Mondays, starts 18 January 2027</span>
+              <span class="badge" data-seats="beginner">3 places left</span>
             </label>
             <label class="option">
               <input type="radio" name="level" value="elementary">
-              <span class="option-text">
-                <span class="o-name">Elementary</span>
-                <span class="o-meta">Tuesdays, starts 19 January 2027</span>
-              </span>
+              <span class="o-name">Elementary</span>
+              <span class="o-meta">Tuesdays, starts 19 January 2027</span>
             </label>
             <label class="option">
               <input type="radio" name="level" value="intermediate">
-              <span class="option-text">
-                <span class="o-name">Intermediate</span>
-                <span class="o-meta">Wednesdays, starts 20 January 2027</span>
-              </span>
+              <span class="o-name">Intermediate</span>
+              <span class="o-meta">Wednesdays, starts 20 January 2027</span>
             </label>
           </div>
           <div class="error" id="level-error" role="alert"></div>
@@ -345,29 +574,37 @@
           </div>
           <div>
             <label class="field" for="email">Email</label>
-            <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
             <div class="error" id="email-error" role="alert"></div>
           </div>
-
-          <div class="phone-field">
-            <label class="field" for="phone">Phone (optional)</label>
-            <input type="tel" id="phone" name="phone" autocomplete="tel">
+          <div>
+            <label class="field" for="phone">Phone <span class="opt">(optional)</span></label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel">
           </div>
         </div>
 
         <div class="form-foot">
-          <button class="btn" type="submit" id="submit-btn">Reserve my place</button>
+          <button class="btn btn-submit" type="submit" id="submit-btn">Reserve my place</button>
+          <small>£240 per course, book included. No payment is taken today. We confirm your place by email.</small>
         </div>
       </form>
 
       <div class="done" id="done" role="status" aria-live="polite" tabindex="-1">
         <h3>Your place is reserved.</h3>
         <p id="done-text"></p>
+        <p>Calle School, 22 Tib Street, Manchester M4 1LN</p>
       </div>
     </div>
   </section>
 
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Calle School, Manchester</span>
+    <span>22 Tib Street, Manchester M4 1LN</span>
+  </div>
+</footer>
 
 <script>
 (function () {
@@ -402,15 +639,22 @@
     var radio = form.querySelector('input[value="beginner"]');
     if (seats.beginner <= 0) {
       radio.disabled = true;
-      if (radio.checked) radio.checked = false;
+      radio.checked = false;
     }
   }
 
-  // "Reserve Beginner" etc. buttons pre-select the level.
+  // Level rows pre-select their level in the form.
   document.querySelectorAll('[data-pick]').forEach(function (a) {
     a.addEventListener('click', function () {
-      var r = form.querySelector('input[value="' + a.getAttribute('data-pick') + '"]');
-      if (r && !r.disabled) r.checked = true;
+      var key = a.getAttribute('data-pick');
+      var r = form.querySelector('input[value="' + key + '"]');
+      if (!r) return;
+      if (r.disabled) {
+        levelError.textContent = 'Sorry, the ' + LEVELS[key].label + ' group is now full.';
+        return;
+      }
+      r.checked = true;
+      levelError.textContent = '';
     });
   });
 
@@ -423,44 +667,47 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   }
 
+  function checkLevel() {
+    var checked = form.querySelector('input[name="level"]:checked');
+    levelError.textContent = checked ? '' : 'Please choose a level.';
+    return !!checked;
+  }
+
+  function checkName() {
+    var ok = nameInput.value.trim().length >= 2;
+    setError(nameInput, nameError, ok ? '' : 'Please enter your full name.');
+    return ok;
+  }
+
+  function checkEmail() {
+    var ok = validEmail(emailInput.value.trim());
+    setError(emailInput, emailError, ok ? '' : 'Please enter a valid email address.');
+    return ok;
+  }
+
+  // Validate each field when the visitor leaves it, once they have typed something.
+  nameInput.addEventListener('blur', function () {
+    if (nameInput.value.trim()) checkName();
+  });
+  emailInput.addEventListener('blur', function () {
+    if (emailInput.value.trim()) checkEmail();
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
 
-    var name = nameInput.value.trim();
-    var email = emailInput.value.trim();
-    var checked = form.querySelector('input[name="level"]:checked');
+    var levelOk = checkLevel();
+    var nameOk = checkName();
+    var emailOk = checkEmail();
 
-    var ok = true;
-
-    if (!checked) {
-      levelError.textContent = 'Please choose a level.';
-      ok = false;
-    } else {
-      levelError.textContent = '';
-    }
-
-    if (name.length < 2) {
-      setError(nameInput, nameError, 'Please enter your full name.');
-      ok = false;
-    } else {
-      setError(nameInput, nameError, '');
-    }
-
-    if (!validEmail(email)) {
-      setError(emailInput, emailError, 'Please enter a valid email address.');
-      ok = false;
-    } else {
-      setError(emailInput, emailError, '');
-    }
-
-    if (!ok) {
-      var firstBad = !checked ? form.querySelector('input[name="level"]')
-                   : (name.length < 2 ? nameInput : emailInput);
+    if (!(levelOk && nameOk && emailOk)) {
+      var firstBad = !levelOk ? form.querySelector('input[name="level"]')
+                   : (!nameOk ? nameInput : emailInput);
       firstBad.focus();
       return;
     }
 
-    var key = checked.value;
+    var key = form.querySelector('input[name="level"]:checked').value;
     var info = LEVELS[key];
 
     if (key === 'beginner') {
@@ -473,9 +720,14 @@
       renderSeats();
     }
 
-    // Hook point: send { level: key, name: name, email: email, phone: phone }
+    var fullName = nameInput.value.trim();
+    var email = emailInput.value.trim();
+    var phone = document.getElementById('phone').value.trim();
+
+    // Hook point: send { level: key, name: fullName, email: email, phone: phone }
     // to your booking backend here. This page makes no network requests.
-    doneText.textContent = 'Thanks, ' + name.split(' ')[0] + '. Your place on the ' +
+
+    doneText.textContent = 'Thanks, ' + fullName.split(' ')[0] + '. Your place on the ' +
       info.label + ' course (' + info.day + ', 18:30 to 20:30, starting ' + info.start +
       ') is reserved. We will confirm by email to ' + email + '.';
 

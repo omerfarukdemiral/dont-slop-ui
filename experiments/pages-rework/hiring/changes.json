@@ -1,0 +1,10 @@
+[
+  {"rule": "D4", "change": "The page is now a cobalt drawer, and the open candidate is a manila folder."},
+  {"rule": "D5", "change": "Each candidate has an index tab whose position shows their stage."},
+  {"rule": "D6", "change": "The open folder matches the list's height, with a calendar shading days since applying."},
+  {"rule": "D3", "change": "The open candidate's name is the largest text on desktop."},
+  {"rule": "U2", "change": "Today's interview and the 12-day wait now top the list, replacing the alert pills."},
+  {"rule": 24, "change": "Stage colours are gone; red means waiting too long, green means interview today."},
+  {"rule": "U4", "change": "Moving a candidate confirms beside the button instead of in a disappearing toast."},
+  {"rule": "U5", "change": "Stage moves and the new \"Mark as replied\" button can be undone."}
+]

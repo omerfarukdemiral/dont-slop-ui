@@ -8,5 +8,5 @@
 "hotel":["Miramar","Porto","river view","2 adults","12 Mar|Mar(ch)? 12","15 Mar|Mar(ch)? 15","3 nights","128","12\\.00","396","free cancellation|cancel[^.]{0,20}free","10 Mar|Mar(ch)? 10","arrival","card"],
 "gym":["Northside Strength","5 Jan|Jan(uary)? 5","full","waiting list|waitlist","booked","now|in progress|running"],
 "inventory":["Stockroom","barcode","camera","low","purchase order","Shopify","Square","19","14.day","no card|without a card|card"],
-"hiring":["Senior Backend Engineer","New","Phone screen","Interview","Offer","12 days","15:00","summar|AI"]
+"hiring":["Senior Backend Engineer","New","Phone screen","Interview","Offer","12[- ]days?","15:00","summar|AI"]
 }

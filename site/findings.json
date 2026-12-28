@@ -1,13 +1,41 @@
 {
- "hero": "restaurant",
+ "hero": "banking",
+ "columns": [
+  [
+   "haiku",
+   "before",
+   "First page"
+  ],
+  [
+   "rework",
+   "after",
+   "Reworked with the skill"
+  ],
+  [
+   "plain",
+   "after",
+   "Reworked without it"
+  ]
+ ],
+ "examplesNote": "Claude Haiku 5.5 built each page from a short brief. Claude Opus 5.6 then reworked that page with the skill. The companies are fictional.",
+ "resultsNote": "Averages per page over the ten examples. For comparison, Opus 5.6 also reworked the same pages without the skill.",
+ "factsLabel": "Brief facts found, total",
  "rows": [
   [
-   "words",
-   "Visible words"
+   "smallTargets",
+   "Touch targets under 44 px, on a phone"
   ],
   [
    "fontSizes",
    "Font sizes"
+  ],
+  [
+   "oddCharacters",
+   "Arrows, dashes and dots in text"
+  ],
+  [
+   "lowContrast",
+   "Texts with low contrast, on a phone"
   ],
   [
    "eyebrows",
@@ -18,45 +46,41 @@
    "Bordered boxes"
   ],
   [
-   "pills",
-   "Coloured labels"
-  ],
-  [
-   "oddCharacters",
-   "Arrows, dashes, dots"
+   "words",
+   "Visible words"
   ]
  ],
  "pros": [
   [
    "Work screens",
-   "Bookings, shipments and candidates got easier to scan. Late guests, delayed trucks and people waiting for a reply are now the only things that stand out."
+   "The restaurant screen now has a floor plan, and the shipment list shows each truck on its route. In the version without the skill both stayed tables and boxes."
   ],
   [
-   "Invented content",
-   "On the Stockroom page the skill removed three stock panels with made-up counts. On the hiring page it removed a remote-work claim that was not in the brief."
+   "Use on a phone",
+   "The ten first pages had 32 buttons and links that were too small to tap comfortably. After the skill there were none, without it 24 remained."
   ],
   [
-   "Smaller models",
-   "Haiku 5.5 repeats the familiar habits, and the skill removes most of them. Small uppercase labels went from 55 on ten pages to none."
+   "Small models",
+   "Haiku 5.5 also reworked its own pages with the skill. Its 55 small uppercase labels disappeared, and small touch targets fell from 32 to 8."
   ]
  ],
  "cons": [
   [
-   "Character",
-   "On landing pages it also removes what made them memorable. The Spanish school lost its serif type and warm background and now looks like any other page."
+   "Strong models",
+   "Opus 5.6 makes good landing pages without the skill too. Its dental and inventory pages have more character than the versions with the skill."
   ],
   [
-   "Stronger models",
-   "Opus 5.6 rarely made these mistakes on its own. There the skill mostly deleted custom illustration, so use it for review, not on every page."
+   "Pages without an identity file",
+   "They look alike. Several of our examples share a dark green or blue panel and a yellow accent."
   ],
   [
-   "Useful hints",
-   "Deleting text can go too far. The hotel checkout lost its note about the card security code, and the dental page lost its treatment descriptions."
+   "Facts still need a check",
+   "The first hiring page said the job was remote-friendly, which the brief does not say. The line survived the rework."
   ],
   [
-   "Main action",
-   "The one-filled-button rule turned every Book class button in the gym timetable into an outline. They are now harder to spot."
+   "Time",
+   "With the skill a page took about 4.5 minutes, plus 2 minutes for the review with screenshots. Without it a page took 3.5 minutes."
   ]
  ],
- "method": "One run per brief and model, no reruns. We tried four Claude models on two briefs and chose Haiku 5.5 for the examples because its pages showed the habits the rules describe. Haiku also got a second pass with screenshots, Opus did not. The model listed its own changes, and we removed one entry that did not hold up. Facts were searched for in the page source and text, so the count does not show how easy they are to find."
+ "method": "One run per brief and version. The version with the skill also got a review round with screenshots, the version without it did not, so part of the difference may come from that round. A script counted the desktop page at 1440 px and the phone page at 390 px. Font sizes and labels can be counted, but these numbers do not show which page people prefer. We did not test the pages with users. The model wrote the list of changes on each example page itself."
 }

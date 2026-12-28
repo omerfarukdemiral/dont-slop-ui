@@ -1,10 +1,10 @@
 [
-  {"rule": 24, "change": "Removed the yellow header band; yellow now marks only the main action button."},
-  {"rule": 17, "change": "Cut the many text sizes to three, with a smaller balance figure."},
-  {"rule": 5, "change": "Removed the in and out bars, the status icons and the date range line."},
-  {"rule": 20, "change": "Invoices, pots, totals and payment review now share one row layout."},
-  {"rule": 23, "change": "Every written date now uses one format, such as 4 Jan 2027."},
-  {"rule": 2, "change": "Removed the days countdown and the hints under the payment form fields."},
-  {"rule": 7, "change": "Payment form errors now have reserved space, so fields do not jump."},
-  {"rule": 18, "change": "Replaced the special minus sign on outgoing amounts with a plain keyboard hyphen."}
+  {"rule": "D3", "change": "The balance is much larger on desktop and set in ruler-style DIN numerals."},
+  {"rule": "D5", "change": "A yellow folding rule now shows money in, money out and the invoice by day."},
+  {"rule": "U2", "change": "The Travis Timber invoice now sits beside the balance in a raised white panel."},
+  {"rule": "D4", "change": "The white page and grey neutrals now carry a pale wood tint."},
+  {"rule": "U8", "change": "On phones, Make a payment stays pinned at the bottom within thumb reach."},
+  {"rule": "U1", "change": "Paying the invoice skips the review step, with the due date already selected."},
+  {"rule": "U5", "change": "Cancelling a scheduled payment now offers an undo button in the same panel."},
+  {"rule": 17, "change": "Text now uses three sizes, plus one very large size for the balance."}
 ]

@@ -1,28 +1,46 @@
 <!DOCTYPE html>
+<!--
+Purpose: book an appointment at Harbour Dental.
+Person: someone in Bristol, often on a phone, who wants to know the price and when they can come in.
+Main task: 1. keep or change the treatment, 2. pick a time, 3. enter name and phone, 4. send the request.
+
+Kept from the old page: painted harbour terrace, navy windows, painted arched doors, ferry, sky and water palette, Avenir.
+
+World: the painted terraces above the harbour, the ferry, brass plates on Georgian doors.
+Type: one family at two extremes: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif.
+Colour: sky #d5e8f5, ink #12263f, water #1d4e89, supporting ferry yellow #f6c445.
+Signature: the week drawn as a terrace. Each house is a day, each window is a bookable half hour, the chosen one lights up, past ones are shuttered.
+
+Rule 24 exception: the houses and doors have different colours on purpose. They tell days and dentists apart and are the look of the place.
+Rule 21: the terrace is the booking calendar and the ferry carries the opening status, so neither is a stand-in for a photo.
+-->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harbour Dental | Dentist on Welsh Back, Bristol</title>
 <meta name="description" content="Dental clinic at 14 Welsh Back, Bristol. Accepting new patients, with same-day emergency slots. Check-ups £55. Book online or call 0117 496 0142.">
-<meta name="theme-color" content="#ffffff">
-<!-- Purpose of this page: the visitor books an appointment. -->
+<meta name="theme-color" content="#d5e8f5">
 <style>
 :root{
   --ink:#12263f;
-  --soft:#4c5d71;
-  --accent:#1d4e89;      /* primary action and focus only */
-  --accent-deep:#163f70;
-  --tint:#eef3f7;
-  --tint-deep:#dfe8ef;
-  --line:#d5dfe7;
+  --ink-soft:#40536a;
+  --water:#1d4e89;
+  --water-deep:#163f70;
+  --glass:#2b466b;
+  --sky:#d5e8f5;
+  --mist:#eef5fa;
+  --line:#c9d7e3;
   --field:#76889b;
+  --sun:#f6c445;
+  --kerb:#8795a3;
   --error:#a8261c;
-  /* Three text sizes: heading, body, small */
-  --heading:40px;
-  --body:17px;
+  --display:clamp(42px,4.7vw,68px);
+  --head:30px;
+  --body:18px;
   --small:15px;
-  --gutter:max(20px, calc((100% - 1120px) / 2));
+  --r:8px;
+  --gutter:max(24px, calc((100% - 1200px) / 2));
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -32,151 +50,280 @@ body{
   font:400 var(--body)/1.5 "Avenir Next",Avenir,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3,p,ul,ol,table{margin:0;padding:0}
-ul,ol{list-style:none}
-h1,h2{font-size:var(--heading);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
-h3{font-size:var(--body);font-weight:700}
+h1,h2,p,ul,dl,dd,fieldset,legend{margin:0;padding:0}
+ul{list-style:none}
+fieldset{border:0;min-width:0}
+h1,h2{font-weight:700;text-wrap:balance}
+h1,.big{font-size:var(--display);letter-spacing:-.035em;line-height:1.02}
+h2{font-size:var(--head);letter-spacing:-.02em;line-height:1.15}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
-button,input,select{font:inherit;color:inherit}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-[tabindex="-1"]:focus{outline:none}
-.small{font-size:var(--small);color:var(--soft)}
-.skip{position:absolute;left:12px;top:-60px;z-index:20;background:#fff;padding:12px 16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[tabindex="-1"]:focus:not(button){outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:#fff;padding:10px 16px;border-radius:var(--r)}
 .skip:focus{top:12px}
+.nb{white-space:nowrap}
 
-/* Buttons: secondary by default, one primary per section */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;
-  min-height:48px;padding:8px 20px;border:1px solid var(--field);border-radius:8px;
-  background:#fff;font-weight:600;text-decoration:none;white-space:nowrap;
+  min-height:48px;padding:10px 24px;border:0;border-radius:var(--r);
+  background:var(--water);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;
+  transition:background-color .15s;
 }
-.btn:hover{background:var(--tint-deep)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-deep)}
-.btn[disabled]{opacity:.6;cursor:default}
-
-/* Clickable row: shared by treatments and dentists */
-.rows li+li{border-top:1px solid var(--line)}
-.rows button{
-  display:flex;align-items:center;gap:12px;width:calc(100% + 24px);margin:0 -12px;
-  min-height:56px;padding:8px 12px;border:0;background:none;text-align:left;font-weight:600;
-}
-.rows button:hover{background:var(--tint)}
-.rows button[aria-pressed=true]{background:var(--tint)}
-.rows button::after{
-  content:"";flex:none;width:8px;height:8px;margin-right:4px;
-  border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);
-}
-.rows .label{flex:1;min-width:0}
-.price{white-space:nowrap;font-variant-numeric:tabular-nums}
-.price span{font-weight:400;color:var(--soft)}
+.btn:hover{background:var(--water-deep)}
+.btn:active{background:var(--ink)}
+.btn[disabled]{background:var(--ink-soft);cursor:default}
+.btn.soft{background:#fff;color:var(--ink)}
+.btn.soft:hover{background:var(--mist)}
+.btn.dark{background:var(--ink)}
+.btn.dark:hover{background:var(--water-deep)}
 
 /* Header */
 .top{
-  position:sticky;top:0;z-index:10;background:#fff;
-  display:flex;align-items:center;gap:32px;padding:12px var(--gutter);
+  position:sticky;top:0;z-index:10;background:var(--sky);
+  display:flex;align-items:center;gap:32px;padding:10px var(--gutter);
 }
-.name{font-weight:700;text-decoration:none;margin-right:auto;white-space:nowrap}
-.top nav{display:flex;gap:32px}
-.top nav a,.tel{padding:8px 0;text-decoration:none;white-space:nowrap}
-.top nav a:hover,.tel:hover{text-decoration:underline}
-.tel{font-weight:600}
+.name{font-weight:700;text-decoration:none;margin-right:auto;white-space:nowrap;padding:10px 0}
+.top nav{display:flex;gap:28px}
+.top nav a,.tel{text-decoration:none;padding:10px 0;white-space:nowrap}
+.top nav a:hover,.tel:hover,.name:hover{text-decoration:underline}
+.tel{font-weight:600;font-variant-numeric:tabular-nums}
 
-/* Every section shares one width and one column split */
-.split{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:32px 80px;align-items:start;
-  padding:80px var(--gutter);
+/* Headline */
+.intro{
+  background:var(--sky);padding:24px var(--gutter);
+  display:grid;grid-template-columns:minmax(0,1fr) 395px;gap:32px;align-items:end;
 }
-.split>*{min-width:0}
-.split+.split{padding-top:0}
-#dentists{padding-top:80px}
-#dentists,#visit{scroll-margin-top:72px}
-.book-area{background:var(--tint);padding-top:64px;padding-bottom:64px}
-.facts{margin-top:24px}
-.urgent{margin-top:40px}
-.urgent .btn{margin-top:16px}
+.intro p{padding-bottom:4px;text-wrap:balance}
 
-/* Booking */
-.panel{background:#fff;border-radius:12px;padding:16px 32px 24px;min-height:608px;scroll-margin-top:88px}
-.steps{display:flex;gap:24px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.steps button{
-  min-height:48px;padding:0;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-  font-size:var(--small);white-space:nowrap;
+/* Booking: controls and terrace */
+#book{scroll-margin-top:84px}
+.pick{position:relative;background:var(--sky)}
+#treatments,.tools,.tabs,noscript p{padding-left:var(--gutter);padding-right:var(--gutter)}
+.pick::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--kerb)}
+.opts{display:grid;gap:8px}
+.treat{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt > span{
+  display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:6px 14px;
+  background:#fff;border-radius:var(--r);line-height:1.3;font-weight:600;transition:background-color .15s;
 }
-.steps button[disabled]{cursor:default;color:var(--soft)}
-.steps button:hover:not([disabled]){border-color:var(--field)}
-.steps button[aria-current]{border-color:var(--ink);font-weight:700}
-.panel .small{margin-top:12px}
-#withDentist{margin:0 0 8px}
+.opt small{font-size:var(--small);font-weight:400;font-variant-numeric:tabular-nums}
+.treat .opt > span{min-height:60px}
+.opt:hover > span{background:var(--mist)}
+.opt input:checked + span{background:var(--water);color:#fff}
+.opt input:focus-visible + span{outline:3px solid var(--ink);outline-offset:2px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:16px 0 12px}
+.dent{min-height:44px;display:flex;align-items:center}
+.dent .opts{grid-template-columns:repeat(4,auto)}
+.week{display:flex;align-items:center;gap:4px;font-weight:600;font-variant-numeric:tabular-nums}
+.week span{min-width:148px;text-align:center}
+.week button{width:44px;height:44px;border:0;border-radius:var(--r);background:#fff;display:grid;place-items:center}
+.week button:hover:not([disabled]){background:var(--mist)}
+.week button[disabled]{background:none;opacity:.4;cursor:default}
+.tabs{display:none}
 
-label{display:block;font-weight:600;margin-bottom:4px}
-/* Inputs keep an outline (exception to rule 28): without it the field edge is hard to see. */
-input[type=text],input[type=tel],select{
-  width:100%;height:48px;border:1px solid var(--field);border-radius:8px;background:#fff;padding:0 12px;
+/* The street runs edge to edge, so each window has room for its time */
+.terrace{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;min-height:370px;
+  padding:0 max(0px, calc((100% - 1680px) / 2));
 }
-.week{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px;font-weight:600}
-.week button{width:44px;height:44px;border:0;border-radius:8px;background:none;display:grid;place-items:center}
-.week button:hover:not([disabled]){background:var(--tint)}
-.week button[disabled]{opacity:.3;cursor:default}
-.days,.slots{display:grid;gap:8px}
-.days{grid-template-columns:repeat(6,minmax(0,1fr))}
-.slots{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}
-.days button,.slots button{
-  height:44px;padding:0;border:2px solid transparent;border-radius:8px;background:var(--tint);
-  font-size:var(--small);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;
+.house{position:relative;border-bottom:10px solid var(--kerb);min-width:0}
+.roof{display:block;position:relative;height:60px;width:100%}
+.flat{height:calc(var(--up) + 26px)}
+.flat::before{content:"";position:absolute;right:28px;bottom:var(--up);width:24px;height:22px;background:#a95c45}
+.flat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--up);background:var(--c);border-top:6px solid #fff}
+.gable::before{
+  content:"";position:absolute;z-index:1;top:26px;left:50%;width:22px;height:22px;margin-left:-11px;
+  border:3px solid #fff;border-radius:50%;background:var(--glass);
 }
-.days button{height:56px;font-weight:400}
-.days b{display:block;font-size:var(--body)}
-.days button:hover:not([disabled]),.slots button:hover{background:var(--tint-deep)}
-.days button[aria-pressed=true],.slots button[aria-pressed=true]{border-color:var(--ink);background:#fff}
-.days button[disabled]{background:none;color:var(--soft);cursor:default}
-.days button[disabled] b{font-weight:400;text-decoration:line-through}
+.wall{background:var(--c);padding-bottom:10px}
+.day{background:#fff;text-align:center;font-size:var(--small);font-weight:700;line-height:32px;font-variant-numeric:tabular-nums}
+.panes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 10px 0}
+.pane{
+  height:44px;padding:0;border:2px solid #fff;border-radius:2px;background:var(--glass);color:#fff;
+  font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:background-color .15s;
+}
+.pane:hover:not([disabled]){background:var(--ink)}
+.pane[aria-pressed=true],.pane[aria-pressed=true]:hover{background:var(--sun);color:var(--ink);font-weight:700;box-shadow:0 0 0 2px var(--ink)}
+/* A time that has passed is a window with its two shutters closed */
+.pane[disabled]{position:relative;background:rgba(18,38,63,.2);color:transparent;cursor:default}
+.pane[disabled]::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff}
+.pane:focus-visible{position:relative;z-index:1}
 
-.sum{margin-bottom:16px}
-.sum strong{display:block}
-/* Room for the message is always there, so the form does not jump */
-.err{color:var(--error);font-size:var(--small);font-weight:600;line-height:24px;min-height:24px}
-[aria-invalid=true]{border:2px solid var(--error)!important}
-.check{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:12px;font-weight:400;cursor:pointer}
-.check input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
-.wide{width:100%}
-.after-send{min-height:60px}
-.after-send .err{margin-top:12px}
-.done-msg{padding-top:16px}
-.done-msg h3,.done-msg p{margin-bottom:16px}
+/* Booking: summary and details, on the water */
+.order{
+  background:var(--water);color:#fff;padding:32px var(--gutter) 56px;
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 72px;
+}
+.sum{display:flex;flex-direction:column;align-items:flex-start;gap:24px;scroll-margin-bottom:24px}
+/* Always two lines, so picking a time moves nothing */
+.sum h2{white-space:pre-line;font-variant-numeric:tabular-nums}
+.sum .what{margin-top:12px;font-weight:600}
+.sum .boat{position:relative;margin-top:auto;max-width:100%;color:var(--ink);font-weight:600}
+.boat::before{
+  content:"";position:absolute;left:36px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#fff;
+  box-shadow:20px 0 #fff,40px 0 #fff,60px 0 #fff,80px 0 #fff;
+}
+.boat span{display:block;margin:0 32px;padding:10px 20px;background:#fff;border-top:6px solid var(--sun)}
+.boat::after{
+  content:"";display:block;height:26px;background:var(--ink);border-top:5px solid var(--sun);
+  clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%);
+}
+.panel{
+  background:#fff;color:var(--ink);border-radius:var(--r);padding:32px 32px 8px;min-height:284px;
+  box-shadow:0 10px 24px -14px rgba(18,38,63,.6);
+}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px}
+.fields label{display:block;font-weight:600;margin-bottom:4px}
+.fields input{width:100%;height:48px;border:1px solid var(--field);border-radius:var(--r);background:#fff;padding:0 12px}
+.fields input[aria-invalid=true]{border:2px solid var(--error);padding:0 11px}
+.err{color:var(--error);font-size:var(--small);font-weight:600;line-height:20px;min-height:24px;padding-top:4px}
+.check{display:inline-flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--water)}
+.send{display:flex;align-items:center;gap:8px 20px;margin-top:8px}
+.send .btn{width:232px;flex:none}
+.done{padding-bottom:24px}
+.done p{margin:12px 0 0}
+.done .btn{margin-top:20px;background:var(--sky);color:var(--ink)}
+.done .btn:hover{background:var(--line)}
 
-/* Hours and address */
+/* Emergency */
+.urgent{background:var(--sun);padding:48px var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:24px 64px}
+.urgent p{margin-top:8px}
+
+/* Prices */
+.prices{padding:104px var(--gutter)}
+.prices .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 72px;align-items:end;margin-bottom:40px}
+.prices .hd p,.item i{text-wrap:balance}
+.list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:0 72px}
+.list li{border-top:1px solid var(--line);display:grid}
+.item{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:4px 16px;align-items:center;
+  margin:0 -12px;padding:24px 12px;border:0;background:none;text-align:left;transition:background-color .15s;
+}
+.item:hover{background:var(--sky)}
+.item b,.item i{display:block;font-style:normal}
+.item i{color:var(--ink-soft)}
+.price{font-size:var(--head);font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.price small{font-size:var(--small);font-weight:400;letter-spacing:0}
+.item svg{color:var(--water)}
+
+/* Dentists */
+.people{
+  background:var(--sky);padding:88px var(--gutter) 0;border-bottom:10px solid var(--kerb);
+  display:grid;grid-template-columns:minmax(0,1fr) 760px;gap:48px;
+}
+.ask{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:24px;padding-bottom:48px}
+.ask p{margin-bottom:12px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.door{
+  display:flex;flex-direction:column;width:100%;height:100%;padding:12px 12px 0;border:0;background:#fff;color:var(--ink);
+  border-radius:999px 999px 0 0;text-align:left;
+}
+.door svg{display:block;width:100%;height:auto}
+.leaf{
+  flex:1;display:flex;flex-direction:column;gap:20px;margin-top:8px;padding:24px 20px;background:var(--paint);
+}
+.leaf::after{
+  /* Two sunk door panels: one tinted block with the middle cut out */
+  content:"";flex:1 0 112px;background:rgba(18,38,63,.16);
+  clip-path:polygon(0 0,calc(50% - 6px) 0,calc(50% - 6px) 100%,calc(50% + 6px) 100%,calc(50% + 6px) 0,100% 0,100% 100%,0 100%);
+}
+.door:hover .plate{background:var(--ink);color:#fff}
+.leaf b{font-size:var(--head);line-height:1.15;letter-spacing:-.02em}
+.leaf b span{display:block}
+.plate{display:block;background:var(--sun);color:var(--ink);font-weight:600;text-align:center;padding:10px 4px;border-radius:2px;transition:background-color .15s,color .15s}
+
+/* Visit, also the page footer */
+.visit{
+  background:var(--ink);color:#fff;padding:104px var(--gutter);
+  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px 72px;align-items:start;
+}
+.visit :focus-visible{outline-color:var(--sun)}
 address{font-style:normal;margin:24px 0}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;font-weight:400;padding:16px 0;border-bottom:1px solid var(--line)}
-tr:last-child>*{border-bottom:0}
-td{text-align:right;font-variant-numeric:tabular-nums}
-
+.acts{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.acts a:not(.btn){padding:10px 0}
+.hours{margin-top:16px;font-variant-numeric:tabular-nums}
+.hours div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0}
+.hours div + div{border-top:1px solid rgba(255,255,255,.2)}
+.hours dd{font-size:var(--head);font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.hours .today{font-weight:700;color:var(--sun)}
 .bar{display:none}
 
-@media (max-width:960px){
-  .split{grid-template-columns:minmax(0,1fr)}
-  .panel{width:100%;max-width:640px}
+@media (max-width:1359px){
+  .panes{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:700px){
-  :root{--heading:32px}
-  .top{position:static;gap:16px}
-  .top nav,.top .btn{display:none}
-  .split{padding-top:56px;padding-bottom:56px;gap:24px}
-  #dentists{padding-top:56px}
-  .book-area{padding-top:32px;padding-bottom:32px;gap:32px}
-  .facts{margin-top:16px}
-  .urgent{margin-top:24px}
-  .panel{padding:8px 16px 16px;min-height:584px;scroll-margin-top:12px}
-  main{padding-bottom:72px}
+@media (max-width:1239px){
+  .top nav{display:none}
+  .treat{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .order{gap:32px 40px}
+  .people{grid-template-columns:minmax(0,1fr)}
+  .ask{padding-bottom:0}
+}
+@media (max-width:1079px){
+  .intro{grid-template-columns:minmax(0,1fr) 300px}
+  .terrace{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}
+  .panes{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:959px){
+  .intro{grid-template-columns:minmax(0,1fr);gap:16px}
+  .tools{flex-direction:column;align-items:stretch}
+  .week{justify-content:space-between}
+  .order{grid-template-columns:minmax(0,1fr)}
+  .sum{scroll-margin-bottom:270px}
+  .sum .boat{margin-top:0}
+  .prices .hd,.visit{grid-template-columns:minmax(0,1fr)}
+  .list{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
+}
+@media (max-width:699px){
+  :root{--gutter:20px;--head:26px}
+  .top{position:static;padding-top:6px;padding-bottom:2px}
+  .top .btn{display:none}
+  .intro{padding-top:12px;padding-bottom:20px}
+  #book{scroll-margin-top:12px}
+  .pick{padding-top:4px}
+  .treat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dent{min-height:96px}
+  .dent .opts{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dent fieldset{width:100%}
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}
+  .tabs button{height:56px;padding:0;border:0;border-radius:var(--r);background:#fff;font-size:var(--small);line-height:1.3;font-variant-numeric:tabular-nums}
+  .tabs b{display:block;font-size:var(--body)}
+  .tabs button[aria-pressed=true]{background:var(--water);color:#fff}
+  .tabs button[disabled]{background:none;color:var(--ink-soft);cursor:default}
+  .terrace{grid-template-columns:minmax(0,1fr);min-height:382px;padding:0 var(--gutter)}
+  .house:not(.on){display:none}
+  .panes{gap:6px;padding:10px 12px 0}
+  .order{padding-top:24px;padding-bottom:40px}
+  .sum{scroll-margin-bottom:180px}
+  .boat span{margin:0 24px;padding:10px 12px}
+  .panel{padding:20px 20px 0}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .send{flex-direction:column;align-items:stretch}
+  .send .btn{width:100%}
+  .urgent{flex-direction:column;align-items:stretch;padding-top:36px;padding-bottom:36px}
+  .prices{padding-top:72px;padding-bottom:72px}
+  .prices .hd{margin-bottom:24px}
+  .item{gap:4px 12px}
+  .people{padding-top:64px;gap:32px}
+  .doors{gap:8px}
+  .door{padding:6px 6px 0}
+  .leaf{padding:14px 8px 12px;margin-top:5px;gap:12px}
+  .leaf::after{flex-basis:64px}
+  .leaf b,.hours dd{font-size:var(--body)}
+  .visit{padding-top:72px;padding-bottom:120px}
   .bar{
     position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:1fr 1fr;gap:8px;
-    padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);
+    padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);
     transform:translateY(100%);visibility:hidden;transition:transform .2s,visibility .2s;
   }
-  .bar .btn{padding:8px}
   .bar.on{transform:none;visibility:visible}
+  .bar .soft{background:var(--sky)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -187,138 +334,187 @@ td{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <a class="skip" href="#book">Skip to booking</a>
 
-<header class="top">
+<header class="top" id="top">
   <a class="name" href="#top">Harbour Dental</a>
   <nav aria-label="Main">
+    <a href="#prices">Prices</a>
     <a href="#dentists">Dentists</a>
     <a href="#visit">Hours and address</a>
   </nav>
   <a class="tel" href="tel:+441174960142">0117 496 0142</a>
-  <a class="btn" href="#book">Book appointment</a>
+  <a class="btn soft" href="#book">Book appointment</a>
 </header>
 
-<main id="top">
-<div class="split book-area">
-  <div>
-    <h1>Book a dentist on Welsh Back, Bristol</h1>
-    <div class="facts">
-      <p>Accepting new patients.</p>
-      <p id="status">Open Mon to Fri 8:00 to 18:00, Sat 9:00 to 13:00</p>
-    </div>
-    <div class="urgent">
-      <h3>In pain today?</h3>
-      <p>Call for a same-day emergency slot. The visit is £85.</p>
-      <a class="btn" href="tel:+441174960142">Call 0117 496 0142</a>
-    </div>
-  </div>
-
-  <form class="panel" id="book" novalidate aria-label="Book an appointment">
-    <ol class="steps" id="steps">
-      <li><button type="button" data-go="1" aria-current="step">Treatment</button></li>
-      <li><button type="button" data-go="2" disabled>Time</button></li>
-      <li><button type="button" data-go="3" disabled>Your details</button></li>
-    </ol>
-
-    <div data-step="1" role="group" aria-label="Treatment" tabindex="-1">
-      <p class="small" id="withDentist" hidden></p>
-      <ul class="rows" id="treat">
-        <li><button type="button" data-t="Check-up" aria-pressed="false"><span class="label">Check-up</span><span class="price">£55</span></button></li>
-        <li><button type="button" data-t="Hygienist" aria-pressed="false"><span class="label">Hygienist</span><span class="price">£68</span></button></li>
-        <li><button type="button" data-t="White filling" aria-pressed="false"><span class="label">White filling</span><span class="price"><span>from</span> £110</span></button></li>
-        <li><button type="button" data-t="Root canal" aria-pressed="false"><span class="label">Root canal</span><span class="price"><span>from</span> £420</span></button></li>
-        <li><button type="button" data-t="Crown" aria-pressed="false"><span class="label">Crown</span><span class="price"><span>from</span> £650</span></button></li>
-        <li><button type="button" data-t="Emergency visit" aria-pressed="false"><span class="label">Emergency visit</span><span class="price">£85</span></button></li>
-      </ul>
-      <p class="small">"From" prices depend on the tooth and the work it needs.</p>
-      <noscript><p class="small">Online booking needs JavaScript. Please call 0117 496 0142 instead.</p></noscript>
-    </div>
-
-    <div data-step="2" role="group" aria-label="Time" tabindex="-1" hidden>
-      <div id="dentistRow">
-        <label for="dentist">Dentist</label>
-        <select id="dentist">
-          <option>Any dentist</option>
-          <option>Dr Amara Osei</option>
-          <option>Dr Tom Whitlock</option>
-          <option>Dr Lena Fischer</option>
-        </select>
-      </div>
-      <div class="week">
-        <button type="button" id="prev" aria-label="Previous week"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-        <span id="weekLabel" aria-live="polite"></span>
-        <button type="button" id="next" aria-label="Next week"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
-      </div>
-      <div class="days" id="days" role="group" aria-label="Day"></div>
-      <div class="slots" id="slots" role="group" aria-label="Time"></div>
-    </div>
-
-    <div data-step="3" role="group" aria-label="Your details" tabindex="-1" hidden>
-      <p class="sum" id="sum"></p>
-      <label for="fullname">Full name</label>
-      <input type="text" id="fullname" autocomplete="name" aria-describedby="nameErr">
-      <p class="err" id="nameErr"></p>
-      <label for="phone">Phone number</label>
-      <input type="tel" id="phone" autocomplete="tel" aria-describedby="phoneErr">
-      <p class="err" id="phoneErr"></p>
-      <label class="check"><input type="checkbox" id="isNew"> I'm a new patient</label>
-      <button class="btn primary wide" id="send">Request appointment</button>
-      <div class="after-send">
-        <p class="small" id="sendNote">We'll call you to confirm the time.</p>
-        <p class="err" id="sendErr" role="alert" hidden>Your request didn't go through. Try again, or call 0117 496 0142.</p>
-      </div>
-    </div>
-
-    <div data-step="4" class="done-msg" role="group" aria-label="Request sent" tabindex="-1" hidden>
-      <h3>Request sent</h3>
-      <p class="sum" id="doneSum"></p>
-      <p id="doneText"></p>
-      <p>14 Welsh Back, Bristol BS1 4SP. To change anything, call <a href="tel:+441174960142">0117 496 0142</a>.</p>
-      <button type="button" class="btn" id="again">Book another appointment</button>
-    </div>
-  </form>
+<main>
+<div class="intro">
+  <h1>A dentist on the harbour, taking new patients</h1>
+  <p>Each house is a day and each window is a time. Pick one to book your visit.</p>
 </div>
 
-<section class="split" id="dentists" aria-labelledby="dentistsH">
-  <h2 id="dentistsH">Choose your dentist</h2>
-  <ul class="rows">
-    <li><button type="button" data-dentist="Dr Amara Osei" aria-label="Book with Dr Amara Osei"><span class="label">Dr Amara Osei</span></button></li>
-    <li><button type="button" data-dentist="Dr Tom Whitlock" aria-label="Book with Dr Tom Whitlock"><span class="label">Dr Tom Whitlock</span></button></li>
-    <li><button type="button" data-dentist="Dr Lena Fischer" aria-label="Book with Dr Lena Fischer"><span class="label">Dr Lena Fischer</span></button></li>
+<form id="book" novalidate aria-label="Book an appointment">
+  <div class="pick">
+    <fieldset id="treatments">
+      <legend class="vh">Treatment</legend>
+      <div class="opts treat">
+        <label class="opt"><input type="radio" name="treatment" value="Check-up" data-price="£55" checked><span>Check-up <small>£55</small></span></label>
+        <label class="opt"><input type="radio" name="treatment" value="Hygienist" data-price="£68"><span>Hygienist <small>£68</small></span></label>
+        <label class="opt"><input type="radio" name="treatment" value="Emergency visit" data-price="£85"><span>Emergency visit <small>£85</small></span></label>
+        <label class="opt"><input type="radio" name="treatment" value="White filling" data-price="from £110"><span>White filling <small>from £110</small></span></label>
+        <label class="opt"><input type="radio" name="treatment" value="Root canal" data-price="from £420"><span>Root canal <small>from £420</small></span></label>
+        <label class="opt"><input type="radio" name="treatment" value="Crown" data-price="from £650"><span>Crown <small>from £650</small></span></label>
+      </div>
+    </fieldset>
+
+    <div class="tools">
+      <div class="dent">
+        <fieldset id="dentistSet">
+          <legend class="vh">Dentist</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="dentist" value="Any dentist" checked><span>Any dentist</span></label>
+            <label class="opt"><input type="radio" name="dentist" value="Dr Amara Osei"><span>Dr Osei</span></label>
+            <label class="opt"><input type="radio" name="dentist" value="Dr Tom Whitlock"><span>Dr Whitlock</span></label>
+            <label class="opt"><input type="radio" name="dentist" value="Dr Lena Fischer"><span>Dr Fischer</span></label>
+          </div>
+        </fieldset>
+        <p id="noDentist" hidden>No dentist to choose for the hygienist.</p>
+      </div>
+      <div class="week">
+        <button type="button" id="prev" aria-label="Previous week"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.500 4-6 6 6 6"/></svg></button>
+        <span id="weekLabel" aria-live="polite"></span>
+        <button type="button" id="next" aria-label="Next week"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.500 4 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <noscript><p>Online booking needs JavaScript. Please call 0117 496 0142 instead.</p></noscript>
+    <p class="vh" id="keys">Tab moves between days. Arrow keys move between times.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Day"></div>
+    <div class="terrace" id="terrace" role="group" aria-label="Times this week" aria-describedby="keys"></div>
+  </div>
+
+  <div class="order">
+    <div class="sum" id="sum">
+      <div aria-live="polite">
+        <h2 class="big" id="when">Pick a time
+above</h2>
+        <p class="what" id="what">Check-up, £55, any dentist</p>
+      </div>
+      <p class="boat"><span id="status">Mon to Fri 8:00 to 18:00, Sat 9:00 to 13:00</span></p>
+    </div>
+
+    <div class="panel">
+      <div id="details">
+        <div class="fields">
+          <div>
+            <label for="fullname">Full name</label>
+            <input type="text" id="fullname" autocomplete="name" aria-describedby="nameErr">
+            <p class="err" id="nameErr"></p>
+          </div>
+          <div>
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" autocomplete="tel" aria-describedby="phoneErr">
+            <p class="err" id="phoneErr"></p>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="isNew"> I'm a new patient</label>
+        <div class="send">
+          <button class="btn" id="send">Request appointment</button>
+          <p>We'll call to confirm your time.</p>
+        </div>
+        <p class="err" id="sendErr" role="alert"></p>
+      </div>
+      <div class="done" id="done" hidden>
+        <h2 tabindex="-1" id="doneH">Request sent</h2>
+        <p id="doneText"></p>
+        <p>Find us at 14 Welsh Back, Bristol BS1 4SP. To change anything, call <a class="nb" href="tel:+441174960142">0117 496 0142</a>.</p>
+        <button type="button" class="btn" id="again">Book another appointment</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<section class="urgent" aria-labelledby="urgentH">
+  <div>
+    <h2 id="urgentH">In pain today?</h2>
+    <p>We have same-day emergency slots. A visit is £85, and calling is the quickest way to get one.</p>
+  </div>
+  <a class="btn dark" href="tel:+441174960142">Call 0117 496 0142</a>
+</section>
+
+<section class="prices" id="prices" aria-labelledby="pricesH">
+  <div class="hd">
+    <h2 class="big" id="pricesH">Prices</h2>
+    <p>"From" means the final cost depends on the tooth and the work it needs.</p>
+  </div>
+  <ul class="list" id="list">
+    <li><button type="button" class="item" data-book="Check-up"><span><b>Check-up</b><i>An examination of your teeth and gums.</i></span><span class="price">£55</span></button></li>
+    <li><button type="button" class="item" data-book="Hygienist"><span><b>Hygienist</b><i>A professional clean to clear plaque and tartar.</i></span><span class="price">£68</span></button></li>
+    <li><button type="button" class="item" data-book="Emergency visit"><span><b>Emergency visit</b><i>Same-day help for pain or a broken tooth.</i></span><span class="price">£85</span></button></li>
+    <li><button type="button" class="item" data-book="White filling"><span><b>White filling</b><i>A tooth-coloured repair for a cavity or chip.</i></span><span class="price"><small>from</small> £110</span></button></li>
+    <li><button type="button" class="item" data-book="Root canal"><span><b>Root canal</b><i>Treats infection inside a tooth to save it.</i></span><span class="price"><small>from</small> £420</span></button></li>
+    <li><button type="button" class="item" data-book="Crown"><span><b>Crown</b><i>A fitted cap that covers a weak or broken tooth.</i></span><span class="price"><small>from</small> £650</span></button></li>
   </ul>
 </section>
 
-<section class="split" id="visit" aria-labelledby="visitH">
-  <div>
-    <h2 id="visitH">Hours and address</h2>
-    <address>14 Welsh Back<br>Bristol BS1 4SP<br><a class="tel" href="tel:+441174960142">0117 496 0142</a></address>
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=14+Welsh+Back+Bristol+BS1+4SP" target="_blank" rel="noopener noreferrer">Get directions</a>
+<section class="people" id="dentists" aria-labelledby="dentistsH">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="fan" viewBox="0 0 216 108">
+      <path fill="#2b466b" d="M0 108a108 108 0 0 1 216 0z"/>
+      <path fill="none" stroke="#fff" stroke-width="5" d="M108 108V0M108 108 32 32M108 108l76-76"/>
+      <path fill="#fff" d="M70 108a38 38 0 0 1 76 0z"/>
+    </symbol>
+  </svg>
+  <div class="ask">
+    <h2 class="big" id="dentistsH">Three dentists, your choice</h2>
+    <div>
+      <p>No preference?</p>
+      <button type="button" class="btn soft" data-dentist="Any dentist">Book any dentist</button>
+    </div>
   </div>
-  <table aria-label="Opening hours">
-    <tbody>
-      <tr><th scope="row">Monday to Friday</th><td>8:00 to 18:00</td></tr>
-      <tr><th scope="row">Saturday</th><td>9:00 to 13:00</td></tr>
-      <tr><th scope="row">Sunday</th><td>Closed</td></tr>
-    </tbody>
-  </table>
+  <ul class="doors">
+    <li><button type="button" class="door" style="--paint:#e5785a" data-dentist="Dr Amara Osei"><svg viewBox="0 0 216 108" aria-hidden="true"><use href="#fan"/></svg><span class="leaf"><b><span>Dr Amara </span><span>Osei</span></b><span class="plate">Book<span class="vh"> with Dr Osei</span></span></span></button></li>
+    <li><button type="button" class="door" style="--paint:#5a9c7b" data-dentist="Dr Tom Whitlock"><svg viewBox="0 0 216 108" aria-hidden="true"><use href="#fan"/></svg><span class="leaf"><b><span>Dr Tom </span><span>Whitlock</span></b><span class="plate">Book<span class="vh"> with Dr Whitlock</span></span></span></button></li>
+    <li><button type="button" class="door" style="--paint:#6fa0dc" data-dentist="Dr Lena Fischer"><svg viewBox="0 0 216 108" aria-hidden="true"><use href="#fan"/></svg><span class="leaf"><b><span>Dr Lena </span><span>Fischer</span></b><span class="plate">Book<span class="vh"> with Dr Fischer</span></span></span></button></li>
+  </ul>
 </section>
 </main>
 
+<footer class="visit" id="visit">
+  <div>
+    <h2 class="big">Find us on Welsh Back</h2>
+    <address>Harbour Dental<br>14 Welsh Back, Bristol BS1 4SP<br><a class="tel" href="tel:+441174960142">0117 496 0142</a></address>
+    <div class="acts">
+      <a class="btn soft" href="#book">Book appointment</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=14+Welsh+Back+Bristol+BS1+4SP" target="_blank" rel="noopener noreferrer">Get directions</a>
+    </div>
+  </div>
+  <div>
+    <h2>Opening hours</h2>
+    <dl class="hours" id="hours">
+      <div data-d="12345"><dt>Mon to Fri</dt><dd>8:00 to 18:00</dd></div>
+      <div data-d="6"><dt>Sat</dt><dd>9:00 to 13:00</dd></div>
+      <div data-d="0"><dt>Sun</dt><dd>Closed</dd></div>
+    </dl>
+  </div>
+</footer>
+
 <div class="bar" id="bar">
-  <a class="btn" href="tel:+441174960142">Call clinic</a>
-  <a class="btn primary" href="#book">Book appointment</a>
+  <a class="btn soft" href="tel:+441174960142">Call</a>
+  <a class="btn" href="#book">Book</a>
 </div>
 
 <script>
 (function(){
   // Set this to the URL that should receive bookings (JSON POST).
-  // While empty, nothing is sent and the success screen is only a preview.
+  // While empty, nothing is sent and the success state is only a preview.
   var BOOKING_ENDPOINT = "";
 
   var $ = function(id){ return document.getElementById(id); };
   var all = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var DAY = 864e5, MAX_WEEKS = 8;
-  var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  // One painted house per working day, Mon to Sat: colour, roof, height of a flat roof.
+  var HOUSES = [["#f3bf45","flat",18],["#4f86c2","flat",42],["#e5785a","gable",0],["#fbf7ec","flat",26],["#5a9c7b","flat",46],["#eba3ad","gable",0]];
 
   // Bristol time wherever the visitor is. Dates are kept as UTC midnights.
   function bristolNow(){
@@ -327,139 +523,169 @@ td{text-align:right;font-variant-numeric:tabular-nums}
       .formatToParts(new Date()).forEach(function(x){ p[x.type] = +x.value; });
     return {day: Date.UTC(p.year, p.month - 1, p.day), min: p.hour * 60 + p.minute};
   }
-  function hoursFor(ts){
-    var d = new Date(ts).getUTCDay();
-    return d === 0 ? null : d === 6 ? [540, 780] : [480, 1080];
-  }
+  function dow(ts){ return new Date(ts).getUTCDay(); }
+  function hoursFor(ts){ return dow(ts) === 0 ? null : dow(ts) === 6 ? [540, 780] : [480, 1080]; }
   function clock(m){ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
   function shortDate(ts){ var d = new Date(ts); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; }
-  function slotsFor(ts){
-    var h = hoursFor(ts), n = bristolNow(), out = [];
-    if (!h || ts < n.day) return out;
-    for (var m = h[0]; m < h[1]; m += 30) if (ts > n.day || m > n.min) out.push(m);
-    return out;
-  }
-  function firstOpenDay(){
-    var t = bristolNow().day;
-    while (!slotsFor(t).length) t += DAY;
-    return t;
-  }
-  function mondayOf(ts){ return ts - ((new Date(ts).getUTCDay() + 6) % 7) * DAY; }
+  function dayDate(ts){ return DAYS[dow(ts)] + " " + shortDate(ts); }
+  function isFuture(ts, m){ var n = bristolNow(); return ts > n.day || (ts === n.day && m > n.min); }
+  function isOpenDay(ts){ var h = hoursFor(ts); return !!h && isFuture(ts, h[1] - 30); }
+  function nextOpenDay(t){ while (!isOpenDay(t)) t += DAY; return t; }
+  function mondayOf(ts){ return ts - ((dow(ts) + 6) % 7) * DAY; }
 
-  // Opening status
+  // Opening status on the ferry, and today's line in the hours
   (function(){
     var n = bristolNow(), h = hoursFor(n.day), text;
-    if (h && n.min >= h[0] && n.min < h[1]) text = "Open now until " + clock(h[1]) + ".";
-    else if (h && n.min < h[0]) text = "Opens today at " + clock(h[0]) + ".";
+    if (h && n.min >= h[0] && n.min < h[1]) text = "Open now until " + clock(h[1]);
+    else if (h && n.min < h[0]) text = "Opens today at " + clock(h[0]);
     else {
       var t = n.day + DAY;
       while (!hoursFor(t)) t += DAY;
-      text = "Closed now. Opens " + (t === n.day + DAY ? "tomorrow" : DAYS[new Date(t).getUTCDay()]) + " at " + clock(hoursFor(t)[0]) + ".";
+      text = "Closed now. Opens " + dayDate(t) + " at " + clock(hoursFor(t)[0]);
     }
     $("status").textContent = text;
+    all("#hours div").forEach(function(r){
+      if (r.dataset.d.indexOf(dow(n.day)) > -1){ r.className = "today"; r.firstElementChild.textContent += " (today)"; }
+    });
   })();
 
+  // Same chevron on every price row
+  all(".item").forEach(function(b){
+    b.insertAdjacentHTML("beforeend", '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.500 4 6 6-6 6"/></svg>');
+  });
+
   // Booking
-  var form = $("book");
-  var first = firstOpenDay(), minWeek = mondayOf(first);
-  var s = {step:1, treatment:null, price:"", day:first, time:null, week:minWeek};
+  var form = $("book"), terrace = $("terrace"), tabs = $("tabs");
+  var first = nextOpenDay(bristolNow().day), minWeek = mondayOf(first);
+  var s = {week: minWeek, view: first, slot: null, sent: false, busy: false};
 
-  function show(step, focus){
-    s.step = step;
-    all("[data-step]", form).forEach(function(el){ el.hidden = +el.dataset.step !== step; });
-    $("steps").hidden = step === 4;
-    all("#steps button").forEach(function(b){
-      var n = +b.dataset.go;
-      b.disabled = n === 2 ? !s.treatment : n === 3 ? !(s.treatment && s.time !== null) : false;
-      if (n === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-    });
-    if (step === 1){
-      $("withDentist").hidden = $("dentist").selectedIndex === 0;
-      $("withDentist").textContent = "With " + $("dentist").value;
-    }
-    if (step === 2) drawTimes();
-    if (step === 3) summary($("sum"));
-    if (focus !== false){
-      form.querySelector('[data-step="' + step + '"]').focus({preventScroll:true});
-      if (form.getBoundingClientRect().top < 0) form.scrollIntoView();
-    }
+  function radio(name){ return form.querySelector('input[name="' + name + '"]:checked'); }
+  function setRadio(name, value){
+    all('input[name="' + name + '"]', form).forEach(function(i){ i.checked = i.value === value; });
   }
-
-  function pickTreatment(name){
-    s.treatment = name;
-    all("#treat button").forEach(function(b){
-      var on = b.dataset.t === name;
-      b.setAttribute("aria-pressed", on);
-      if (on) s.price = b.querySelector(".price").textContent;
-    });
-    $("dentistRow").hidden = name === "Hygienist";
-  }
-
-  function choice(html, label, on, off, fn){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.innerHTML = html;
-    b.setAttribute("aria-label", label);
-    b.setAttribute("aria-pressed", on);
-    b.disabled = off;
-    b.onclick = fn;
-    return b;
-  }
-
-  function drawTimes(){
-    var days = $("days"), slots = $("slots");
-    days.textContent = ""; slots.textContent = "";
-    $("weekLabel").textContent = shortDate(s.week) + " to " + shortDate(s.week + 5 * DAY);
-    $("prev").disabled = s.week <= minWeek;
-    $("next").disabled = s.week >= minWeek + (MAX_WEEKS - 1) * 7 * DAY;
-    for (var i = 0; i < 6; i++) (function(ts){
-      var d = new Date(ts), name = DAYS[d.getUTCDay()];
-      days.appendChild(choice(name.slice(0, 3) + "<b>" + d.getUTCDate() + "</b>", name + " " + shortDate(ts), ts === s.day, !slotsFor(ts).length, function(){
-        s.day = ts; s.time = null;
-        show(2, false);
-        days.querySelector('[aria-pressed="true"]').focus();
-      }));
-    })(s.week + i * DAY);
-    slotsFor(s.day).forEach(function(m){
-      slots.appendChild(choice(clock(m), clock(m), m === s.time, false, function(){ s.time = m; show(3); }));
-    });
-  }
-
-  function moveWeek(dir){
-    s.week += dir * 7 * DAY;
-    s.time = null;
-    s.day = s.week;
-    while (!slotsFor(s.day).length) s.day += DAY;
-    show(2, false);
-  }
+  function isPicked(ts, m){ return !!s.slot && s.slot.day === ts && s.slot.min === m; }
 
   function details(){
+    var t = radio("treatment");
     return {
-      treatment: s.treatment, price: s.price,
-      dentist: s.treatment === "Hygienist" ? null : $("dentist").value,
-      date: new Date(s.day).toISOString().slice(0, 10), time: clock(s.time),
+      treatment: t.value, price: t.dataset.price,
+      dentist: t.value === "Hygienist" ? null : radio("dentist").value,
+      date: s.slot && new Date(s.slot.day).toISOString().slice(0, 10), time: s.slot && clock(s.slot.min),
       name: $("fullname").value.trim(), phone: $("phone").value.trim(), newPatient: $("isNew").checked
     };
   }
-  function summary(el){
-    var d = details(), strong = document.createElement("strong");
-    strong.textContent = DAYS[new Date(s.day).getUTCDay()] + " " + shortDate(s.day) + " at " + d.time;
-    el.textContent = "";
-    el.appendChild(strong);
-    el.appendChild(document.createTextNode(d.treatment + ", " + d.price + (d.dentist ? ". " + d.dentist : "")));
+  function whenText(){ return dayDate(s.slot.day) + " at " + clock(s.slot.min); }
+  function whatText(d){
+    return d.treatment + ", " + d.price + (d.dentist ? ", " + d.dentist.replace("Any", "any") : "");
   }
 
-  function check(input, err, ok, message){
+  // Any change after sending starts a new request
+  function changed(){
+    if (s.sent){ s.sent = false; $("done").hidden = true; $("details").hidden = false; }
+    var d = details(), hyg = d.treatment === "Hygienist";
+    $("dentistSet").hidden = hyg;
+    $("noDentist").hidden = !hyg;
+    $("when").textContent = s.slot ? whenText().replace(" at", "\nat") : "Pick a time\nabove";
+    $("what").textContent = whatText(d);
+    if (s.slot) $("sendErr").textContent = "";
+  }
+
+  function drawWeek(){
+    terrace.textContent = ""; tabs.textContent = "";
+    $("weekLabel").textContent = shortDate(s.week) + " to " + shortDate(s.week + 5 * DAY);
+    $("prev").disabled = s.week <= minWeek;
+    $("next").disabled = s.week >= minWeek + (MAX_WEEKS - 1) * 7 * DAY;
+    HOUSES.forEach(function(look, i){
+      var ts = s.week + i * DAY, h = hoursFor(ts), open = isOpenDay(ts);
+      var house = document.createElement("div");
+      house.className = "house" + (look[1] === "gable" ? " gable" : "");
+      house.dataset.day = ts;
+      house.style.setProperty("--c", look[0]);
+      house.style.setProperty("--up", look[2] + "px");
+      house.setAttribute("role", "group");
+      house.setAttribute("aria-label", dayDate(ts) + (open ? "" : ", past"));
+      house.innerHTML = (look[1] === "gable"
+        ? '<svg class="roof" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path fill="' + look[0] + '" d="M0 44 100 4l100 40z"/><path fill="none" stroke="#fff" stroke-width="6" vector-effect="non-scaling-stroke" d="M0 44 100 4l100 40"/></svg>'
+        : '<div class="roof flat"></div>') +
+        '<div class="wall"><p class="day">' + dayDate(ts) + (open ? "" : ", past") + '</p><div class="panes"></div></div>';
+      var panes = house.querySelector(".panes");
+      for (var m = h[0]; m < h[1]; m += 30){
+        var b = document.createElement("button"), ok = isFuture(ts, m);
+        b.type = "button"; b.className = "pane"; b.textContent = clock(m); b.dataset.min = m;
+        b.disabled = !ok;
+        if (!ok) b.title = "This time has passed";
+        panes.appendChild(b);
+      }
+      terrace.appendChild(house);
+
+      var tab = document.createElement("button");
+      tab.type = "button"; tab.dataset.day = ts; tab.disabled = !open;
+      tab.innerHTML = DAYS[dow(ts)] + "<b>" + new Date(ts).getUTCDate() + "</b>";
+      tab.setAttribute("aria-label", dayDate(ts) + (open ? "" : ", past"));
+      tabs.appendChild(tab);
+    });
+    paint();
+  }
+
+  // Update states in place so that keyboard focus is never lost
+  function paint(){
+    all(".house", terrace).forEach(function(house){
+      var ts = +house.dataset.day, stop = null;
+      house.classList.toggle("on", ts === s.view);
+      all(".pane", house).forEach(function(b){
+        var on = isPicked(ts, +b.dataset.min);
+        b.setAttribute("aria-pressed", on);
+        b.tabIndex = -1;
+        if (!b.disabled && (!stop || on)) stop = b;
+      });
+      if (stop) stop.tabIndex = 0;
+    });
+    all("button", tabs).forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.day === s.view); });
+  }
+
+  terrace.onclick = function(e){
+    var b = e.target.closest(".pane");
+    if (!b || b.disabled || s.busy) return;
+    s.slot = {day: +b.closest(".house").dataset.day, min: +b.dataset.min};
+    s.view = s.slot.day;
+    changed(); paint();
+    $("sum").scrollIntoView({block: "nearest"});
+  };
+  terrace.onkeydown = function(e){
+    var b = e.target.closest(".pane");
+    if (!b) return;
+    var cols = getComputedStyle(b.parentNode).gridTemplateColumns.split(" ").length;
+    var step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols}[e.key];
+    if (!step) return;
+    e.preventDefault();
+    var list = all(".pane", b.parentNode), to = list[list.indexOf(b) + step];
+    if (to && !to.disabled){ b.tabIndex = -1; to.tabIndex = 0; to.focus(); }
+  };
+  tabs.onclick = function(e){
+    var b = e.target.closest("button");
+    if (b && !b.disabled){ s.view = +b.dataset.day; paint(); }
+  };
+  function goWeek(week){
+    s.week = week;
+    s.view = s.slot && mondayOf(s.slot.day) === week ? s.slot.day : nextOpenDay(week);
+    drawWeek();
+  }
+  $("prev").onclick = function(){ goWeek(s.week - 7 * DAY); };
+  $("next").onclick = function(){ goWeek(s.week + 7 * DAY); };
+  all('input[type="radio"]', form).forEach(function(i){ i.onchange = changed; });
+
+  // Details
+  function check(input, err, ok, text){
     if (ok) input.removeAttribute("aria-invalid"); else input.setAttribute("aria-invalid", "true");
-    err.textContent = ok ? "" : message;
+    err.textContent = ok ? "" : text;
     return ok;
   }
   function nameOk(){ return check($("fullname"), $("nameErr"), $("fullname").value.trim().length > 1, "Enter your full name."); }
   function phoneOk(){ return check($("phone"), $("phoneErr"), $("phone").value.replace(/\D/g, "").length >= 10, "Enter at least 10 digits."); }
-  $("fullname").oninput = function(){ if (this.hasAttribute("aria-invalid")) nameOk(); };
-  $("phone").oninput = function(){ if (this.hasAttribute("aria-invalid")) phoneOk(); };
-
-  function sendFailed(yes){ $("sendErr").hidden = !yes; $("sendNote").hidden = yes; }
+  [[$("fullname"), nameOk], [$("phone"), phoneOk]].forEach(function(f){
+    f[0].oninput = function(){ if (this.hasAttribute("aria-invalid")) f[1](); };
+    f[0].onblur = function(){ if (this.value.trim()) f[1](); };
+  });
 
   function submitBooking(data){
     if (!BOOKING_ENDPOINT) return Promise.resolve();
@@ -469,40 +695,54 @@ td{text-align:right;font-variant-numeric:tabular-nums}
 
   form.onsubmit = function(e){
     e.preventDefault();
-    if (s.step !== 3) return;
+    if (s.busy || s.sent) return;
+    if (s.slot && !isFuture(s.slot.day, s.slot.min)){ s.slot = null; changed(); drawWeek(); }
     var n = nameOk(), p = phoneOk();
+    $("sendErr").textContent = s.slot ? "" : "Pick a time in one of the houses above.";
     if (!n || !p){ (n ? $("phone") : $("fullname")).focus(); return; }
-    var data = details(), send = $("send");
-    send.disabled = true; send.textContent = "Sending request"; sendFailed(false);
+    if (!s.slot) return;
+    var data = details(), send = $("send"), when = whenText();
+    s.busy = true; send.disabled = true; send.textContent = "Sending";
     submitBooking(data).then(function(){
-      $("doneText").textContent = "We'll call " + data.phone + " to confirm.";
-      summary($("doneSum"));
-      show(4);
-    }).catch(function(){ sendFailed(true); }).then(function(){
-      send.disabled = false; send.textContent = "Request appointment";
+      $("doneText").textContent = "Thanks, " + data.name + ". You asked for " + when + ": " + whatText(data) + ". We'll call " + data.phone + " to confirm.";
+      s.sent = true;
+      $("details").hidden = true; $("done").hidden = false;
+      $("doneH").focus();
+    }).catch(function(){
+      $("sendErr").textContent = "Your request didn't go through. Try again, or call 0117 496 0142.";
+    }).then(function(){
+      s.busy = false; send.disabled = false; send.textContent = "Request appointment";
     });
   };
 
-  all("#treat button").forEach(function(b){ b.onclick = function(){ pickTreatment(b.dataset.t); show(2); }; });
-  all("#steps button").forEach(function(b){ b.onclick = function(){ show(+b.dataset.go); }; });
-  $("prev").onclick = function(){ moveWeek(-1); };
-  $("next").onclick = function(){ moveWeek(1); };
+  function toBooking(name){
+    changed();
+    form.scrollIntoView();
+    radio(name).focus({preventScroll: true});
+  }
   $("again").onclick = function(){
-    s.treatment = null; s.time = null; s.day = firstOpenDay(); s.week = mondayOf(s.day);
-    pickTreatment(null); $("dentist").selectedIndex = 0; show(1);
+    s.slot = null;
+    setRadio("treatment", "Check-up"); setRadio("dentist", "Any dentist");
+    goWeek(mondayOf(nextOpenDay(bristolNow().day)));
+    toBooking("treatment");
   };
 
-  // Choosing a dentist further down the page carries over to the form
+  // Shortcuts from the price list and the doors
+  all("[data-book]").forEach(function(b){
+    b.onclick = function(){ setRadio("treatment", b.dataset.book); toBooking("treatment"); };
+  });
   all("[data-dentist]").forEach(function(b){
     b.onclick = function(){
-      $("dentist").value = b.dataset.dentist;
-      if (s.treatment === "Hygienist" || s.step === 4) pickTreatment(null);
-      show(s.treatment ? 2 : 1);
-      form.scrollIntoView();
+      setRadio("dentist", b.dataset.dentist);
+      if (radio("treatment").value === "Hygienist") setRadio("treatment", "Check-up");
+      toBooking("dentist");
     };
   });
 
-  // Phone-size Call/Book bar appears once the booking panel is off screen
+  drawWeek();
+  changed();
+
+  // Phone-size Call and Book bar appears once the booking form is off screen
   if ("IntersectionObserver" in window){
     new IntersectionObserver(function(en){
       var e = en[en.length - 1];

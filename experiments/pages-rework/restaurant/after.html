@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<!--
+PURPOSE    The host finds the party at the door and seats it.
+TASK       1. Find the name. 2. Press Seat (goes straight to the booked table).
+           Only when that table is in use: pick another on the plan, then seat.
+WALK-IN    1. Add walk-in. 2. Party size (table is preselected). 3. Seat at table.
+QUESTIONS  Who is due or late? Which table, and is it free? Any note? Can a walk-in fit?
+
+DIRECTION
+World      The dining room from above: terracotta floor, round and square tables, pulled-out chairs.
+Type       Futura, "Century Gothic", "URW Gothic" for names and numbers; Avenir Next / Segoe UI for text.
+Colour     Ground #efe7e3, ink #231813, brand floor #7d3519 (kept from the old page), deep floor #5f2611.
+           Status: late #f5c132, allergy #b00d2a. Nothing else uses those two.
+Signature  The floor itself: 48 chairs at 12 tables. A white chair is a guest sitting down.
+           It is also the table picker, so there is no modal.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olmo, tonight's bookings</title>
+<style>
+:root{
+  --ground:#efe7e3; --ink:#231813; --muted:#67534a; --line:#d8cac3;
+  --brand:#7d3519; --deep:#5f2611; --tint:#e3cabd; --pale:#f8e9e0;
+  --late:#f5c132; --allergy:#b00d2a;
+  --display:Futura,"Century Gothic","URW Gothic","Avenir Next",sans-serif;
+  --text:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --big:64px; --head:22px; --body:16px; --small:14px;
+  --pad:32px;
+}
+*{box-sizing:border-box}
+html{scroll-padding-bottom:88px;scrollbar-width:thin;scrollbar-color:#bda99f var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:var(--body)/1.4 var(--text);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.app{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100vh}
+.book{padding:16px var(--pad) 20px;min-width:0;container-type:inline-size}
+.room{background:var(--brand);color:var(--pale);min-width:0;display:flex;flex-direction:column}
+.room-in{padding:16px var(--pad) 24px}
+.room.picking .room-in{flex:1;display:flex;flex-direction:column;padding-bottom:0}
+
+/* one button, four weights */
+.btn{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background-color .15s}
+.btn.main{background:var(--brand);color:#fff}
+.btn.main:hover{background:var(--deep)}
+.btn.soft{background:var(--tint);color:var(--deep)}
+.btn.soft:hover{background:#d8b7a6}
+.btn.quiet{color:var(--muted)}
+.btn.quiet:hover{background:#e2d5ce;color:var(--ink)}
+.btn.line{box-shadow:inset 0 0 0 1px #a08a7f}
+.btn.line:hover{background:#e2d5ce}
+.room .btn{color:var(--pale)}
+.room .btn:hover{background:#73300f}
+.room .btn.line{box-shadow:inset 0 0 0 1px #d9a78c}
+.room .btn.main{background:#fff;color:var(--deep)}
+.room .btn.main:hover{background:var(--pale)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.room :focus-visible{outline-color:#fff}
+[tabindex="-1"]:focus{outline:none}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 16px;min-height:48px}
+.top h1,.clock{font:700 var(--head)/1.2 var(--display)}
+.top h1{letter-spacing:.14em}
+.top .date{color:var(--muted)}
+.clock{margin-left:auto}
+
+/* the party due now */
+.due{display:grid;grid-template-columns:minmax(0,1fr) 204px;gap:16px;align-items:end;padding:12px 0 16px;min-height:190px}
+.when{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:28px}
+.due h2{font:700 var(--big)/1 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere;margin:8px 0 12px}
+.facts{font:500 var(--head)/1.25 var(--display)}
+.due .acts{grid-template-columns:1fr}
+.due .btn.main{min-height:64px;font-size:var(--head)}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:var(--small);font-weight:700;white-space:nowrap}
+.badge.late{background:var(--late);color:var(--ink)}
+.badge.allergy{background:var(--allergy);color:#fff}
+.tag{font-size:var(--small);font-weight:700}
+.note{font-size:var(--small);color:var(--ink);overflow-wrap:anywhere;margin-top:2px}
+
+/* list */
+.group{margin-top:16px}
+.group>h2{font:700 var(--head)/1.2 var(--display);color:var(--brand);padding-bottom:8px}
+.group>h2 span{font:var(--body)/1.2 var(--text);color:var(--muted);margin-left:8px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 88px 204px;gap:0 12px;align-items:center;min-height:58px;padding:6px 0;border-top:1px solid var(--line)}
+.row .time{white-space:nowrap}
+.row .time b{display:block;font:500 var(--head)/1.15 var(--display)}
+.row .badge.late{padding:2px 4px}
+.sub{display:block;font-size:var(--small);color:var(--muted)}
+.who{min-width:0}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.name b{font:700 var(--head)/1.2 var(--display);overflow-wrap:anywhere;min-width:0}
+.where b{display:block;font-weight:600}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px}
+.due .acts{gap:8px}
+.acts .btn{padding:0 6px}
+.acts .only{grid-column:1 / -1}
+.done{color:var(--muted)}
+.done strong{color:var(--ink)}
+.none{padding:24px 0;font:700 var(--head)/1.3 var(--display)}
+
+@container (max-width:640px){
+  .row{grid-template-columns:84px minmax(0,1fr) 112px;grid-template-rows:auto 1fr;gap:0 10px;align-items:start;padding:10px 0}
+  .row .who{grid-column:2;grid-row:1}
+  .row .where{grid-column:2;grid-row:2}
+  .row .where b,.row .where .sub{display:inline;font-size:var(--small);font-weight:400;color:var(--ink)}
+  .row .where b::after{content:","}
+  .row .acts{grid-column:3;grid-row:1 / span 2;grid-template-columns:1fr;gap:0}
+  .due{grid-template-columns:minmax(0,1fr)}
+  .due .acts{grid-template-columns:minmax(0,1fr) 112px}
+  .due .btn{min-height:56px}
+  .due .btn.main{min-height:56px}
+}
+
+/* room */
+.room-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+.room-top h2,.form h3{font:700 var(--head)/1.25 var(--display)}
+.add .btn{min-height:48px;padding:0 20px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:12px}
+.slot strong{color:#fff;overflow-wrap:anywhere}
+
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.seatset{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;width:100%;padding:0;border:0;background:none;color:inherit;text-align:center;border-radius:8px}
+.chairs{display:flex;justify-content:space-evenly;width:100%}
+.chairs i{width:26px;height:9px;border-radius:4px;background:#b06f50}
+.chairs i.on{background:#fff}
+.c4 .chairs,.c4 .t{width:min(100%,var(--square,136px))}
+.t{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:var(--deep-side,92px);padding:0 6px;border-radius:8px;background:var(--deep);border:2px solid var(--deep);font-size:var(--small);line-height:1.3}
+.c2 .t{width:min(100%,var(--deep-side,92px) + 12px);height:auto;aspect-ratio:1;border-radius:50%}
+.t span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t .no{font:700 var(--body)/1.2 var(--display)}
+.t .nm{font-weight:700}
+.free .t{background:transparent;border-color:#d9a78c}
+.seated .t{background:#fff;border-color:#fff;color:var(--ink)}
+.late .t{background:var(--late);border-color:var(--late);color:var(--ink)}
+button.seatset{cursor:pointer;touch-action:manipulation}
+button.seatset .t{border-color:var(--pale)}
+button.seatset:hover .t{border-color:#fff;box-shadow:0 0 0 2px #fff}
+button.seatset[aria-pressed=true] .t{background:var(--pale);color:var(--ink);border-color:var(--deep);box-shadow:0 0 0 4px #fff}
+.picking div.seatset{opacity:.55}
+
+/* walk-in form and table choice */
+.form{padding:12px 0 24px;display:grid;gap:16px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
+.lbl{display:block;font-size:var(--small);font-weight:600;margin-bottom:4px}
+.form input[type=text]{width:100%;height:48px;padding:0 12px;border:0;border-radius:8px;background:#fff;color:var(--ink);font-size:16px}
+.form input::placeholder{color:#75625a}
+.stepper{display:flex;align-items:center}
+.stepper .btn{width:48px;height:48px;font-size:var(--head);padding:0}
+.stepper output{width:48px;text-align:center;font:700 var(--head)/1 var(--display)}
+.checks{display:flex;flex-wrap:wrap;gap:0 24px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.bar{position:sticky;bottom:0;z-index:2;margin:auto calc(var(--pad) * -1) 0;padding:12px var(--pad);background:var(--deep)}
+.bar p{min-height:24px;margin-bottom:8px}
+.bar div{display:flex;gap:8px}
+.bar .btn{min-height:48px}
+.bar .btn.main{flex:1}
+
+.picking .plan{margin-bottom:24px}
+
+/* beside the list, the floor fills the height of the screen and stays in view */
+@media (min-width:960px) and (min-height:680px){
+  .room:not(.picking) .room-in{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;--deep-side:clamp(92px,calc((100vh - 360px) / 4),168px)}
+  .room:not(.picking) .plan{flex:1;align-content:space-between}
+}
+@media (min-width:1200px){
+  .room:not(.picking){--square:152px}
+  .room:not(.picking) .nm{font-size:var(--body)}
+  .room:not(.picking) .chairs i{width:32px;height:10px}
+}
+@media (max-width:959px){
+  :root{--pad:24px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .room:not(.picking) .room-in{padding-bottom:96px}
+  .add{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px var(--pad);background:var(--deep)}
+  .add .btn{width:100%}
+}
+@media (max-width:480px){
+  :root{--pad:16px;--big:48px}
+  .top .date{order:1;width:100%}
+  .room-top{min-height:0}
+  .slot{margin-bottom:8px}
+  .due{padding:12px 0 16px;min-height:0}
+  .plan{gap:20px 10px}
+  .chairs i{width:22px}
+  .c6 .chairs i{width:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="book">
+    <header class="top">
+      <h1>OLMO</h1>
+      <span class="date">Tonight, Monday 28 December</span>
+      <span class="clock" id="clock"></span>
+    </header>
+    <div id="list"></div>
+  </main>
+  <section class="room" id="room" aria-label="Tables"><div class="room-in" id="roomIn"></div></section>
+</div>
+<div class="sr" role="status" aria-live="polite" id="say"></div>
+
+<script>
+(function(){
+'use strict';
+
+// Demo service clock, as on the original page. Replace with the real time for live use.
+const NOW = '19:20';
+const TOTAL_SEATS = 48;
+const TABLES = [
+  {id:'T1',cap:2},{id:'T2',cap:2},{id:'T3',cap:2},
+  {id:'T4',cap:4},{id:'T5',cap:4},{id:'T6',cap:4},{id:'T7',cap:4},{id:'T8',cap:4},{id:'T9',cap:4},
+  {id:'T10',cap:6},{id:'T11',cap:6},{id:'T12',cap:6}
+];
+const TAGS = {allergy:'Nut allergy', birthday:'Birthday', wheelchair:'Wheelchair access'};
+
+// status: expected | seated | waiting | left | noshow
+let bookings = [
+  {id:1,  time:'18:00', name:'Hughes',    party:2, table:'T1', status:'seated',   tags:[],             note:'', seatedAt:'18:04'},
+  {id:2,  time:'18:15', name:'Adeyemi',   party:4, table:'T4', status:'seated',   tags:['birthday'],   note:'Dessert candle, please', seatedAt:'18:19'},
+  {id:3,  time:'19:00', name:'Kowalski',  party:3, table:'T5', status:'expected', tags:[],             note:''},
+  {id:4,  time:'19:30', name:'Reyes',     party:2, table:'T2', status:'expected', tags:['allergy'],    note:'Peanuts and tree nuts. Check sauces and dessert.'},
+  {id:5,  time:'19:30', name:'Brooks',    party:4, table:'T6', status:'expected', tags:[],             note:''},
+  {id:6,  time:'19:45', name:'Okonkwo',   party:2, table:'T3', status:'expected', tags:['wheelchair'], note:'Step-free route to the table, clear space beside it'},
+  {id:7,  time:'20:00', name:'Patel',     party:6, table:'T10',status:'expected', tags:[],             note:''},
+  {id:8,  time:'20:00', name:'Lindqvist', party:4, table:'T7', status:'expected', tags:[],             note:''},
+  {id:9,  time:'20:30', name:'Moreau',    party:2, table:'T1', status:'expected', tags:[],             note:''},
+  {id:10, time:'20:45', name:'Silva',     party:6, table:'T11',status:'expected', tags:[],             note:''}
+];
+
+let nextId = 100;
+let history = [];   // snapshots for undo
+let last = null;    // latest result, shown where it happened: {id, msg, place:'due'|'row'|'room', kind}
+let pick = null;    // open table choice: {mode:'seat'|'walkin', ...}
+let dueId = null;
+
+/* helpers */
+const $ = s => document.querySelector(s);
+const toMin = t => { const p = t.split(':').map(Number); return p[0]*60 + p[1]; };
+const NOWM = toMin(NOW);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = id => bookings.find(b => b.id === id);
+const guests = n => `${n} ${n === 1 ? 'guest' : 'guests'}`;
+const byTime = (a,b) => toMin(a.time) - toMin(b.time) || a.id - b.id;
+
+function kind(b){
+  if(b.status === 'expected') return toMin(b.time) < NOWM ? 'late' : 'upcoming';
+  return b.status;
+}
+const occupant = tid => bookings.find(b => b.status === 'seated' && b.table === tid);
+const holdFor = (tid, exceptId) => bookings
+  .filter(b => b.status === 'expected' && b.table === tid && b.id !== exceptId).sort(byTime)[0];
+// free tables that fit; tables without a booking first, then the smallest fit
+function freeTables(party, exceptId){
+  return TABLES.filter(t => !occupant(t.id) && t.cap >= party).sort((a,b) =>
+    (holdFor(a.id,exceptId)?1:0) - (holdFor(b.id,exceptId)?1:0) || a.cap - b.cap);
+}
+const ready = b => b.table && !occupant(b.table);
+
+/* actions */
+function mutate(id, place, msg, fn){
+  const b = byId(id);
+  history.push(JSON.stringify({bookings, last}));
+  if(history.length > 30) history.shift();
+  const k = b ? kind(b) : null;
+  fn();
+  last = {id, place, msg, kind:k};
+  render();
+  $('#say').textContent = msg;
+  const m = $('#result');
+  if(m) m.focus({preventScroll: place !== 'room'});
+}
+function undo(){
+  if(!history.length) return;
+  const id = last && last.id;
+  const s = JSON.parse(history.pop());
+  bookings = s.bookings; last = s.last;
+  render();
+  $('#say').textContent = 'Undone';
+  const f = $(`[data-id="${id}"]`) || $('#addBtn');
+  if(f) f.focus({preventScroll:true});
+}
+const placeOf = id => id === dueId ? 'due' : 'row';
+
+function seat(id, tid, place){
+  mutate(id, place, `${byId(id).name} seated at ${tid}`, () => {
+    const b = byId(id); b.status = 'seated'; b.table = tid; b.seatedAt = NOW;
+  });
+}
+function startSeat(id){
+  const b = byId(id);
+  if(ready(b)) return seat(id, b.table, placeOf(id));
+  pick = {mode:'seat', id, table:null, from:`[data-act="seat"][data-id="${id}"]`};
+  openPick();
+}
+function leave(id){
+  const b = byId(id);
+  mutate(id, placeOf(id), `${b.name} left, ${b.table} is free`, () => { byId(id).status = 'left'; });
+}
+function noShow(id){
+  const b = byId(id);
+  mutate(id, placeOf(id), b.status === 'waiting' ? `${b.name} removed from the waitlist` : `${b.name} marked as no-show`,
+    () => { byId(id).status = 'noshow'; });
+}
+function startWalkin(){
+  pick = {mode:'walkin', name:'', party:2, tags:[], note:'', table:null, from:'#addBtn'};
+  openPick();
+}
+function openPick(){
+  pick.y = window.scrollY; // Cancel returns to the same place in the list
+  render();
+  $('#room').scrollIntoView({block:'start'});
+  const input = matchMedia('(pointer:fine)').matches && $('#wkName');
+  (input || $('#pickTitle')).focus({preventScroll:true});
+}
+function closePick(){
+  const {from, y} = pick;
+  pick = null;
+  render();
+  window.scrollTo(0, y);
+  const f = $(from);
+  if(f) f.focus({preventScroll:true});
+}
+function confirmPick(toWaitlist){
+  const p = pick;
+  if(p.mode === 'seat'){
+    if(!p.table) return;
+    pick = null;
+    return seat(p.id, p.table, 'room');
+  }
+  const tid = toWaitlist ? null : p.table;
+  const id = nextId++, name = p.name.trim() || 'Walk-in';
+  pick = null;
+  mutate(id, 'room', tid ? `${name}, ${guests(p.party)}, seated at ${tid}` : `${name}, ${guests(p.party)}, added to the waitlist`, () => {
+    bookings.push({id, time:NOW, name, party:p.party, table:tid, status:tid ? 'seated' : 'waiting',
+      tags:p.tags, note:p.note.trim(), seatedAt:tid ? NOW : null, walkin:true});
+  });
+}
+
+/* bookings */
+function notes(b){
+  const t = b.tags.map(k => k === 'allergy'
+    ? `<span class="badge allergy">${TAGS[k]}</span>` : `<span class="tag">${TAGS[k]}</span>`);
+  if(b.walkin && b.name !== 'Walk-in') t.unshift('<span class="tag">Walk-in</span>');
+  return t.join('');
+}
+function actions(b, k, big){
+  if(k === 'seated')
+    return `<button class="btn line only" type="button" data-act="left" data-id="${b.id}" aria-label="Mark as left: ${esc(b.name)}, ${esc(b.table)}">Mark as left</button>`;
+  const label = ready(b) ? (big ? `Seat at ${b.table}` : 'Seat') : 'Choose table';
+  const off = k === 'waiting' ? 'Remove' : 'No-show';
+  return `<button class="btn ${big ? 'main' : 'soft'}" type="button" data-act="seat" data-id="${b.id}" aria-label="${label}: ${esc(b.name)}${ready(b) && !big ? ', ' + b.table : ''}">${label}</button>
+    <button class="btn ${big ? 'line' : 'quiet'}" type="button" data-act="noshow" data-id="${b.id}" aria-label="${off}: ${esc(b.name)}">${off}</button>`;
+}
+const undoBtn = cls => `<button class="btn line ${cls}" type="button" data-act="undo">Undo</button>`;
+
+function dueHTML(){
+  if(last && last.place === 'due'){
+    const b = byId(last.id);
+    return `<section class="due"><div>
+      <div class="when">Booked ${b.time}</div><h2>${esc(b.name)}</h2>
+      <p class="facts" id="result" tabindex="-1">${esc(resultText(b))}</p></div>
+      <div class="acts">${undoBtn('')}</div></section>`;
+  }
+  const b = byId(dueId);
+  if(!b) return `<p class="none">No more arrivals to seat tonight.</p>`;
+  const k = kind(b), diff = toMin(b.time) - NOWM;
+  const when = k === 'late' ? `Booked ${b.time} <span class="badge late">${-diff} min late</span>`
+    : k === 'waiting' ? `Waiting since ${b.time}` : `Booked ${b.time}, ${diff ? `in ${diff} min` : 'now'}`;
+  const table = !b.table ? 'no table yet' : ready(b) ? `table ${b.table}` : `table ${b.table} is in use`;
+  return `<section class="due" aria-label="Next to seat"><div>
+      <div class="when">${when} ${notes(b)}</div>
+      <h2>${esc(b.name)}</h2>
+      <p class="facts">${guests(b.party)}, ${table}</p>
+      ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>
+    <div class="acts">${actions(b, k, true)}</div></section>`;
+}
+function resultText(b){
+  if(b.status === 'seated') return `Seated at ${b.table}, ${b.seatedAt}`;
+  if(b.status === 'left') return `Left, ${b.table} is free`;
+  return b.walkin ? 'Removed from the waitlist' : 'Marked as no-show';
+}
+function rowHTML(b, k){
+  const isLast = last && last.place === 'row' && last.id === b.id;
+  const diff = toMin(b.time) - NOWM;
+  const sub = k === 'late' ? `<span class="badge late">${-diff} min late</span>`
+    : `<span class="sub">${k === 'upcoming' ? (diff ? `in ${diff} min` : 'now') : k === 'seated' ? `since ${b.seatedAt}` : 'waiting'}</span>`;
+  if(isLast) return `<li class="row done"><div class="time"><b>${b.time}</b></div>
+    <div class="who"><div class="name"><b>${esc(b.name)}</b></div><strong id="result" tabindex="-1">${esc(resultText(b))}</strong></div>
+    <div class="acts" style="grid-column-end:-1">${undoBtn('only')}</div></li>`;
+  const inUse = k !== 'seated' && b.table && !ready(b);
+  return `<li class="row"><div class="time"><b>${b.time}</b>${sub}</div>
+    <div class="who"><div class="name"><b>${esc(b.name)}</b>${notes(b)}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>
+    <div class="where"><b>${guests(b.party)}</b> <span class="sub">${b.table ? b.table + (inUse ? ' in use' : '') : 'No table yet'}</span></div>
+    <div class="acts">${actions(b, k, false)}</div></li>`;
+}
+function renderList(){
+  const doneRow = last && last.place === 'row' ? last.id : null;
+  const doneDue = last && last.place === 'due' ? last.id : null;
+  const open = k => bookings.filter(b => kind(b) === k && b.id !== doneRow).sort(byTime);
+  const next = [...open('late'), ...open('upcoming'), ...open('waiting')][0];
+  dueId = doneDue || (next ? next.id : null);
+
+  let h = dueHTML();
+  for(const [k, title] of [['late','Late'],['waiting','Walk-ins waiting'],['upcoming','Upcoming'],['seated','Seated']]){
+    // a row that was just changed stays in its place, with Undo, until the next action
+    const items = bookings.filter(b => (b.id === doneRow ? last.kind : kind(b)) === k && b.id !== dueId).sort(byTime);
+    if(!items.length) continue;
+    // seated totals cover everyone in the room, including a party still shown at the top with Undo
+    const real = (k === 'seated' ? bookings : items).filter(b => kind(b) === k);
+    const count = k === 'seated' ? `${real.length} ${real.length === 1 ? 'party' : 'parties'}, ${guests(real.reduce((n,b) => n + b.party, 0))}` : real.length;
+    h += `<section class="group"><h2>${title}<span>${count}</span></h2><ul style="list-style:none;margin:0;padding:0">${items.map(b => rowHTML(b, k)).join('')}</ul></section>`;
+  }
+  $('#list').innerHTML = h;
+}
+
+/* room */
+function tableHTML(t, options){
+  const o = occupant(t.id), hold = holdFor(t.id);
+  let cls = 'free', name = 'Free', sub = `seats ${t.cap}`;
+  if(o){ cls = 'seated'; name = o.name; sub = `since ${o.seatedAt}`; }
+  else if(hold){
+    const late = NOWM - toMin(hold.time);
+    cls = late > 0 ? 'late' : 'held'; name = hold.name; sub = late > 0 ? `${late} min late` : hold.time;
+  }
+  const can = options && options.some(x => x.id === t.id);
+  const on = can && pick.table === t.id;
+  if(on) sub = 'Selected';
+  const side = n => '<span class="chairs" aria-hidden="true">' +
+    Array.from({length:t.cap/2}, (_,i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
+  const p = o ? o.party : 0;
+  const inner = `${side(Math.ceil(p/2))}<span class="t"><span class="no">${t.id}</span> <span class="nm">${esc(name)}</span> <span>${sub}</span></span>${side(Math.floor(p/2))}`;
+  return can
+    ? `<button type="button" class="seatset c${t.cap} ${cls}" data-act="table" data-table="${t.id}" aria-pressed="${on}">${inner}</button>`
+    : `<div class="seatset c${t.cap} ${cls}">${inner}</div>`;
+}
+function renderRoom(){
+  const free = TOTAL_SEATS - TABLES.filter(t => occupant(t.id)).reduce((n,t) => n + t.cap, 0);
+  let b = null;
+  if(pick && pick.mode === 'seat'){
+    b = byId(pick.id);
+    if(!b || !['expected','waiting'].includes(b.status)) pick = null;
+  }
+  let options = null, form = '', bar = '';
+  if(pick){
+    const party = b ? b.party : pick.party;
+    options = freeTables(party, b ? b.id : null);
+    if(!options.some(t => t.id === pick.table)) pick.table = options[0] ? options[0].id : null;
+    const hold = pick.table && holdFor(pick.table, b ? b.id : null);
+    const info = !pick.table ? `No free table seats ${party}.${b ? ' Mark a party as left first.' : ' Add them to the waitlist.'}`
+      : hold ? `${pick.table} is booked for ${esc(hold.name)} at ${hold.time}.`
+      : `${pick.table} has no other booking tonight.`;
+    form = `<div class="form"><h3 id="pickTitle" tabindex="-1">${b ? `Choose a table for ${esc(b.name)}, ${guests(b.party)}` : 'Add walk-in'}</h3>` + (b ? '' : `
+      <div class="pair">
+        <div><label class="lbl" for="wkName">Name (optional)</label><input id="wkName" type="text" value="${esc(pick.name)}" autocomplete="off" maxlength="60"></div>
+        <div role="group" aria-labelledby="partyLbl"><span class="lbl" id="partyLbl">Party size</span><div class="stepper">
+          <button class="btn line" type="button" id="less" data-act="party" data-d="-1" aria-label="One guest fewer" ${party <= 1 ? 'disabled' : ''}>-</button>
+          <output aria-live="polite">${party}</output>
+          <button class="btn line" type="button" id="more" data-act="party" data-d="1" aria-label="One guest more" ${party >= 12 ? 'disabled' : ''}>+</button></div></div>
+      </div>
+      <div><label class="lbl" for="wkNote">Notes (optional)</label><input id="wkNote" type="text" value="${esc(pick.note)}" autocomplete="off">
+        <div class="checks">${Object.entries(TAGS).map(([k,l]) => `<label><input type="checkbox" data-tag="${k}" ${pick.tags.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`) + '</div>';
+    bar = `<div class="bar"><p aria-live="polite">${info}</p><div>
+      ${pick.table ? `<button class="btn main" type="button" data-act="confirm">Seat at ${pick.table}</button>` : ''}
+      ${b ? '' : `<button class="btn ${pick.table ? 'line' : 'main'}" type="button" data-act="waitlist">Add to waitlist</button>`}
+      <button class="btn" type="button" data-act="cancel">Cancel</button></div></div>`;
+  }
+  const inHouse = bookings.filter(x => x.status === 'seated');
+  const slot = last && last.place === 'room'
+    ? `<strong id="result" tabindex="-1">${esc(last.msg)}</strong>${undoBtn('')}`
+    : `<span>${guests(inHouse.reduce((n,x) => n + x.party, 0))} at ${inHouse.length} ${inHouse.length === 1 ? 'table' : 'tables'}</span>`;
+
+  $('#room').classList.toggle('picking', !!pick);
+  $('#roomIn').innerHTML = `<div class="room-top"><h2>${free} of ${TOTAL_SEATS} seats free</h2>
+      ${pick ? '' : '<div class="add"><button class="btn main" type="button" id="addBtn" data-act="walkin">Add walk-in</button></div>'}</div>
+    ${pick ? form : `<div class="slot">${slot}</div>`}
+    <div class="plan" ${pick ? 'role="group" aria-label="Choose a table"' : ''}>${TABLES.map(t => tableHTML(t, options)).join('')}</div>${bar}`;
+}
+function render(){ renderList(); renderRoom(); }
+function refocus(sel, alt){
+  renderRoom();
+  let f = $(sel);
+  if(f && f.disabled) f = $(alt);
+  if(f) f.focus({preventScroll:true});
+}
+
+/* events */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const id = Number(el.dataset.id);
+  switch(el.dataset.act){
+    case 'seat': startSeat(id); break;
+    case 'left': leave(id); break;
+    case 'noshow': noShow(id); break;
+    case 'walkin': startWalkin(); break;
+    case 'undo': undo(); break;
+    case 'cancel': closePick(); break;
+    case 'confirm': confirmPick(false); break;
+    case 'waitlist': confirmPick(true); break;
+    case 'table': pick.table = el.dataset.table; refocus(`[data-table="${pick.table}"]`); break;
+    case 'party':
+      pick.party = Math.min(12, Math.max(1, pick.party + Number(el.dataset.d)));
+      pick.table = null; // choose the best fit again
+      refocus('#' + el.id, el.id === 'less' ? '#more' : '#less');
+      break;
+  }
+});
+$('#room').addEventListener('input', e => {
+  if(!pick) return;
+  const t = e.target;
+  if(t.id === 'wkName') pick.name = t.value;
+  else if(t.id === 'wkNote') pick.note = t.value;
+  else if(t.dataset.tag) pick.tags = t.checked ? [...pick.tags, t.dataset.tag] : pick.tags.filter(x => x !== t.dataset.tag);
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && pick) closePick(); });
+
+$('#clock').textContent = NOW;
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,30 +1,10 @@
 [
- {
-  "rule": 9,
-  "change": "Total now sits directly above Pay; the error line moved below."
- },
- {
-  "rule": 7,
-  "change": "Error lines now reserve 20 pixels, so fields no longer jump."
- },
- {
-  "rule": 2,
-  "change": "Removed the security code hint and the MM/YY placeholder."
- },
- {
-  "rule": 30,
-  "change": "Header content now lines up with the form's left edge on desktop."
- },
- {
-  "rule": 5,
-  "change": "Removed the Porto, Portugal header line, which the stay summary repeats."
- },
- {
-  "rule": 24,
-  "change": "The checkbox no longer uses the teal accent colour."
- },
- {
-  "rule": 30,
-  "change": "Terms error now starts on the form's left edge, not indented."
- }
+  {"rule": "D6", "change": "The summary is now a full-width band above a two-column form."},
+  {"rule": "D3", "change": "The total is one 32 px figure, the largest thing on the page."},
+  {"rule": "D5", "change": "Stay dates now show as a three-night bar in the summary band."},
+  {"rule": "D4", "change": "Azulejo blue header and a pale river tint replace white and grey."},
+  {"rule": 28, "change": "Bordered cards are gone; sections are separated by space alone."},
+  {"rule": 17, "change": "Text uses four font sizes: 32, 20, 16 and 14 pixels."},
+  {"rule": 7, "change": "Error lines sit in reserved space, so messages no longer move fields."},
+  {"rule": "U4", "change": "Removed the breadcrumb link, which did nothing when clicked."}
 ]

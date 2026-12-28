@@ -1,7 +1,10 @@
 [
-  {"rule": 30, "change": "On desktop, transactions run beside the balance, invoice and pots."},
-  {"rule": 5, "change": "Removed the Pay a supplier button; Make a payment lists every payee."},
-  {"rule": 30, "change": "Status badges now sit beside the payee name, so amounts line up across rows."},
-  {"rule": 30, "change": "Transaction dates no longer break across lines on phones."},
-  {"rule": 2, "change": "Shortened the note under the transactions to one line."}
+  {"rule": "D4", "change": "Balance, money in and out, and payment buttons now sit on one navy panel."},
+  {"rule": "D5", "change": "Pots are now one board in the balance panel, with labels below."},
+  {"rule": "D6", "change": "Transactions fill the right column beside the balance and invoice."},
+  {"rule": 28, "change": "Removed card borders and grey boxes; sections separate by tone and space."},
+  {"rule": "U7", "change": "Invoice card says the payment is sent today and cannot be cancelled."},
+  {"rule": "U4", "change": "Removed the Statements link, which led nowhere."},
+  {"rule": 16, "change": "Buttons now say Send payment and Back to home, not Pay and Done."},
+  {"rule": 17, "change": "Text uses four sizes: 44, 18, 16 and 13 pixels."}
 ]

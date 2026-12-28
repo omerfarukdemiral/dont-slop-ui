@@ -1,41 +1,208 @@
 {
  "briefs": {
-  "restaurant": {"sector": "Restoran", "screen": "Bu akşamın rezervasyonları", "brief": "Olmo adlı 48 kişilik bir restoranın kapısındaki standda kullanılan bu akşamın rezervasyonları ekranı. Saat, misafir adı, kişi sayısı, masa ve notlarla 10 rezervasyon (bir fındık alerjisi, bir doğum günü, bir tekerlekli sandalye erişimi). İki grup oturmuş, biri 20 dakika gecikmiş, diğerleri bekleniyor. Karşılama görevlisi gelen misafiri oturtabilmeli ve rezervasyonsuz geleni ekleyebilmeli."},
-  "freight": {"sector": "Lojistik", "screen": "Sevkiyat takibi", "brief": "Bir karayolu taşımacılığı şirketinin operasyon ekibi için sevkiyat ekranı. Referans, müşteri, çıkış, varış, sürücü, tahmini varış ve durumla 9 sevkiyat. Altısı zamanında, biri sınırda 3 saat gecikmiş, biri gümrük evrakı bekliyor, biri teslim edilmiş. Kullanıcı müdahale isteyen sevkiyatları bulup birini açabilmeli."},
-  "rental": {"sector": "Emlak", "screen": "Kiralık daire ilanı", "brief": "Tek bir kiralık dairenin ilan sayfası. Edinburgh, Leith'te 2 yatak odalı, 71 metrekare, asansörlü binada 3. kat. Aylık £1.450, depozito £1.670, 1 Şubat 2027'den itibaren boş, en az 12 ay, eşyasız, belediye vergisi dilimi D, enerji sınıfı C, kedi kabul ediliyor. Emlakçı Sinclair Lettings'ten Morag Sinclair. Gezme saatleri 9 Ocak 10:00, 9 Ocak 11:30 ve 12 Ocak 17:30. Henüz fotoğraf yok. Kullanıcı daireyi gezmek için randevu almalı."},
-  "dental": {"sector": "Sağlık", "screen": "Klinik tanıtım sayfası", "brief": "Bristol'daki diş kliniği Harbour Dental için tanıtım sayfası. Hafta içi 8:00-18:00, cumartesi 9:00-13:00 açık. Adres 14 Welsh Back, Bristol BS1 4SP. Telefon 0117 496 0142. Muayene £55, diş temizliği £68, beyaz dolgu £110'dan, kanal tedavisi £420'den, kron £650'den başlıyor, acil muayene £85. Üç diş hekimi var, Dr Amara Osei, Dr Tom Whitlock ve Dr Lena Fischer. Aynı gün acil randevu veriliyor. Yeni hasta kabul ediliyor. Ziyaretçi randevu almalı."},
-  "hiring": {"sector": "İşe alım", "screen": "Aday değerlendirme", "brief": "İşe alım yazılımında tek bir ilanın, Senior Backend Engineer pozisyonunun aday listesi. Ad, şu anki görev, şehir, başvuru tarihi, aşama (yeni, telefon görüşmesi, mülakat, teklif) ve yapay zekânın yazdığı tek satırlık özetle 9 aday. Bir aday 12 gündür yanıt bekliyor. Birinin bugün 15:00'te mülakatı var. İşe alım uzmanı adayı açıp sonraki aşamaya taşıyabilmeli."},
-  "inventory": {"sector": "Perakende yazılımı", "screen": "Ürün tanıtım sayfası", "brief": "Küçük dükkânlar için stok yazılımı Stockroom'un tanıtım sayfası. Telefon kamerasıyla barkod okuyup stok sayıyor, azalan ürünü haber veriyor, tedarikçiye sipariş oluşturuyor, Shopify ve Square ile eşitleniyor. Dükkân başına ayda £19, 14 gün ücretsiz deneme, kart gerekmiyor. Bu ay çıktı, henüz müşteri yorumu ya da kullanım sayısı yok. Ziyaretçi denemeyi başlatmalı."},
-  "hotel": {"sector": "Seyahat", "screen": "Otel ödeme sayfası", "brief": "Bir otel rezervasyonunun ödeme sayfası. Porto'da Hotel Miramar. Nehir manzaralı çift kişilik oda, 2 yetişkin, 12 Mart 2027 - 15 Mart 2027, geceliği €128,00'dan 3 gece, şehir vergisi €12,00, toplam €396,00. 10 Mart 2027'ye kadar ücretsiz iptal. Kullanıcı misafir adını, e-postayı, telefonu, varış saatini ve kart bilgilerini doldurup ödeme yapıyor."},
-  "gym": {"sector": "Spor", "screen": "Ders programı", "brief": "Bir spor salonunun üye web uygulamasındaki ders rezervasyon ekranı. Salonun adı Northside Strength. 5 Ocak 2027 Salı günü için 8 ders gösterilecek, her birinde saat, ad, eğitmen, süre ve kalan yer olacak. Bir ders dolu ve bekleme listesi var, birine üye zaten kayıtlı, biri şu an sürüyor. Üye günü değiştirip derse yer ayırtabilmeli."},
-  "banking": {"sector": "Bankacılık", "screen": "Ticari hesap ana ekranı", "brief": "Ticari vadesiz hesap web uygulamasının ana ekranı. Şirket Fenwick Joinery Ltd. Bakiye £48.216,40. İki kumbara var, KDV £9.840,00 ve maaşlar £12.500,00. Son 7 işlem ad, tarih ve tutarla gösterilecek (gelir ve gider, bir başarısız kart ödemesi, bir bekleyen havale). Travis Timber'ın £2.140,00 tutarındaki faturasının son günü 4 Ocak 2027. Kullanıcı giren ve çıkan parayı görüp ödeme yapabilmeli."},
-  "language": {"sector": "Eğitim", "screen": "Akşam kursu sayfası", "brief": "Manchester'daki Calle School'un akşam İspanyolca kursları için tanıtım sayfası. 10 hafta, haftada bir akşam, 18:30-20:30, en çok 12 kişilik gruplar, kitap dahil kurs başına £240. Başlangıç pazartesi (18 Ocak 2027'de başlıyor), temel salı (19 Ocak 2027), orta düzey çarşamba (20 Ocak 2027). Başlangıç grubunda 3 yer kaldı. Öğretmenler Lucía Romero ve Diego Paz. Adres 22 Tib Street, Manchester M4 1LN. Ziyaretçi yer ayırtmalı."}
+  "restaurant": {
+   "sector": "Restoran",
+   "screen": "Bu akşamın rezervasyonları",
+   "brief": "Olmo adlı 48 kişilik bir restoranın kapısındaki standda kullanılan bu akşamın rezervasyonları ekranı. Saat, misafir adı, kişi sayısı, masa ve notlarla 10 rezervasyon (bir fındık alerjisi, bir doğum günü, bir tekerlekli sandalye erişimi). İki grup oturmuş, biri 20 dakika gecikmiş, diğerleri bekleniyor. Karşılama görevlisi gelen misafiri oturtabilmeli ve rezervasyonsuz geleni ekleyebilmeli."
+  },
+  "freight": {
+   "sector": "Lojistik",
+   "screen": "Sevkiyat takibi",
+   "brief": "Bir karayolu taşımacılığı şirketinin operasyon ekibi için sevkiyat ekranı. Referans, müşteri, çıkış, varış, sürücü, tahmini varış ve durumla 9 sevkiyat. Altısı zamanında, biri sınırda 3 saat gecikmiş, biri gümrük evrakı bekliyor, biri teslim edilmiş. Kullanıcı müdahale isteyen sevkiyatları bulup birini açabilmeli."
+  },
+  "rental": {
+   "sector": "Emlak",
+   "screen": "Kiralık daire ilanı",
+   "brief": "Tek bir kiralık dairenin ilan sayfası. Edinburgh, Leith'te 2 yatak odalı, 71 metrekare, asansörlü binada 3. kat. Aylık £1.450, depozito £1.670, 1 Şubat 2027'den itibaren boş, en az 12 ay, eşyasız, belediye vergisi dilimi D, enerji sınıfı C, kedi kabul ediliyor. Emlakçı Sinclair Lettings'ten Morag Sinclair. Gezme saatleri 9 Ocak 10:00, 9 Ocak 11:30 ve 12 Ocak 17:30. Henüz fotoğraf yok. Kullanıcı daireyi gezmek için randevu almalı."
+  },
+  "dental": {
+   "sector": "Sağlık",
+   "screen": "Klinik tanıtım sayfası",
+   "brief": "Bristol'daki diş kliniği Harbour Dental için tanıtım sayfası. Hafta içi 8:00-18:00, cumartesi 9:00-13:00 açık. Adres 14 Welsh Back, Bristol BS1 4SP. Telefon 0117 496 0142. Muayene £55, diş temizliği £68, beyaz dolgu £110'dan, kanal tedavisi £420'den, kron £650'den başlıyor, acil muayene £85. Üç diş hekimi var, Dr Amara Osei, Dr Tom Whitlock ve Dr Lena Fischer. Aynı gün acil randevu veriliyor. Yeni hasta kabul ediliyor. Ziyaretçi randevu almalı."
+  },
+  "hiring": {
+   "sector": "İşe alım",
+   "screen": "Aday değerlendirme",
+   "brief": "İşe alım yazılımında tek bir ilanın, Senior Backend Engineer pozisyonunun aday listesi. Ad, şu anki görev, şehir, başvuru tarihi, aşama (yeni, telefon görüşmesi, mülakat, teklif) ve yapay zekânın yazdığı tek satırlık özetle 9 aday. Bir aday 12 gündür yanıt bekliyor. Birinin bugün 15:00'te mülakatı var. İşe alım uzmanı adayı açıp sonraki aşamaya taşıyabilmeli."
+  },
+  "inventory": {
+   "sector": "Perakende yazılımı",
+   "screen": "Ürün tanıtım sayfası",
+   "brief": "Küçük dükkânlar için stok yazılımı Stockroom'un tanıtım sayfası. Telefon kamerasıyla barkod okuyup stok sayıyor, azalan ürünü haber veriyor, tedarikçiye sipariş oluşturuyor, Shopify ve Square ile eşitleniyor. Dükkân başına ayda £19, 14 gün ücretsiz deneme, kart gerekmiyor. Bu ay çıktı, henüz müşteri yorumu ya da kullanım sayısı yok. Ziyaretçi denemeyi başlatmalı."
+  },
+  "hotel": {
+   "sector": "Seyahat",
+   "screen": "Otel ödeme sayfası",
+   "brief": "Bir otel rezervasyonunun ödeme sayfası. Porto'da Hotel Miramar. Nehir manzaralı çift kişilik oda, 2 yetişkin, 12 Mart 2027 - 15 Mart 2027, geceliği €128,00'dan 3 gece, şehir vergisi €12,00, toplam €396,00. 10 Mart 2027'ye kadar ücretsiz iptal. Kullanıcı misafir adını, e-postayı, telefonu, varış saatini ve kart bilgilerini doldurup ödeme yapıyor."
+  },
+  "gym": {
+   "sector": "Spor",
+   "screen": "Ders programı",
+   "brief": "Bir spor salonunun üye web uygulamasındaki ders rezervasyon ekranı. Salonun adı Northside Strength. 5 Ocak 2027 Salı günü için 8 ders gösterilecek, her birinde saat, ad, eğitmen, süre ve kalan yer olacak. Bir ders dolu ve bekleme listesi var, birine üye zaten kayıtlı, biri şu an sürüyor. Üye günü değiştirip derse yer ayırtabilmeli."
+  },
+  "banking": {
+   "sector": "Bankacılık",
+   "screen": "Ticari hesap ana ekranı",
+   "brief": "Ticari vadesiz hesap web uygulamasının ana ekranı. Şirket Fenwick Joinery Ltd. Bakiye £48.216,40. İki kumbara var, KDV £9.840,00 ve maaşlar £12.500,00. Son 7 işlem ad, tarih ve tutarla gösterilecek (gelir ve gider, bir başarısız kart ödemesi, bir bekleyen havale). Travis Timber'ın £2.140,00 tutarındaki faturasının son günü 4 Ocak 2027. Kullanıcı giren ve çıkan parayı görüp ödeme yapabilmeli."
+  },
+  "language": {
+   "sector": "Eğitim",
+   "screen": "Akşam kursu sayfası",
+   "brief": "Manchester'daki Calle School'un akşam İspanyolca kursları için tanıtım sayfası. 10 hafta, haftada bir akşam, 18:30-20:30, en çok 12 kişilik gruplar, kitap dahil kurs başına £240. Başlangıç pazartesi (18 Ocak 2027'de başlıyor), temel salı (19 Ocak 2027), orta düzey çarşamba (20 Ocak 2027). Başlangıç grubunda 3 yer kaldı. Öğretmenler Lucía Romero ve Diego Paz. Adres 22 Tib Street, Manchester M4 1LN. Ziyaretçi yer ayırtmalı."
+  }
  },
  "changes": {
-  "restaurant": ["Rezervasyon listesinin üstündeki altı istatistik kutusu silindi.", "Rezervasyon satırları renkli kutulardan çıktı, araya ince çizgi geldi.", "Oturt (Seat) butonları çerçeveli oldu. Ekrandaki tek dolu buton Add walk-in.", "Yazı boyutu ondan üçe indi. Kalanlar 20, 16 ve 14 piksel.", "Renk yalnız geciken, oturan ve fındık alerjisi olan misafirlerde kaldı.", "Butonlar yaptıkları işi söylüyor. Mark left, Mark no-show, Add walk-in.", "Boş masaların çerçevesi kalktı. Sonraya ayrılmış masalar kesik çizgiyle duruyor.", "Panelin alt başlığı ile oturtma ve yeni misafir pencerelerinin giriş metni silindi."],
-  "rental": ["Çizilmiş fotoğraf yer tutucusu silindi. Tek satır, henüz fotoğraf olmadığını söylüyor.", "Dört istatistik kutusu silindi. Bilgilerin tamamı ayrıntı listesinde duruyor.", "Fiyat ve randevu kartları birleşti, ayrıntı kutusu kalktı.", "Tekrar eden metin, form girişi, alt bilgi ve doğrulanmamış bir ödeme notu silindi.", "Baş harfli renkli rozet silindi. Emlakçının adı ayrıntı listesinde duruyor.", "Her alanın altında hata metnine yer ayrıldı, alanların arası eşit kalıyor.", "Yazı boyutu üçe indi. Başlık, gövde ve küçük yazı kaldı.", "Mobildeki randevu butonu çerçeveli oldu, dolu olan yalnız form butonu."],
-  "hotel": ["Toplam tutar ödeme butonunun hemen üstüne geldi, hata satırı altına indi.", "Hata satırlarına 20 piksel yer ayrıldı, alanlar artık zıplamıyor.", "Güvenlik kodu açıklaması ve MM/YY yer tutucusu silindi.", "Masaüstünde üst başlık formun sol kenarıyla hizalandı.", "Konaklama özetinde zaten yazan Porto, Portugal satırı üstten silindi.", "Onay kutusu artık camgöbeği vurgu rengini kullanmıyor.", "Koşullar hatası girintiden çıktı, formun sol kenarından başlıyor."],
-  "language": ["Kurs ayrıntılarını tekrar eden koyu bilgi şeridi silindi.", "Kart kenarlıkları, gölgeler ve kesik çizgili kutular silindi. Bölümleri boşluk ve ince çizgi ayırıyor.", "Çizilmiş harita silindi. Adres düz metin olarak yazıyor.", "Krem zemin, gradyanlar ve parıltılar silindi. Sayfa düz beyaz.", "Başlıkların üstündeki küçük, büyük harfli etiketler silindi.", "Düzey açıklamaları, öğretmen dolgu metni, giriş cümlesi ve ödeme notu silindi.", "Renkli avatarlar ve yeşil paneller silindi. Kiremit rengi yalnız eylem ve uyarılarda.", "Masaüstü formu sayfa genişliğini dolduran üç sütuna hizalandı."],
-  "freight": ["Durum rozeti yalnız geciken ve gümrükte bekleyen sevkiyatlarda kaldı.", "Dar ekranda sevkiyatlar ayrı kartlardan çıktı, tek bir liste oldu.", "Özet cümlesi ve üstteki saat silindi. Sayılar filtrelerin üstünde duruyor.", "Satırların ve uyarının solundaki renkli şeritler silindi.", "Her satırın sonuna, açıldığını gösteren bir ok geldi.", "Çözüm butonları Accept revised ETA ve Mark papers received oldu.", "Oklar, orta noktalar, tireler ve derece işaretleri yerine düz kelimeler geldi.", "Yazı boyutu üçe indi. Kalanlar 20, 15 ve 13 piksel."],
-  "banking": ["Masaüstünde işlemler bakiye, fatura ve kumbaraların yanına geldi.", "Pay a supplier butonu silindi. Make a payment bütün alıcıları listeliyor.", "Durum rozetleri alıcı adının yanına geçti, tutarlar aynı hizada.", "Telefonda işlem tarihleri artık iki satıra bölünmüyor.", "İşlemlerin altındaki not tek satıra indi."],
-  "inventory": ["Uydurma sayılar içeren üç stok paneli özelliklerden silindi.", "Deneme bölümünün tamamını kaplayan yeşil zemin kalktı.", "Her başlığın üstündeki küçük, büyük harfli etiketler silindi.", "Adımlar ve özellikler kutudan çıktı, aralarını ince çizgi ayırıyor.", "Başlık düz bir cümle oldu. Inventory software for small shops.", "Soru cevap bölümü diğer bölümlerle aynı genişliğe geldi.", "Yazı boyutu üçe indi. Başlık, gövde ve küçük yazı kaldı.", "Parlayan tarama çizgisi ve telefonun gölgesi silindi."],
-  "gym": ["Satırlardaki kayıt butonları dolu turuncudan çerçeveliye döndü.", "Hafta seçici, gün kutuları ve ders listesinin çerçeveleri kalktı.", "Giriş satırı, gün özeti ve demo saati notu silindi.", "Kayıtlı ve süren derslerin solundaki renkli şeritler silindi.", "Süren ders artık mavi değil, rozeti gri.", "Biten derslerde rozet yerine düz metin yazıyor.", "Hafta aralığı ve gün başlığı aynı açık tarih biçimini kullanıyor.", "Ad, eğitmen, süre ve kalan yer aynı üst çizgiden başlıyor."],
-  "hiring": ["Üstteki uyarı rozetleri silindi. Aynı bilgi satırlarda zaten var.", "Aşama rozetleri düz metin oldu. Yalnız mülakat ve bekleme uyarıları rozet kaldı.", "Yapay zekâ özeti çerçeveli kutudan çıktı.", "Alt başlık silindi. İçinde doğrulanmamış uzaktan çalışma bilgisi vardı.", "Başlığın üstündeki Jobs / Engineering yolu silindi.", "Oklar ve orta noktalar silindi. Görev, şehir ve mülakat bilgisini virgül ayırıyor.", "Seçili satırın solundaki renkli şerit kalktı.", "Ayrıntı başlıkları küçük boy büyük harften normal yazıma döndü."],
-  "dental": ["Hizmetler ve hekimler çerçeveli kartlardan düz satırlara geçti.", "Pazarlama başlığının yerine düz bir başlık geldi. Dental clinic in Bristol.", "Hizmet ve hekim satırlarının tamamı tıklanıyor, sağlarında ok var.", "Her hekimin yanındaki Accepting new patients etiketi silindi.", "Her başlığın üstündeki küçük, büyük harfli etiketler silindi.", "Bölüm giriş paragrafları ve tekrar eden durum listesi silindi.", "Ziyaret bölümünde tekrar eden Book an appointment butonu silindi.", "Tireler, kıvrık tırnaklar, üç noktalar ve telif işareti düz metne çevrildi."]
+  "restaurant": [
+   "Küçük masa ızgarası, 48 sandalyeli tam boy bir salon planına dönüştü.",
+   "Sırada oturtulacak grup, Seat butonuyla birlikte çok büyük yazıyla duruyor.",
+   "Eski pas rengi buton tonu şimdi ekranın salon tarafını kaplıyor.",
+   "Altı istatistik kutusu silindi, işe yarayan sayılar başlıklara geçti.",
+   "Çerçeveli rezervasyon kartları ince çizgiyle ayrılan satırlara dönüştü.",
+   "Renkli rozet yalnız gecikmede ve fındık alerjisinde kaldı.",
+   "Rezervasyonsuz misafir ve masa seçimi açılır pencereden salon planına taşındı.",
+   "Sonuç ve geri al seçeneği işlemin yapıldığı yerde görünüyor, kaybolan bildirim kalktı."
+  ],
+  "freight": [
+   "Açık sevkiyat, seçili satıra bağlanan otoyol mavisi bir panelde duruyor.",
+   "Her güzergâh, son bildirilen yeri ve beklemeyi gösteren bir yol çizgisi oldu.",
+   "Büyük başlık kaç sevkiyatın müdahale istediğini söylüyor.",
+   "Rozet yalnız geciken ve gümrükte bekleyen sevkiyatta var, diğer durumlar düz metin.",
+   "Satırların ve uyarıların solundaki renkli şeritler silindi.",
+   "\"Mark resolved\" butonu \"Mark new ETA as confirmed\" ve \"Mark papers as received\" oldu.",
+   "Sonuç, kaybolan bildirim yerine sorun kutusunda ve güzergâh çizgisinde görünüyor.",
+   "Çözüldü işareti ve sürücüyle görüşme kaydı geri alınabiliyor."
+  ],
+  "rental": [
+   "Bina kesiti, daireyi 3. katta asansörün yanında ışıklı gösteriyor.",
+   "Çizgili fotoğraf yer tutucusunun yerini, henüz fotoğraf olmadığını söyleyen düz bir satır aldı.",
+   "Eski yeşil vurgu ilk görünümün tamamını kaplıyor, destek rengi pirinç sarısı.",
+   "Başlık 84 piksele kadar büyüyor ve sayfadaki en baskın öğe.",
+   "Kira, depozito, temel bilgiler ve randevu formu masaüstünde ilk görünüme sığıyor.",
+   "Çerçeveli ayrıntı tablosu, 12 aylık bir şeride ve iki dereceli ölçeğe dönüştü.",
+   "Buton seçilen saati yazıyor, onay ekranı o saati büyük gösteriyor.",
+   "Gönderilen talep yeniden açılıp hiçbir şey baştan yazılmadan değiştirilebiliyor."
+  ],
+  "dental": [
+   "Randevu formu sayfanın altından ilk görünüme taşındı.",
+   "Üst bölüm düz petrol yeşili, kapanıştaki saatler bölümü koyu petrol yeşili.",
+   "Etiketli diş şeması, dört tedavinin dişin neresiyle ilgili olduğunu gösteriyor.",
+   "Altı hizmet kartı, satırları tıklanan tek bir fiyat listesi oldu.",
+   "Baş harfli ve rozetli hekim kartları, tıklanabilir üç isim tabelasına dönüştü.",
+   "Tedavi ve hekim açılır listeleri görünür butonlara dönüştü, her tedavinin fiyatı yanında.",
+   "Kutulu saat tablosu, ölçekli çubuklardan oluşan bir haftaya dönüştü.",
+   "Başlıkların üstündeki küçük, büyük harfli etiketler silindi."
+  ],
+  "hiring": [
+   "Sayfa kobalt mavisi bir çekmece, açık aday da karton bir dosya gibi duruyor.",
+   "Her adayın bir dosya sekmesi var, sekmenin yeri aşamasını gösteriyor.",
+   "Açık dosya listeyle aynı boyda, içindeki takvim başvurudan beri geçen günleri boyuyor.",
+   "Masaüstünde en büyük yazı açık adayın adı.",
+   "Bugünkü mülakat ve 12 günlük bekleme listenin başına geldi, uyarı rozetleri kalktı.",
+   "Aşama renkleri silindi. Kırmızı uzun bekleyeni, yeşil bugünkü mülakatı gösteriyor.",
+   "Aday taşındığında onay, kaybolan bildirim yerine butonun yanında çıkıyor.",
+   "Aşama değişikliği ve yeni \"Mark as replied\" butonu geri alınabiliyor."
+  ],
+  "inventory": [
+   "Üst menü ve ilk görünüm krem yerine düz marka yeşili zeminde.",
+   "Deneme formu sayfanın altından ilk görünüme taşındı.",
+   "Başlık çok daha büyük, raf etiketi gibi dar ve kalın bir yazıyla.",
+   "Ziyaretçi, her çubuğun bir ürün olduğu örnek rafta okutma ve satış deneyebiliyor.",
+   "Barkod okuyan telefon ilk görünümün altına indi, örnek sayıları canlı gösteriyor.",
+   "Çerçeveli adım kartları ve özellik panelleri, boşluk ve renkle ayrılan açık bir düzene geçti.",
+   "Başlıkların üstündeki küçük, büyük harfli etiketlerin hepsi silindi.",
+   "Kurulum ve sayım hızıyla ilgili dayanaksız iddialar silindi."
+  ],
+  "hotel": [
+   "Konaklama özeti beyaz karttan çıktı, tam boy petrol mavisi bir panel oldu.",
+   "Takvim şeridi her geceyi bir karo olarak ve son iptal gününü gösteriyor.",
+   "€396.00 toplam tutar sayfadaki en büyük yazı.",
+   "Form bölümlerinin çerçeveli beyaz kartları kalktı, alanları başlık ve boşluk grupluyor.",
+   "Varış saatleri tek dokunuşla seçiliyor, misafir adı karttaki ad alanını dolduruyor.",
+   "Toplam ve ücretsiz iptal tarihi ödeme butonunun hemen yanında.",
+   "Her alanın altında hata satırı için yer var, mesaj çıkınca form kaymıyor.",
+   "Reddedilen ve çevrimdışı ödemede ne olduğu yazıyor, girilen bilgiler silinmiyor."
+  ],
+  "gym": [
+   "Halter çizimi her dersi başlangıç saatinde bir ağırlık olarak gösteriyor.",
+   "Seçili gün sayfadaki en büyük yazı.",
+   "Siyah üst bölüm tarihi, gün seçiciyi ve halteri de içeriyor.",
+   "Süren ve gelecek dersler üstte, biten dersler altta ayrı bir grupta.",
+   "Düz turuncu kayıt butonları yumuşak turuncu tona döndü.",
+   "Ders satırlarının solundaki yeşil ve mavi şeritler silindi.",
+   "Kayıt sonucu açılan mesaj yerine ders satırında görünüyor.",
+   "Biten derslerin rozeti kalktı. Süren, dolu ve kayıtlı dersler rozetini koruyor."
+  ],
+  "banking": [
+   "Giren ve çıkan para, günlere bölünmüş bir marangoz cetvelinin üstünde ve altında duruyor.",
+   "Bakiye 1440 piksellik ekranda 44 pikselden yaklaşık 130 piksele büyüdü.",
+   "Lacivert bakiye alanının tamamını kaplıyor, destek rengi şimşir sarısı.",
+   "Ödeme formu sayfanın üzerinde, Travis Timber faturası önceden dolu geliyor.",
+   "Kumbaralar ölçekli tahtalara dönüştü ve işlemlerin yanındaki boşluğu dolduruyor.",
+   "Çerçeveli beyaz kartlar kalktı. Tek yükseltilmiş ödeme paneli ve düz satırlar kaldı.",
+   "Para gitmeden önce bir kontrol adımı alıcıyı, tutarı ve kalan bakiyeyi gösteriyor.",
+   "Yarışan üç ödeme butonunun yerine her adımda tek dolu buton geldi."
+  ],
+  "language": [
+   "Karo duvarı her kursu haftalık on karo olarak gösteriyor, program ve düzey kartlarının yerini aldı.",
+   "Koyu yeşil üst bölümü ve form panelini, sarı öğretmenler bölümünü kaplıyor.",
+   "Başlık çok daha büyük ve Tib Street'te on akşamı yazıyor.",
+   "Tekrar eden beş sayılık bant silindi, saat ve fiyat ilk görünümün başında.",
+   "Sahte sokak haritası ve baş harfli avatarlar silindi, öğretmen adları büyük yazıldı.",
+   "Seçilen kurs ve £240 fiyat, yer ayırtma butonunun hemen üstünde.",
+   "Başlıkların üstündeki küçük, büyük harfli etiketler silindi.",
+   "Rozet yalnız 3 yer kalan başlangıç grubunda var, Open etiketleri kalktı."
+  ]
  },
  "findings": {
-  "rows": {"words": "Görünen kelime", "fontSizes": "Yazı boyutu", "eyebrows": "Küçük, büyük harfli etiket", "boxes": "Çerçeveli kutu", "pills": "Renkli etiket", "oddCharacters": "Ok, tire, nokta"},
+  "columns": [
+   "İlk sayfa",
+   "Skill ile düzenlenen",
+   "Skill olmadan düzenlenen"
+  ],
+  "examplesNote": "Claude Haiku 5.5 her sayfayı kısa bir brief'ten yaptı. Claude Opus 5.6 bu sayfayı skill ile yeniden düzenledi. Ekranlar İngilizce, şirketler kurgu.",
+  "resultsNote": "On örneğin sayfa başına ortalaması. Karşılaştırmak için Opus 5.6 aynı sayfaları bir kez de skill olmadan düzenledi.",
+  "factsLabel": "Brief'ten sayfada bulunan bilgi, toplam",
+  "rows": {
+   "smallTargets": "Telefonda 44 px altındaki dokunma alanı",
+   "fontSizes": "Yazı boyutu",
+   "oddCharacters": "Metindeki ok, tire ve nokta işareti",
+   "lowContrast": "Telefonda düşük kontrastlı metin",
+   "eyebrows": "Küçük, büyük harfli etiket",
+   "boxes": "Çerçeveli kutu",
+   "words": "Görünen kelime"
+  },
   "pros": [
-   ["İş ekranları", "Rezervasyon, sevkiyat ve aday listeleri daha kolay taranıyor. Öne çıkanlar yalnız geciken misafirler, geciken kamyonlar ve yanıt bekleyen adaylar."],
-   ["Uydurma içerik", "Skill, Stockroom sayfasında uydurma sayılar içeren üç stok panelini sildi. İşe alım ekranında da brief'te olmayan uzaktan çalışma bilgisini kaldırdı."],
-   ["Küçük modeller", "Haiku 5.5 bilinen alışkanlıkları tekrar ediyor, skill bunların çoğunu temizliyor. On sayfadaki 55 küçük, büyük harfli etiketten hiçbiri kalmadı."]
+   [
+    "İş ekranları",
+    "Restoran ekranına salon planı geldi, sevkiyat listesi her kamyonu güzergâhında gösteriyor. Skill olmadan düzenlenen sürümde ikisi de tablo ve kutu olarak kaldı."
+   ],
+   [
+    "Telefonda kullanım",
+    "İlk on sayfada rahat dokunulamayacak kadar küçük 32 buton ve bağlantı vardı. Skill ile hiç kalmadı, skill olmadan 24 tane kaldı."
+   ],
+   [
+    "Küçük modeller",
+    "Haiku 5.5 kendi sayfalarını da skill ile düzenledi. 55 küçük, büyük harfli etiketin hepsi gitti, küçük dokunma alanları 32'den 8'e indi."
+   ]
   ],
   "cons": [
-   ["Karakter", "Tanıtım sayfalarında akılda kalan yanları da siliyor. İspanyolca kursu tırnaklı yazı tipini ve sıcak zeminini kaybetti, şimdi herhangi bir sayfaya benziyor."],
-   ["Güçlü modeller", "Opus 5.6 bu hataları kendi başına nadiren yaptı. Skill orada çoğunlukla özel çizimleri sildi. Bu yüzden her sayfada çalıştırmak yerine gözden geçirme için kullan."],
-   ["İşe yarayan ipuçları", "Metin silmek fazla ileri gidebiliyor. Otel ödeme sayfası kart güvenlik kodu notunu, diş kliniği sayfası tedavi açıklamalarını kaybetti."],
-   ["Ana eylem", "Tek dolu buton kuralı, ders programındaki bütün Book class butonlarını çerçeveliye çevirdi. Artık daha zor fark ediliyorlar."]
+   [
+    "Güçlü modeller",
+    "Opus 5.6 skill olmadan da iyi tanıtım sayfası yapıyor. Diş kliniği ve stok yazılımı sayfaları skill olmadan daha karakterli çıktı."
+   ],
+   [
+    "Kimlik dosyası olmayan sayfalar",
+    "Birbirine benziyor. Örneklerin birkaçında aynı koyu yeşil ya da mavi panel ve sarı vurgu var."
+   ],
+   [
+    "Bilgiyi yine kontrol et",
+    "İşe alım ekranının ilk hali işin uzaktan çalışmaya uygun olduğunu yazıyordu. Brief'te böyle bir bilgi yok. Satır düzenlemeden sonra da kaldı."
+   ],
+   [
+    "Süre",
+    "Skill ile bir sayfa yaklaşık 4,5 dakika sürdü, ekran görüntülü denetim 2 dakika ekledi. Skill olmadan 3,5 dakika sürdü."
+   ]
   ],
-  "method": "Her brief ve model için tek deneme yapıldı, tekrar yok. İki brief üzerinde dört Claude modeli denedik. Örnekler için Haiku 5.5'i seçtik, çünkü kuralların anlattığı alışkanlıklar onun sayfalarında görülüyordu. Haiku ekran görüntüleriyle ikinci bir tur daha yaptı, Opus yapmadı. Değişiklik listesini modelin kendisi yazdı, doğru çıkmayan bir maddeyi biz sildik. Bilgiler sayfa kaynağında ve metninde arandı. Bu sayı, bilginin ne kadar kolay bulunduğunu göstermez."
+  "method": "Her brief ve sürüm bir kez denendi. Skill'li sürüm ekran görüntüleriyle bir denetim turu daha yaptı, skill'siz sürüm yapmadı. Farkın bir kısmı bu turdan geliyor olabilir. Sayımı bir betik yaptı, masaüstünde 1440 px, telefonda 390 px genişlikte. Bu sayılar insanların hangi sayfayı tercih ettiğini göstermez. Sayfaları kullanıcılarla denemedik. Örnek sayfalardaki değişiklik listesini modelin kendisi yazdı."
  }
 }

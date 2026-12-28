@@ -1,10 +1,10 @@
 [
-  {"rule": 24, "change": "Removed the blue panel and yellow text, leaving blue for the pay button and focus."},
-  {"rule": 21, "change": "Removed the drawn tile pattern that stood in for the three nights."},
-  {"rule": 9, "change": "Moved the price breakdown and total directly above the pay button."},
-  {"rule": 17, "change": "Cut the many text sizes down to three: heading, body and small."},
-  {"rule": 2, "change": "Removed the second free cancellation note and kept the one beside the stay dates."},
-  {"rule": 7, "change": "Reserved a line under every field so error messages do not move the form."},
-  {"rule": 28, "change": "Removed the box around the declined card message and the lines between receipt rows."},
-  {"rule": 18, "change": "Replaced curly quotes, the ellipsis and title dashes with plain keyboard characters."}
+  {"rule": "D5", "change": "The tiled nights became a 10 to 15 March calendar marking cancellation, check-in and check-out."},
+  {"rule": 9, "change": "The pay button moved into the blue panel, directly below the total on desktop."},
+  {"rule": "U3", "change": "Arrival times are visible buttons instead of a dropdown."},
+  {"rule": "D6", "change": "Taller tiles and the pay button fill the blue panel's empty lower part."},
+  {"rule": "D4", "change": "The form background is now pale blue instead of plain white."},
+  {"rule": "D3", "change": "The total is larger and now matches the hotel name in size."},
+  {"rule": "U8", "change": "On phones, the total and pay button stay pinned within thumb reach."},
+  {"rule": 7, "change": "Hints and errors share a reserved line, so fields stay still when errors appear."}
 ]

@@ -1,4 +1,30 @@
 <!DOCTYPE html>
+<!--
+PURPOSE  The visitor sees how a phone counts a shelf, then starts the free trial.
+
+TASK     A shop owner, between customers, wonders if this beats counting on paper.
+         Steps: read the headline, type an email address, press Start free trial.
+         The form is in the first view, so there is no jump to another section.
+QUESTIONS, IN ORDER
+         What is it? What does it cost? What happens when an item is low?
+         Does it work with my till and website? Is it established?
+
+DIRECTION
+World      stockroom pallet racking, shelf-edge tickets, EAN barcodes
+Type       Avenir Next Condensed / Bahnschrift / Roboto Condensed for display,
+           Avenir Next / Segoe UI / Roboto for text
+Colour     racking blue #1f55b5, ink #0e1b33, beam orange #ff7a1f, floor #e6edf7
+           Yellow #ffdd2e only ever means "low"
+Signature  the working shelf: choose an item, the phone counts it, its ticket updates
+
+KEPT     racking, phone, real barcodes, condensed type, blue and orange
+
+RULES BROKEN ON PURPOSE
+17  The wordmark has its own size because it is a logo. The price is larger than the
+    display size because it is the answer that decides the trial.
+21  The products are drawn because they are the units being counted. Each one is
+    one item of stock, so the drawing is the data.
+-->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -7,304 +33,486 @@
 <meta name="description" content="Count stock by barcode with your phone camera, get low-stock warnings and create purchase orders. £19 per month per shop. 14-day free trial, no card needed.">
 <link rel="icon" href="data:,">
 <style>
-/* Purpose of the page: the visitor starts the free trial. */
 :root{
-  --action:#1f55b5; --action-hover:#153c84;  /* blue: primary action only */
-  --low:#ffdd2e;                             /* yellow: low stock only */
-  --error:#b3261e;
-  --ink:#0e1b33; --muted:#4c5a73; --line:#d5dce7; --field:#76839a; --pale:#eef2f7;
-  --heading:44px; --text:18px; --small:15px; /* the only three sizes */
-  --side:24px;
+  --blue:#1f55b5; --blue-deep:#153c84; --blue-pale:#dbe6fa;
+  --beam:#ff7a1f; --beam-dark:#d95c08;
+  --low:#ffdd2e;
+  --ink:#0e1b33; --muted:#4c5a73; --line:#c9d2e0; --floor:#e6edf7; --white:#fff;
+  --display:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow","Liberation Sans Narrow",sans-serif;
+  --body:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* four sizes, far apart */
+  --d:clamp(56px,6.1vw,92px); --h:clamp(38px,4vw,56px); --b:18px; --s:16px;
+  --edge:max(24px,calc((100vw - 1296px)/2));
+  --u:.86; --beam-h:54px; --r:6px;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;font:400 var(--text)/1.5 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 var(--b)/1.5 var(--body);color:var(--ink);background:var(--white)}
 h1,h2,p,ul,table{margin:0;padding:0}
-h1,h2,.count{font-family:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;font-size:var(--heading);font-weight:700;line-height:1.08}
-h1,h2{letter-spacing:-.01em;text-wrap:balance}
+h1,h2{font-family:var(--display);font-stretch:condensed;font-weight:700;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:var(--d);line-height:.95}
+h2{font-size:var(--h);line-height:1.03}
+a{color:inherit}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.small{font-size:var(--small);color:var(--muted)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:absolute;left:12px;top:-80px;background:#fff;color:var(--ink);padding:12px 16px;z-index:1}
+svg{display:block}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar :focus-visible,.hero :focus-visible,.start :focus-visible{outline-color:#fff}
+.skip{position:absolute;left:12px;top:-80px;background:#fff;color:var(--ink);padding:10px 16px;z-index:9}
 .skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.figure{font-family:var(--display);font-stretch:condensed;font-weight:700;font-size:var(--d);line-height:1;font-variant-numeric:tabular-nums}
 
-/* One width and one pair of left lines for every section */
-.wrap{max-width:1168px;margin:0 auto;padding-left:var(--side);padding-right:var(--side)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:start}
-section.split{padding-top:64px;padding-bottom:64px}
-.hero.split{padding-top:48px}
-.copy p{margin-top:16px;max-width:32em}
+.btn{display:inline-block;border:0;border-radius:var(--r);background:var(--beam);color:var(--ink);font-weight:700;line-height:24px;text-decoration:none;text-align:center;padding:16px 24px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.btn:hover{background:#ff9345}
+.btn:active{background:#f26c10}
+.btn[disabled]{background:var(--blue-pale);cursor:default}
 
-.nav{display:flex;flex-wrap:wrap;align-items:center;column-gap:32px;padding-top:16px;padding-bottom:16px}
-.nav a{color:inherit;text-decoration:none;padding:8px 0}
-.nav a:hover{text-decoration:underline;text-underline-offset:4px}
-.brand{font-weight:700;margin-right:auto}
-.links{display:flex;gap:32px;font-size:var(--small)}
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:32px;padding:12px var(--edge);font-size:var(--s)}
+.brand{font:700 28px/44px var(--display);font-stretch:condensed;text-decoration:none;margin-right:auto}
+.bar .link{text-decoration:none;padding:10px 0;white-space:nowrap}
+.bar .link:hover{text-decoration:underline;text-underline-offset:5px}
+.bar .btn{padding:8px 16px;background:none;color:#fff;border:2px solid #fff}
+.bar .btn:hover{background:var(--blue-deep)}
+.bar .btn:active{background:var(--ink)}
 
-.btn{height:52px;padding:0 24px;border:1px solid var(--field);border-radius:6px;background:#fff;font-weight:600;white-space:nowrap;cursor:pointer}
-.btn:hover{background:var(--pale)}
-.btn.primary{background:var(--action);border-color:var(--action);color:#fff}
-.btn.primary:hover{background:var(--action-hover)}
-.btn[aria-disabled=true]{background:#fff;border-color:var(--line);color:var(--muted);cursor:default}
-#addCoffee{margin-top:24px;width:248px;padding:0}
+/* ---------- hero ---------- */
+.hero{background:var(--blue);color:#fff;overflow:hidden}
+.hero-body{display:grid;grid-template-columns:1fr 1fr}
+.pitch{padding:48px 156px 24px var(--edge);align-self:center;min-width:0}
+.pitch>p{margin:24px 0 32px;max-width:31em}
 
-/* Trial form, the same component in both places */
+/* ---------- trial form, used twice ---------- */
+.trial{max-width:540px}
 .trial label{display:block;font-weight:600;margin-bottom:8px}
-.hero .trial{margin-top:32px}
-.fields{display:flex;gap:8px}
-.fields input{flex:1;min-width:0;height:52px;padding:0 16px;border:1px solid var(--field);border-radius:6px;background:#fff}
-.fields input[aria-invalid=true]{border-color:var(--error)}
-.trial .msg{margin-top:8px;min-height:48px;font-size:var(--small);max-width:none} /* reserved, so nothing jumps */
-.trial .msg.error{color:var(--error)}
+/* the input takes the spare width; the button drops below when it does not fit */
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row input{flex:999 1 220px;min-width:0;height:56px;border:3px solid #fff;border-radius:var(--r);background:#fff;color:var(--ink);padding:0 14px}
+.row input[aria-invalid="true"]{border-color:var(--ink)}
+.row input:focus-visible{outline-color:var(--ink);outline-offset:-6px}
+.row .btn{flex:1 0 auto}
+.trial .note{margin-top:12px}
+/* the line may only break between the two sentences */
+.trial .note span{display:inline-block}
+.trial .msg{font-size:var(--s);font-weight:600;margin-top:4px;min-height:3em}
 
-/* Example count */
-.scan{background:var(--pale);border-radius:6px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
-.code{text-align:center;font-size:var(--small);font-variant-numeric:tabular-nums}
-.code svg{display:block;width:100%;height:88px;margin-bottom:4px}
-.scan .name{font-weight:600;white-space:nowrap}
-.count{font-variant-numeric:tabular-nums;margin:4px 0}
-.warn{display:flex;align-items:center;gap:8px;min-height:28px;white-space:nowrap}
-.badge{background:var(--low);color:var(--ink);border-radius:4px;padding:2px 8px;font-size:var(--small);font-weight:600;line-height:1.4}
-.hint{margin:16px 0 4px}
-.items{list-style:none}
-.items li+li{border-top:1px solid var(--line)}
-/* Bleeds 12px so the highlight is full width while text stays on the left line */
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:12px;align-items:center;width:calc(100% + 24px);height:48px;margin:0 -12px;padding:0 12px;border:0;background:none;text-align:left;cursor:pointer}
-.item:hover,.item[aria-current=true]{background:var(--pale)}
-.item .value{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.item.done .value{color:var(--ink);font-weight:600}
-[hidden]{display:none!important}
+/* ---------- racking ---------- */
+.demo{position:relative;min-width:0}
+.rack{position:relative;padding:16px 40px 44px 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.hint{position:relative;font-size:var(--s);padding-left:144px}
+.post{position:absolute;top:0;bottom:0;width:26px;background:var(--blue-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='28'%3E%3Ccircle cx='9' cy='14' r='4' fill='%231f55b5'/%3E%3C/svg%3E") 50% 0/18px 28px repeat-y}
+.post.l{left:0}.post.r{right:14px}
+.shelf{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;height:208px;margin-right:-40px;padding:0 54px 0 144px}
+.shelf::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--beam-h);background:var(--beam);border-bottom:5px solid var(--beam-dark)}
+.item{position:relative;min-width:0;width:100%;height:100%;background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:left;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.units{display:flex;flex-wrap:wrap-reverse;align-items:flex-start;column-gap:4px}
+.unit{flex:none;transition:transform .16s ease-out}
+.unit.hit{transform:translateY(-9px)}
+.ticket{height:var(--beam-h);display:flex;align-items:center}
+.ticket>span{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:236px;height:36px;margin-bottom:5px;padding:0 10px;background:#fff;border-radius:3px;font:600 var(--s)/1.2 var(--display);font-stretch:condensed;white-space:nowrap;transition:box-shadow .15s}
+.ticket b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.ticket i{font-style:normal;font-weight:700;color:var(--blue)}
+.item.done .ticket i{color:var(--ink);font-size:var(--b);font-variant-numeric:tabular-nums}
+.item.low .ticket>span{background:var(--low)}
+.item:hover .ticket>span,.item.on .ticket>span{box-shadow:0 0 0 3px var(--ink)}
 
+/* ---------- phone ---------- */
+.phone{position:absolute;z-index:2;left:-122px;top:50%;transform:translateY(-50%);width:244px;background:#0a1222;border-radius:34px;padding:10px;color:var(--ink);box-shadow:0 12px 28px rgba(7,20,50,.3)}
+.screen{border-radius:25px;overflow:hidden;background:#fff}
+.camera{position:relative;height:232px;display:grid;place-items:center;transition:background .2s}
+.code{background:#fff;border-radius:3px;padding:12px 12px 8px;width:166px;text-align:center;font-size:var(--s);line-height:1.3;font-variant-numeric:tabular-nums}
+.code svg{width:100%;height:62px;margin-bottom:4px}
+.beamline{position:absolute;left:24px;right:24px;top:50%;height:2px;background:#ff2b2b;opacity:0}
+.phone.busy .beamline{opacity:1;animation:sweep .5s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.read{padding:16px 18px 20px;min-height:190px}
+.read .name{font-weight:600;line-height:1.25}
+.read .figure{margin:6px 0 8px}
+.read .state{display:inline-block;font-size:var(--s);line-height:1.3;font-weight:600;border-radius:3px;padding:5px 8px;background:var(--floor)}
+.read .state.low{background:var(--low)}
+
+/* ---------- order ---------- */
+.order{background:var(--floor);padding:112px var(--edge);display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:center}
+.order p{margin-top:20px;max-width:32em}
+.order .btn{margin-top:28px;min-width:216px;background:var(--ink);color:#fff}
+.order .btn:hover{background:#22365f}
+.order .btn:active{background:#000}
+.paper{background:#fff;border-radius:3px;overflow:hidden;min-width:0}
+.paper-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;align-items:baseline;background:var(--blue);color:#fff;padding:20px 44px}
+.paper-top strong{font-weight:700}
+.paper-top span{font-size:var(--s)}
+.lines{padding:12px 44px 20px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-caption{text-align:left;font-weight:600;padding-bottom:8px}
-th,td{padding:12px 0 12px 12px;text-align:right}
-thead th{font-size:var(--small);font-weight:400;color:var(--muted)}
+th{font-size:var(--s);font-weight:500;color:var(--muted);text-align:right;padding:12px 0 12px 12px;line-height:24px}
+/* fixed row height: counting the coffee changes the row, not the page */
+td{border-top:1px solid var(--line);height:92px;padding:12px 0 12px 12px;text-align:right;line-height:1.25}
 th:first-child,td:first-child{text-align:left;padding-left:0}
-tbody th{font-weight:400}
-tbody tr{border-top:1px solid var(--line)}
-tr.waiting{visibility:hidden} /* keeps the space for the coffee row */
+td:first-child{font-weight:600}
+td:last-child{font:700 var(--h)/1 var(--display);font-stretch:condensed}
+td mark{display:inline-block;background:var(--low);color:inherit;padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap}
+tr.pending td{color:var(--muted)}
+tr.pending td:nth-child(2){font-size:var(--s)}
+tbody tr.new{animation:arrive .5s ease-out}
+@keyframes arrive{from{background:var(--low)}to{background:#fff}}
 
-footer{padding-top:32px;padding-bottom:32px}
+/* ---------- sync ---------- */
+.sync{padding:112px 0}
+.sync-top,.long-beam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.sync-top{padding:0 var(--edge);align-items:end}
+.sync-text{grid-column:span 2;padding-bottom:56px}
+.sync-text p{margin-top:20px;max-width:36em}
+/* starts on the same line as the Square ticket and stands on the beam;
+   the height fits the tallest item, so counting another one moves nothing */
+.sync-stock{--u:1.4;min-height:208px;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.sync-stock b{font-weight:600;line-height:1.25}
+.long-beam{background:var(--beam);border-bottom:6px solid var(--beam-dark);padding:22px var(--edge)}
+.big{background:#fff;border-radius:3px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.big span{font-weight:600}
 
-@media (max-width:900px){
-  .split{grid-template-columns:minmax(0,1fr);gap:32px}
-  section.split{padding-top:40px;padding-bottom:40px}
-  .hero.split{padding-top:24px}
+/* ---------- start ---------- */
+/* two halves that meet on the centre line, where the racking starts in the hero */
+.start{background:var(--blue);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.price{background:var(--beam);color:var(--ink);padding:112px 40px 112px var(--edge);display:flex;flex-direction:column;justify-content:center}
+.ask{padding:112px var(--edge) 88px 80px;align-self:center}
+.amount{display:flex;align-items:flex-end;gap:16px;font-weight:600;line-height:1.25}
+.amount b{font:700 clamp(120px,17vw,240px)/.8 var(--display);font-stretch:condensed;letter-spacing:-.03em;margin-left:-.03em}
+.price ul{list-style:none;margin-top:48px;font-weight:500}
+.price li+li{margin-top:8px}
+.ask>p{margin:20px 0 32px;max-width:33em}
+
+footer{padding:32px var(--edge);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:var(--s);color:var(--muted)}
+footer strong{color:var(--ink)}
+
+@media (max-width:1399px) and (min-width:1100px){
+  :root{--u:.71}
+  .shelf{height:190px;gap:12px}
+  .sync-stock{--u:1.15}
+}
+@media (max-width:1249px) and (min-width:1100px){
+  :root{--u:.56}
+}
+@media (max-width:1099px){
+  :root{--u:.9}
+  .hero-body{grid-template-columns:minmax(0,1fr)}
+  .pitch{padding:40px var(--edge) 16px;max-width:720px}
+  .phone{position:relative;left:auto;top:auto;transform:none;width:auto;max-width:560px;margin:0 var(--edge);border-radius:26px;padding:8px}
+  .screen{display:grid;grid-template-columns:1fr 1fr;border-radius:19px}
+  .camera{height:auto;min-height:172px}
+  .code{width:calc(100% - 20px);max-width:166px;padding:10px 6px 6px}
+  .read{min-height:172px;padding:14px 14px 16px}
+  .rack{height:auto;padding-top:20px}
+  .hint{padding-left:38px}
+  .post.r{right:0}
+  .shelf{padding:0 38px;gap:12px;height:190px}
+  .order,.start{grid-template-columns:minmax(0,1fr)}
+  .order{gap:48px;padding-top:80px;padding-bottom:80px}
+  .ask{order:-1;align-self:auto;padding:80px var(--edge) 40px}
+  .price{padding:64px var(--edge)}
+  .price ul{margin-top:36px}
+  .sync{padding:80px 0}
+  .sync-top{row-gap:8px}
+  .sync-text,.sync-stock{grid-column:1/-1}
+  .sync-text{padding-bottom:12px}
 }
 @media (max-width:640px){
-  :root{--heading:36px;--side:20px}
-  .nav{padding-top:12px;padding-bottom:0}
-  .brand{width:100%}
-  .links{width:100%;justify-content:space-between;gap:12px}
-  .links a{padding:12px 0;white-space:nowrap}
-  .fields{flex-direction:column}
-  .fields input{flex:none;width:100%}
-  .scan{grid-template-columns:128px minmax(0,1fr);gap:20px;padding:16px}
-  #addCoffee{width:100%}
+  :root{--u:.53;--edge:20px;--beam-h:48px;--d:clamp(50px,16vw,68px)}
+  .bar{gap:14px;padding-top:8px;padding-bottom:8px}
+  .bar .extra{display:none}
+  .bar .btn{padding:8px 12px}
+  html{scroll-padding-top:76px}
+  .pitch{padding-top:24px;padding-bottom:0}
+  .pitch>p{margin:16px 0 20px}
+  .hint{padding-left:24px}
+  .post{width:18px}
+  .shelf{height:124px;padding:0 24px;gap:10px}
+  .units{column-gap:3px}
+  .ticket>span{height:32px;padding:0 7px;gap:4px}
+  .paper-top{padding:16px}
+  .lines{padding:8px 16px 12px}
+  th,td{padding-left:6px}
+  td{height:76px}
+  .sync-stock{--u:.9;min-height:148px}
+  .long-beam{gap:8px;padding:12px var(--edge)}
+  .big{display:block;padding:12px 10px}
+  .big span{display:block;font-size:var(--s)}
+  .big .figure{display:block;margin-top:4px}
+  .amount b{font-size:36vw}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
-<a class="skip" href="#email">Skip to free trial</a>
+<a class="skip" href="#start">Skip to free trial</a>
 
-<header>
-  <nav class="nav wrap" aria-label="Main">
-    <a class="brand" href="#">Stockroom</a>
-    <div class="links">
-      <a href="#orders">Purchase orders</a>
-      <a href="#sync">Shopify and Square</a>
-      <a href="#price">Price</a>
-    </div>
-  </nav>
+<!-- product drawings: one drawing is one unit of stock -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="bars"><path d="M0 0h1.5v8H0zM3 0h1v8H3zM5.5 0h2.5v8H5.5zM9.5 0h1v8h-1zM12 0h2v8h-2zM15.5 0h1v8h-1zM18 0h2v8h-2z" fill="#0e1b33"/></g>
+    <symbol id="jam" viewBox="0 0 50 66"><rect x="5" width="40" height="12" rx="2" fill="#f3ead9"/><path d="M5 9h40v3H5z" fill="#d8c9ad"/><rect y="13" width="50" height="53" rx="7" fill="#8a1f52"/><rect x="3" y="17" width="5" height="42" rx="2.5" fill="#b5447c"/><path d="M0 27h50v27H0z" fill="#fff"/><circle cx="13" cy="40" r="7" fill="#8a1f52"/><use href="#bars" x="25" y="36"/></symbol>
+    <symbol id="tea" viewBox="0 0 62 88"><rect x="2" width="58" height="16" rx="3" fill="#8fc9b1"/><rect y="15" width="62" height="73" rx="3" fill="#c5e8d9"/><rect x="8" y="30" width="46" height="44" fill="#fff"/><path d="M31 35c8 4 8 13 0 18-8-5-8-14 0-18z" fill="#2c8463"/><use href="#bars" x="21" y="60"/></symbol>
+    <symbol id="oil" viewBox="0 0 38 122"><rect x="13" width="12" height="13" rx="2" fill="#e6d3b1"/><path d="M13 12h12v20c0 8 13 10 13 24v60a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V56c0-14 13-16 13-24z" fill="#a9b52f"/><path d="M4 58c0-6 3-9 5-11v66H4z" fill="#c9d35c"/><path d="M0 66h38v36H0z" fill="#fff"/><path d="M9 73h20v3H9zM9 79h13v3H9z" fill="#6f7a12"/><use href="#bars" x="9" y="88"/></symbol>
+    <symbol id="candle" viewBox="0 0 66 58"><rect width="66" height="58" fill="#d3a26c"/><path d="M0 0h66v7H0zM0 57h66v1H0z" fill="#b98650"/><circle cx="20" cy="32" r="13" fill="#fff"/><path d="M20 22c6 6 6 9 6 11a6 6 0 0 1-12 0c0-3 3-5 6-11z" fill="#d3743c"/><rect x="38" y="25" width="24" height="14" fill="#fff"/><use href="#bars" x="40" y="28"/></symbol>
+    <symbol id="coffee" viewBox="0 0 74 108"><path d="M5 0h64l5 16v86a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V16z" fill="#2b1d1a"/><path d="M5 0h64l3 10H2z" fill="#4b3630"/><rect x="11" y="36" width="52" height="50" fill="#fff"/><ellipse cx="37" cy="52" rx="8" ry="11" fill="#7a4a34"/><path d="M37 41c-5 7 5 14 0 22" stroke="#fff" stroke-width="2" fill="none"/><use href="#bars" x="27" y="71"/></symbol>
+    <symbol id="soap" viewBox="0 0 60 36"><rect width="60" height="36" rx="3" fill="#f3c6d2"/><path d="M0 33h60a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#d99bad"/><path d="M14 0h32v36H14z" fill="#fff"/><use href="#bars" x="20" y="14"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#">Stockroom</a>
+  <a class="link extra" href="#orders">Purchase orders</a>
+  <a class="link extra" href="#sync">Shopify and Square</a>
+  <a class="link" href="#price">Price</a>
+  <a class="btn" id="go" href="#start">Start free trial</a>
 </header>
 
 <main>
-  <section class="hero split wrap">
-    <div class="copy">
-      <h1>Inventory software for small shops</h1>
-      <p>Count stock by barcode with your phone camera. Get a warning when an item is low, then create the purchase order to your supplier.</p>
-      <p>Free for 14 days, no card needed. Then £19 per month per shop.</p>
-      <!-- Set data-endpoint on both trial forms to your sign-up URL to connect them. -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="pitch">
+        <h1>Count the shelf with your phone.</h1>
+        <p>Stockroom is inventory software for small shops. Scan barcodes with your phone camera, get a warning when an item is low, and create the order to your supplier.</p>
+        <!-- Set data-endpoint on both trial forms to your sign-up URL to connect them. -->
+        <form class="trial" data-endpoint="" method="post" novalidate>
+          <label for="email-top">Email address</label>
+          <div class="row">
+            <input id="email-top" name="email" type="email" autocomplete="email" required aria-describedby="msg-top note-top">
+            <button class="btn" type="submit">Start free trial</button>
+          </div>
+          <p class="note" id="note-top"><span>14 days free, no card needed.</span> <span>Then £19 per month per shop.</span></p>
+          <p class="msg" id="msg-top" role="status"></p>
+        </form>
+      </div>
+      <div class="demo" role="group" aria-labelledby="hint">
+        <div class="phone" id="phone">
+          <div class="screen">
+            <div class="camera" id="camera" aria-hidden="true">
+              <div class="code"><svg id="ean" viewBox="0 0 95 40" preserveAspectRatio="none"></svg><span id="digits"></span></div>
+              <div class="beamline"></div>
+            </div>
+            <div class="read">
+              <div class="name" id="pName"></div>
+              <div class="figure" id="pNum"></div>
+              <div class="state" id="pState"></div>
+            </div>
+          </div>
+        </div>
+        <div class="rack" id="rack"><div class="post l"></div><div class="post r"></div><p class="hint" id="hint">Example shelf. Choose an item to count it.</p></div>
+        <div class="sr" id="live" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="order" id="orders">
+    <div>
+      <h2>Low items go on the purchase order.</h2>
+      <p>Stockroom warns you when an item is low and creates the order to your supplier. The tea on the shelf above is low, so it is on this example order. Now try the coffee.</p>
+      <button class="btn" id="coffeeBtn" type="button">Count the coffee</button>
+    </div>
+    <div class="paper">
+      <div class="paper-top"><strong>Purchase order</strong><span>To: Example Tea and Coffee Supplier</span></div>
+      <div class="lines">
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">In stock</th><th scope="col">Low at</th><th scope="col">Order</th></tr></thead>
+          <tbody id="po"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sync" id="sync">
+    <div class="sync-top">
+      <div class="sync-text">
+        <h2>One count for the till and the website.</h2>
+        <p>Stockroom syncs with Shopify and Square, so you count each item once.</p>
+      </div>
+      <div class="sync-stock" id="syncStock"></div>
+    </div>
+    <div class="long-beam">
+      <div class="big"><span>Stockroom</span><b class="figure same"></b></div>
+      <div class="big"><span>Shopify</span><b class="figure same"></b></div>
+      <div class="big"><span>Square</span><b class="figure same"></b></div>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <div class="price" id="price">
+      <div class="amount"><b>£19</b><span>per month<br>per shop</span></div>
+      <ul>
+        <li>Barcode counting by phone camera</li>
+        <li>Low-stock warnings</li>
+        <li>Purchase orders to suppliers</li>
+        <li>Shopify and Square sync</li>
+      </ul>
+    </div>
+    <div class="ask">
+      <h2>Try it on your own shelves for 14 days.</h2>
+      <p>Stockroom launched this month and has no customer reviews yet, so judge it on your own stock.</p>
       <form class="trial" data-endpoint="" method="post" novalidate>
         <label for="email">Email address</label>
-        <div class="fields">
-          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="msg">
-          <button class="btn primary" type="submit">Start free trial</button>
+        <div class="row">
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="msg note">
+          <button class="btn" type="submit">Start free trial</button>
         </div>
+        <p class="note" id="note"><span>14 days free, no card needed.</span> <span>Then £19 per month per shop.</span></p>
         <p class="msg" id="msg" role="status"></p>
       </form>
     </div>
-
-    <div role="group" aria-label="Example stock count">
-      <div class="scan">
-        <div class="code" aria-hidden="true">
-          <svg id="ean" viewBox="0 0 95 40" preserveAspectRatio="none"></svg>
-          <span id="digits"></span>
-        </div>
-        <div>
-          <div class="name" id="pName"></div>
-          <div class="count" id="pNum"></div>
-          <div class="warn"><span class="small" id="pLow"></span><span class="badge" id="pBadge" hidden>Low</span></div>
-        </div>
-      </div>
-      <p class="small hint">Example stock. Choose an item to count it.</p>
-      <ul class="items" id="items"></ul>
-      <div class="sr" id="live" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="split wrap" id="orders">
-    <div class="copy">
-      <h2>Purchase orders</h2>
-      <p>When an item is low, Stockroom creates the purchase order to its supplier. Count the coffee to add it to this example.</p>
-      <button class="btn" id="addCoffee" type="button">Count ground coffee</button>
-    </div>
-    <table>
-      <caption>To: Example Tea &amp; Coffee Supplier</caption>
-      <thead><tr><th scope="col">Item</th><th scope="col">In stock</th><th scope="col">Low at</th><th scope="col">Order</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Loose-leaf tea</th><td>2</td><td>4</td><td>10</td></tr>
-        <tr class="waiting" id="coffeeRow"><th scope="row">Ground coffee</th><td>1</td><td>3</td><td>8</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="split wrap" id="sync">
-    <div class="copy">
-      <h2>Shopify and Square sync</h2>
-      <p>Count once in Stockroom. You don't have to type the same number into Shopify and Square.</p>
-    </div>
-    <table>
-      <caption>Example: <span id="syncName"></span></caption>
-      <thead><tr><th scope="col">Where</th><th scope="col">In stock</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Stockroom</th><td class="same"></td></tr>
-        <tr><th scope="row">Shopify</th><td class="same"></td></tr>
-        <tr><th scope="row">Square</th><td class="same"></td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="split wrap" id="price">
-    <div class="copy">
-      <h2>£19 per month per shop</h2>
-      <p>Includes barcode counting, low-stock warnings, purchase orders, and Shopify and Square sync.</p>
-      <p>Try it free for 14 days, no card needed. Stockroom launched this month, so there are no customer reviews yet.</p>
-    </div>
-    <form class="trial" data-endpoint="" method="post" novalidate>
-      <label for="email2">Email address</label>
-      <div class="fields">
-        <input id="email2" name="email" type="email" autocomplete="email" required aria-describedby="msg2">
-        <button class="btn primary" type="submit">Start free trial</button>
-      </div>
-      <p class="msg" id="msg2" role="status"></p>
-    </form>
   </section>
 </main>
-
-<footer class="wrap small">Stockroom</footer>
+<footer><strong>Stockroom</strong><span>Inventory software for small shops</span></footer>
 
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  // n: units in stock, low: warning level
+  // w/h: drawing size, cols: units per row, n: units on shelf, low: warning level
   var items = [
-    {id:'jam',    name:'Plum jam',        n:5, low:3, code:'200417300152'},
-    {id:'tea',    name:'Loose-leaf tea',  n:2, low:4, code:'200417300169'},
-    {id:'oil',    name:'Olive oil',       n:6, low:3, code:'200417300176'},
-    {id:'candle', name:'Beeswax candles', n:6, low:4, code:'200417300183'},
-    {id:'coffee', name:'Ground coffee',   n:1, low:3, code:'200417300190'},
-    {id:'soap',   name:'Oat soap',        n:8, low:5, code:'200417300206'}
+    {id:'jam',   name:'Plum jam',        w:50,h:66, cols:5,n:5,low:3, tint:'#8a1f52', code:'200417300152'},
+    {id:'tea',   name:'Loose-leaf tea',  w:62,h:88, cols:4,n:2,low:4, order:10, tint:'#8fc9b1', code:'200417300169'},
+    {id:'oil',   name:'Olive oil',       w:38,h:122,cols:6,n:6,low:3, tint:'#a9b52f', code:'200417300176'},
+    {id:'candle',name:'Beeswax candles', w:66,h:58, cols:3,n:6,low:4, tint:'#d3a26c', code:'200417300183'},
+    {id:'coffee',name:'Ground coffee',   w:74,h:108,cols:3,n:1,low:3, order:8, tint:'#4b3630', code:'200417300190'},
+    {id:'soap',  name:'Oat soap',        w:60,h:36, cols:4,n:8,low:5, tint:'#f3c6d2', code:'200417300206'}
   ];
-  var tea = items[1], coffee = items[4];
+  var tea=1, coffee=4;
   var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var timer;
+  var run = 0, timer;
 
-  // Real EAN-13 encoding, using the in-store prefix (20)
-  function ean(d){
-    var L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
-    var P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
-    var sum=0, i;
-    for(i=0;i<12;i++) sum += +d[i]*(i%2?3:1);
-    d += (10-sum%10)%10;
-    var inv=function(s){ return s.replace(/./g,function(c){ return c==='1'?'0':'1'; }); };
-    var bits='101';
-    for(i=1;i<7;i++) bits += P[+d[0]][i-1]==='L' ? L[+d[i]] : inv(L[+d[i]]).split('').reverse().join('');
-    bits += '01010';
-    for(i=7;i<13;i++) bits += inv(L[+d[i]]);
-    bits += '101';
-    var path='';
-    for(i=0;i<95;i++) if(bits[i]==='1') path += 'M'+i+' 0h1.02v40h-1.02z';
-    return {digits:d, svg:'<path fill="#0e1b33" d="'+path+'"/>'};
+  function units(p){
+    var s = '';
+    for (var k=0;k<p.n;k++) s += '<svg class="unit" viewBox="0 0 '+p.w+' '+p.h+'" style="width:calc('+p.w+'px*var(--u));height:calc('+p.h+'px*var(--u))" aria-hidden="true"><use href="#'+p.id+'"/></svg>';
+    return '<span class="units" style="max-width:calc('+p.cols+'*('+p.w+'px*var(--u) + 4px))">'+s+'</span>';
   }
 
-  items.forEach(function(p){
-    var li=document.createElement('li'), b=document.createElement('button');
-    b.type='button'; b.className='item';
-    b.innerHTML='<span>'+p.name+'</span><span class="badge" hidden>Low</span><span class="value">Count</span>';
-    b.addEventListener('click',function(){ scan(p); });
-    p.el=b; li.appendChild(b); $('items').appendChild(li);
-  });
+  // Real EAN-13 encoding, using the in-store prefix (20)
+  function ean(d12){
+    var L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+    var P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+    var sum=0,i,d=d12; for(i=0;i<12;i++) sum += +d[i]*(i%2?3:1);
+    d += (10-sum%10)%10;
+    var inv=function(s){return s.replace(/./g,function(c){return c==='1'?'0':'1';});};
+    var bits='101';
+    for(i=1;i<7;i++) bits += P[+d[0]][i-1]==='L' ? L[+d[i]] : inv(L[+d[i]]).split('').reverse().join('');
+    bits+='01010';
+    for(i=7;i<13;i++) bits += inv(L[+d[i]]);
+    bits+='101';
+    var path=''; for(i=0;i<95;i++) if(bits[i]==='1') path+='M'+i+' 0h1.02v40h-1.02z';
+    return {digits:d,svg:'<path fill="#0e1b33" d="'+path+'"/>'};
+  }
+
+  // Build the shelves, two items on each
+  for (var r=0;r<3;r++){
+    var shelf=document.createElement('div'); shelf.className='shelf';
+    [r*2,r*2+1].forEach(function(i){
+      var p=items[i], b=document.createElement('button');
+      b.type='button'; b.className='item';
+      b.innerHTML=units(p)+'<span class="ticket"><span><b>'+p.name+'</b> <i>Count</i></span></span>';
+      b.addEventListener('click',function(){ scan(i,true); });
+      p.el=b; shelf.appendChild(b);
+    });
+    $('rack').appendChild(shelf);
+  }
 
   function show(p){
     var code=ean(p.code);
-    items.forEach(function(q){
-      if (q===p) q.el.setAttribute('aria-current','true'); else q.el.removeAttribute('aria-current');
-    });
+    items.forEach(function(q){ q.el.classList.toggle('on',q===p); });
     $('ean').innerHTML=code.svg; $('digits').textContent=code.digits;
-    $('pName').textContent=p.name; $('pLow').textContent='Warns at '+p.low;
-    $('pBadge').hidden=true;
+    $('camera').style.background=p.tint; $('pName').textContent=p.name;
   }
 
-  function finish(p){
-    var low=p.n<=p.low;
-    p.el.classList.add('done');
-    p.el.querySelector('.value').textContent=p.n;
-    p.el.querySelector('.badge').hidden=!low;
-    $('pNum').textContent=p.n; $('pBadge').hidden=!low;
-    $('syncName').textContent=p.name;
+  // One order line. An item that is not counted yet orders nothing.
+  function line(p){
+    if (!p.line) p.line=$('po').appendChild(document.createElement('tr'));
+    p.line.className = p.done ? '' : 'pending';
+    p.line.innerHTML='<td>'+p.name+'</td><td>'+(p.done?'<mark>'+p.n+' low</mark>':'Uncounted')+'</td><td>'+p.low+'</td><td>'+(p.done?p.order:0)+'</td>';
+  }
+
+  function finish(p,announce){
+    var low=p.n<=p.low, first=!p.done;
+    p.done=true;
+    p.el.classList.add('done'); p.el.classList.toggle('low',low);
+    p.el.querySelector('i').textContent = low ? p.n+' low' : p.n;
+    $('phone').classList.remove('busy');
+    $('pNum').textContent=p.n;
+    $('pState').className='state'+(low?' low':'');
+    $('pState').textContent = low ? 'Low: warns at '+p.low : 'Enough: warns at '+p.low;
     document.querySelectorAll('.same').forEach(function(e){ e.textContent=p.n; });
-    if (p===coffee){
-      $('coffeeRow').classList.remove('waiting');
-      $('addCoffee').setAttribute('aria-disabled','true');
-      $('addCoffee').textContent='Ground coffee added';
-    }
+    $('syncStock').innerHTML='<b>'+p.name+'</b>'+units(p);
+    if (low && first){ line(p); if (announce) p.line.className='new'; }
+    if (p===items[coffee]) $('coffeeBtn').textContent='Take the coffee off';
+    if (announce) $('live').textContent=p.name+': '+p.n+' counted.'+(low?' Low stock, on the purchase order.':'');
   }
 
-  function scan(p){
-    var k=0;
+  function scan(i,announce){
+    var p=items[i], me=++run, k=0;
     clearTimeout(timer);
+    document.querySelectorAll('.unit.hit').forEach(function(u){u.classList.remove('hit');});
     show(p);
+    if (still.matches) return finish(p,announce);
+    $('phone').classList.add('busy');
+    $('pNum').textContent=0; $('pState').className='state'; $('pState').textContent='Counting';
+    var u=p.el.querySelectorAll('.unit');
     (function step(){
-      if (still.matches || k===p.n){
-        finish(p);
-        $('live').textContent=p.name+': '+p.n+' counted.'+(p.n<=p.low?' Low stock.':'');
-        return;
-      }
-      $('pNum').textContent=++k;
-      timer=setTimeout(step,160);
+      if (me!==run) return;
+      if (k) u[k-1].classList.remove('hit');
+      if (k===p.n) return finish(p,announce);
+      u[k].classList.add('hit'); $('pNum').textContent=++k;
+      timer=setTimeout(step,210);
     })();
   }
 
-  show(tea); finish(tea);
+  // Tea is already counted on arrival, then replays once to show how it works
+  show(items[tea]); finish(items[tea],false); line(items[coffee]);
+  if (!still.matches) timer=setTimeout(function(){ scan(tea,false); },900);
 
-  $('addCoffee').addEventListener('click',function(){
-    if (this.getAttribute('aria-disabled')!=='true') scan(coffee);
+  // Counts the coffee, or undoes that count
+  $('coffeeBtn').addEventListener('click',function(){
+    var p=items[coffee];
+    if (!p.done) return scan(coffee,true);
+    p.done=false; line(p);
+    p.el.classList.remove('done','low'); p.el.querySelector('i').textContent='Count';
+    this.textContent='Count the coffee';
+    $('live').textContent='Ground coffee taken off the purchase order.';
+    scan(tea,false);
   });
 
-  document.querySelectorAll('.trial').forEach(function(form){
-    form.addEventListener('submit',function(e){
-      var input=form.querySelector('input'), msg=form.querySelector('.msg'), url=form.dataset.endpoint;
-      var ok=input.value.trim()!=='' && input.checkValidity();
+  // ---------- trial forms ----------
+  var forms=[].slice.call(document.querySelectorAll('.trial'));
+  var emails=forms.map(function(f){ return f.querySelector('input'); });
+
+  // The bar button goes to whichever form is closer
+  $('go').addEventListener('click',function(e){
+    e.preventDefault();
+    var input = forms[0].getBoundingClientRect().bottom>80 ? emails[0] : emails[1];
+    input.focus({preventScroll:true});
+    input.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'});
+  });
+
+  forms.forEach(function(form,n){
+    var input=emails[n], msg=form.querySelector('.msg'), btn=form.querySelector('.btn');
+    function valid(){ return !!input.value.trim() && input.checkValidity(); }
+    function mark(ok){
       input.setAttribute('aria-invalid',ok?'false':'true');
-      msg.classList.toggle('error',!ok);
-      if (!ok){ e.preventDefault(); msg.textContent='Enter an email address, like name@shop.co.uk.'; input.focus(); return; }
-      if (!url){ e.preventDefault(); msg.textContent='Sign-up isn\'t connected on this preview, so nothing was sent.'; return; }
-      msg.textContent='';
-      form.action=url;
+      msg.textContent = ok ? '' : 'Enter an email address, like name@shop.co.uk.';
+    }
+    input.addEventListener('blur',function(){ if (input.value.trim()) { if (!valid()) mark(false); } });
+    input.addEventListener('input',function(){
+      emails[1-n].value=input.value;
+      if (input.getAttribute('aria-invalid')==='true' && valid()) mark(true);
     });
+    form.addEventListener('submit',function(e){
+      var url=form.dataset.endpoint, ok=valid();
+      mark(ok);
+      if (!ok){ e.preventDefault(); input.focus(); return; }
+      if (!url){ e.preventDefault(); msg.textContent='Sign-up is not connected on this preview, so nothing was sent.'; return; }
+      form.action=url;
+      btn.style.width=btn.offsetWidth+'px';
+      btn.disabled=true; btn.textContent='Starting trial';
+    });
+    // Coming back with the browser's Back button restores the form
+    window.addEventListener('pageshow',function(){ btn.disabled=false; btn.style.width=''; btn.textContent='Start free trial'; });
   });
 })();
 </script>

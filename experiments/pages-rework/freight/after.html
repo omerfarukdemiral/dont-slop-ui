@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<!--
+  Purpose: find the shipments that need action and open one.
+  Person and moment: a dispatcher at the operations desk, mid-shift, trucks on the road.
+  Main task: 1. read how many need action  2. open one (first is already open on desktop)
+             3. read the problem  4. contact the driver or mark it as handled.
+
+  Direction
+  World: motorway direction signs, yellow roadworks signs, route boards.
+  Type: DIN sign lettering ("DIN Alternate", Bahnschrift) for places, times and headings; system UI for text.
+  Colour: ground #e6ebf1, ink #111a27, motorway blue #0b4a9c, roadworks yellow #ffc400 (only "needs action").
+  Signature: the route as a road, with the last reported place on it and a yellow diamond where a truck is held.
+             It is a schematic, not to scale. Shipments with no reported place show no marker.
+  Kept from the old screen: dark navy, blue F mark, list beside details, all shipment facts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipments, Freight Ops</title>
+<style>
+  :root {
+    --ground: #e6ebf1;
+    --hover: #d6dfe9;
+    --field: #f8fafc;
+    --line: #cbd5e0;
+    --field-line: #7b8a9c;
+    --ink: #111a27;
+    --ink-2: #445266;
+    --blue: #0b4a9c;
+    --blue-2: #d5e4f8;
+    --blue-line: #5d8bc6;
+    --yellow: #ffc400;
+    --yellow-soft: #ffecad;
+    --yellow-hover: #ffe28a;
+    --display: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --small: 14px;
+    --body: 16px;
+    --head: 22px;
+    --big: 48px;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-width: thin; scrollbar-color: #a9b6c5 var(--ground); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: var(--body)/1.4 var(--text); }
+  body.sheet-open { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 520px);
+    min-height: 100vh;
+  }
+
+  /* Board */
+  .board { min-width: 0; padding: 24px 0 32px 32px; }
+  .top, .heading, .tools { margin-right: 32px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 6px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font: 700 var(--body)/1 var(--display);
+  }
+  .top time { font-size: var(--small); color: var(--ink-2); }
+  h1 {
+    margin-top: 24px; font: 700 var(--big)/1.05 var(--display);
+    letter-spacing: -.015em; text-wrap: balance;
+  }
+  .tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin-top: 24px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .filter {
+    min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: none;
+    font-size: var(--small); font-weight: 600; transition: background-color .15s;
+  }
+  .filter b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .filter:hover { background: var(--hover); }
+  .filter[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .search { position: relative; flex: 0 1 304px; min-width: 0; }
+  .search svg { position: absolute; left: 14px; top: 14px; pointer-events: none; color: var(--ink-2); }
+  .search input {
+    width: 100%; height: 44px; padding: 0 12px 0 40px; border: 1px solid var(--field-line);
+    border-radius: 6px; background: var(--field);
+  }
+  .search input::placeholder { color: var(--ink-2); opacity: 1; }
+
+  .cols, .row {
+    display: grid; align-items: center; column-gap: 20px;
+    grid-template-columns: 180px minmax(0, 1fr) 112px 168px 16px;
+    padding-right: 24px;
+  }
+  .cols { margin-top: 16px; padding-bottom: 8px; font-size: var(--small); color: var(--ink-2); }
+  .list { margin-left: -16px; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .row {
+    --soft: var(--ink-2); --road: #8797a9; --node: var(--ink); --under: var(--ground);
+    width: 100%; min-height: 66px; padding-top: 8px; padding-bottom: 8px; padding-left: 16px;
+    border: 0; border-radius: 6px 0 0 6px; background: none; text-align: left;
+    transition: background-color .15s;
+  }
+  .row:hover { background: var(--hover); --under: var(--hover); }
+  .row:active { background: var(--line); }
+  .row.attn { background: var(--yellow-soft); --under: var(--yellow-soft); min-height: 80px; }
+  .row.attn:hover { background: var(--yellow-hover); --under: var(--yellow-hover); }
+  .row:focus-visible { outline-offset: -3px; position: relative; }
+  .ship, .eta { min-width: 0; }
+  .customer { display: block; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .ref, .driver, .planned, .state { font-size: var(--small); color: var(--soft); font-variant-numeric: tabular-nums; }
+  .driver { overflow-wrap: anywhere; }
+  .eta-line { display: block; white-space: nowrap; }
+  .time { font: 700 var(--head)/1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .planned { margin-left: 4px; }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 4px; background: var(--yellow); color: var(--ink);
+    font-size: var(--small); font-weight: 700; white-space: nowrap;
+  }
+  .chev { color: var(--soft); }
+
+  /* The road */
+  .route { display: block; min-width: 0; font-size: var(--small); }
+  .road { display: block; position: relative; height: 18px; margin: 0 6px; }
+  .road::before, .road::after { content: ""; position: absolute; left: 0; top: 8px; height: 2px; }
+  .road::before { right: 0; background: var(--road); }
+  .road::after { width: 0; top: 7px; height: 4px; background: var(--node); }
+  .road.half::after { width: 50%; }
+  .road.full::after { width: 100%; }
+  .node {
+    position: absolute; z-index: 1; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+    border: 3px solid var(--node); background: var(--node);
+  }
+  .node.from { left: 0; } .node.mid { left: 50%; } .node.to { left: 100%; }
+  .node.to { background: var(--under); }
+  .road.full .node.to { background: var(--node); }
+  .node.held {
+    top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 2px;
+    border: 2px solid var(--ink); background: var(--yellow); transform: rotate(45deg);
+  }
+  .places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; line-height: 1.3; }
+  .places > span { overflow-wrap: anywhere; }
+  .places > :nth-child(1), .places > :nth-child(3) { font-weight: 700; }
+  .places > :nth-child(2) { text-align: center; color: var(--soft); }
+  .places > :nth-child(3) { text-align: right; }
+
+  /* The open row joins the blue panel */
+  .row[aria-current="true"], .row[aria-current="true"]:hover {
+    background: var(--blue); color: #fff;
+    --soft: var(--blue-2); --road: var(--blue-line); --node: #fff; --under: var(--blue);
+  }
+  .row[aria-current="true"]:focus-visible { outline-color: #fff; outline-offset: -5px; }
+
+  .none { padding: 32px 16px; }
+  .none p { font-size: var(--head); font-family: var(--display); font-weight: 700; margin-bottom: 16px; overflow-wrap: anywhere; }
+
+  /* Open shipment */
+  .detail { background: var(--blue); color: #fff; min-width: 0; }
+  .detail :focus-visible { outline-color: #fff; }
+  .inner { position: sticky; top: 0; display: flex; flex-direction: column; min-height: 100vh; padding: 24px 32px 32px; }
+  .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .d-top p { color: var(--blue-2); font-variant-numeric: tabular-nums; }
+  .detail h2, .problem strong { font: 700 var(--head)/1.2 var(--display); overflow-wrap: anywhere; }
+  .close {
+    display: none; place-items: center; flex: none; width: 44px; height: 44px; margin: -4px -8px 0 0;
+    border: 0; border-radius: 6px; background: none; color: #fff;
+  }
+  .close:hover { background: #083a7c; }
+  .problem { min-height: 108px; margin-top: 20px; padding: 16px; border-radius: 6px; background: var(--yellow); color: var(--ink); }
+  .problem p { text-wrap: pretty; }
+  .problem.settled { background: #083a7c; color: #fff; }
+  .problem strong { display: block; margin-bottom: 4px; }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .btn {
+    min-height: 44px; padding: 8px 16px; border: 1px solid var(--field-line); border-radius: 6px;
+    background: none; font-weight: 600; transition: background-color .15s;
+  }
+  .btn:hover { background: var(--hover); }
+  .detail .btn { flex: 1 1 auto; border-color: #9dbce3; }
+  .detail .btn:hover { background: #083a7c; }
+  .detail .btn.main { background: #fff; border-color: #fff; color: var(--blue); }
+  .detail .btn.main:hover { background: var(--blue-2); }
+  .undo {
+    display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: -11px 0; padding: 0 8px;
+    border: 0; background: none; vertical-align: middle;
+    font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+  }
+  /* Labels on one line, values on one shared baseline */
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: auto auto; align-items: baseline; gap: 0 32px; margin-top: 28px; }
+  .facts > div { display: contents; }
+  .facts dt { grid-row: 1; font-size: var(--small); color: var(--blue-2); font-variant-numeric: tabular-nums; }
+  .facts dd { grid-row: 2; font: 700 var(--head)/1.2 var(--display); overflow-wrap: anywhere; }
+  .facts .when { font-size: var(--big); font-variant-numeric: tabular-nums; letter-spacing: -.015em; white-space: nowrap; }
+
+  /* The road still ahead takes up the free height, so the destination closes the panel */
+  .trip { flex: 1; display: flex; flex-direction: column; margin-top: 28px; }
+  .trip li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; column-gap: 36px; padding-bottom: 24px; }
+  .trip li p { scroll-margin: 24px 0 160px; }
+  .trip li.last { flex: 1 0 auto; max-height: 280px; }
+  .trip time { font-variant-numeric: tabular-nums; color: var(--blue-2); }
+  .trip p { grid-column: 2; overflow-wrap: anywhere; text-wrap: balance; }
+  .trip .city { font: 700 var(--head)/1.2 var(--display); }
+  .trip li::before {
+    content: ""; position: absolute; left: 60px; top: 13px; bottom: -13px; width: 4px; background: #fff;
+  }
+  .trip li.ahead::before { left: 61px; width: 2px; background: var(--blue-line); }
+  .trip li:last-child { padding-bottom: 0; }
+  .trip li:last-child::before { display: none; }
+  .trip li::after {
+    content: ""; position: absolute; z-index: 1; left: 56px; top: 6px; width: 12px; height: 12px;
+    border: 3px solid #fff; border-radius: 50%; background: #fff;
+  }
+  .trip li.open::after { background: var(--blue); }
+  .trip li.held::after {
+    left: 54px; top: 4px; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 2px;
+    background: var(--yellow); transform: rotate(45deg);
+  }
+
+  /* Narrower: the road moves under the customer and time */
+  @media (max-width: 1320px) {
+    .cols { display: none; }
+    .list { margin-top: 16px; }
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px;
+      grid-template-areas: "ship eta" "driver eta" "route route";
+    }
+    .ship { grid-area: ship; } .route { grid-area: route; } .chev { display: none; }
+    .driver { grid-area: driver; margin-top: -8px; }
+    .eta { grid-area: eta; align-self: start; text-align: right; }
+  }
+
+  /* Phone: the shipment opens as a full sheet with its actions at the thumb */
+  @media (max-width: 859px) {
+    :root { --big: 40px; }
+    .layout { display: block; }
+    .board { padding: 16px 16px 32px; }
+    .top, .heading, .tools { margin-right: 0; }
+    .tools { flex-direction: column; margin-top: 20px; }
+    .search { flex: none; order: -1; }
+    .filters { flex-wrap: nowrap; gap: 2px; }
+    .filter { flex: 1 1 auto; min-height: 56px; padding: 4px; line-height: 1.2; }
+    .filter b { display: block; margin: 0; font: 700 var(--head)/1.2 var(--display); }
+    .list { margin: 12px -16px 0; }
+    .row { border-radius: 0; }
+    .detail { display: none; }
+    .detail.open { display: block; position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--blue-line) var(--blue); }
+    .inner { position: static; min-height: 100dvh; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+    .inner.two { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+    .problem { min-height: 130px; }
+    .facts, .trip { margin-top: 24px; }
+    .trip li.last { max-height: 200px; }
+    .close { display: grid; }
+    .actions {
+      position: fixed; z-index: 11; left: 0; right: 0; bottom: 0; margin: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--blue); border-top: 1px solid var(--blue-line);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <main class="board" id="board">
+    <div class="top">
+      <div class="brand"><span class="mark" aria-hidden="true">F</span>Freight Ops</div>
+      <time datetime="2026-12-28">Mon 28 Dec 2026</time>
+    </div>
+    <h1 class="heading" id="heading"></h1>
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Filter shipments" id="filters"></div>
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <label class="sr-only" for="q">Search by reference, customer, driver or city</label>
+        <input id="q" type="search" placeholder="Reference, customer, driver, city" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="cols" id="cols" aria-hidden="true">
+      <span>Shipment</span><span>Route and last reported place</span><span>Driver</span><span>ETA</span><span></span>
+    </div>
+    <ul class="list" id="list" aria-label="Shipments"></ul>
+  </main>
+  <aside class="detail" id="detail" aria-label="Open shipment"></aside>
+</div>
+<div class="sr-only" id="live" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // "at" is the last place named in the shipment's own events.
+  var SHIPMENTS = [
+    { ref: "SF-24001", customer: "Northwind Foods", origin: "Hamburg", destination: "Vienna", driver: "Jan Kowalski",
+      eta: "14:20", status: "ontime", at: "Regensburg",
+      events: [{ t: "06:10", text: "Loaded at Hamburg DC" }, { t: "11:45", text: "On schedule at Regensburg" }] },
+    { ref: "SF-24002", customer: "Atlas Pharma", origin: "Antwerp", destination: "Lyon", driver: "Sophie Laurent",
+      eta: "17:45", status: "ontime",
+      events: [{ t: "07:20", text: "Loaded at Antwerp cold store" }, { t: "12:05", text: "Temperature log normal (2 to 8 °C)" }] },
+    { ref: "SF-24003", customer: "Brightline Retail", origin: "Gdańsk", destination: "Prague", driver: "Tomasz Nowak",
+      eta: "19:10", planned: "16:10", status: "delayed", at: "Bohumín",
+      badge: "Delayed 3 h", settled: "Delayed 3 h, confirmed",
+      problem: { title: "Delayed 3\u00a0h at the border", text: "Queue at the Bohumín crossing. Confirm the new ETA, 19:10, with the customer's receiving dock." },
+      fix: { button: "Mark new ETA as confirmed", undo: "Undo ETA confirmation", event: "New ETA confirmed with the receiving dock",
+        done: "New ETA confirmed", after: "The receiving dock expects the truck at 19:10, 3\u00a0h later than planned." },
+      events: [{ t: "05:30", text: "Departed Gdańsk depot" }, { t: "12:20", text: "Queued at Bohumín border crossing, 3\u00a0h\u00a0delay", held: true }, { t: "12:40", text: "Revised ETA sent to Prague DC: 19:10" }] },
+    { ref: "SF-24004", customer: "Kestrel Auto Parts", origin: "Turin", destination: "Zurich", driver: "Luca Romano",
+      eta: "Not set", planned: "15:30", status: "customs", at: "Chiasso",
+      badge: "Waiting for papers", settled: "Papers received",
+      problem: { title: "Waiting for customs papers", text: "Export declaration missing at Chiasso. The truck cannot cross until the broker files it." },
+      fix: { button: "Mark papers as received", undo: "Undo papers received", event: "Customs papers received",
+        done: "Customs papers received", after: "The export declaration for Chiasso is in. The ETA is still not set." },
+      events: [{ t: "07:00", text: "Loaded at Turin plant" }, { t: "13:15", text: "Held at Chiasso customs, export declaration missing", held: true }] },
+    { ref: "SF-24005", customer: "Verdant Produce", origin: "Valencia", destination: "Paris", driver: "Ana Ruiz",
+      eta: "09:30", status: "ontime",
+      events: [{ t: "18:00", text: "Loaded at Valencia packhouse" }, { t: "06:15", text: "Overnight rest completed" }] },
+    { ref: "SF-24006", customer: "Halden Steel", origin: "Ostrava", destination: "Bratislava", driver: "Petr Dvořák",
+      eta: "20:15", status: "ontime", at: "Žilina",
+      events: [{ t: "09:00", text: "Loaded at Ostrava mill" }, { t: "12:10", text: "On schedule at Žilina" }] },
+    { ref: "SF-24007", customer: "Oakfield Dairy", origin: "Ghent", destination: "Cologne", driver: "Lars Jensen",
+      eta: "15:00", status: "ontime", at: "Liège",
+      events: [{ t: "08:40", text: "Loaded at Ghent dairy" }, { t: "11:55", text: "On schedule at Liège" }] },
+    { ref: "SF-24008", customer: "Summit Electronics", origin: "Madrid", destination: "Porto", driver: "Diego Álvarez",
+      eta: "13:40", status: "ontime", at: "Salamanca",
+      events: [{ t: "06:30", text: "Loaded at Madrid warehouse" }, { t: "11:20", text: "On schedule at Salamanca" }] },
+    { ref: "SF-24009", customer: "Pinecrest Textiles", origin: "Milan", destination: "Zurich", driver: "Elena Russo",
+      eta: "08:55", status: "delivered",
+      events: [{ t: "05:10", text: "Loaded at Milan hub" }, { t: "08:55", text: "Delivered and signed by receiver" }] }
+  ];
+  SHIPMENTS.forEach(function (s) { s.settledNow = false; });
+
+  var FILTERS = [
+    { id: "all", label: "All" },
+    { id: "attn", label: "Needs action" },
+    { id: "handled", label: "Handled" },
+    { id: "ontime", label: "On time" },
+    { id: "delivered", label: "Delivered" }
+  ];
+  var ORDER = ["attn", "handled", "ontime", "delivered"];
+
+  var phone = window.matchMedia("(max-width: 859px)");
+  var state = { filter: "all", query: "", selected: null, sheet: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $("board"), heading = $("heading"), filters = $("filters"), q = $("q"),
+      cols = $("cols"), list = $("list"), detail = $("detail"), live = $("live");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // "gdansk" finds "Gdańsk".
+  function plain(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function group(s) { return s.fix ? (s.settledNow ? "handled" : "attn") : s.status; }
+  function current() { return SHIPMENTS.find(function (s) { return s.ref === state.selected; }); }
+  function count(id) {
+    return SHIPMENTS.filter(function (s) { return id === "all" || group(s) === id; }).length;
+  }
+  function label(s) {
+    if (group(s) === "attn") return '<span class="badge">' + esc(s.badge) + '</span>';
+    return '<span class="state">' + (s.fix ? esc(s.settled) : s.status === "delivered" ? "Delivered" : "On time") + '</span>';
+  }
+
+  function renderHead() {
+    var n = count("attn");
+    heading.textContent = n
+      ? n + " of " + SHIPMENTS.length + " shipments " + (n === 1 ? "needs" : "need") + " action"
+      : "No shipments need action";
+    if (state.filter === "handled" && !count("handled")) state.filter = "all";
+    filters.innerHTML = FILTERS.filter(function (f) { return f.id !== "handled" || count("handled"); }).map(function (f) {
+      return '<button type="button" class="filter" data-filter="' + f.id + '" aria-pressed="' + (state.filter === f.id) + '">' +
+        f.label + ' <b>' + count(f.id) + '</b></button>';
+    }).join("");
+  }
+
+  function road(s) {
+    var held = group(s) === "attn";
+    var size = s.status === "delivered" ? " full" : s.at ? " half" : "";
+    return '<span class="route"><span class="road' + size + '" aria-hidden="true"><i class="node from"></i>' +
+      (s.at ? '<i class="node mid' + (held ? " held" : "") + '"></i>' : "") + '<i class="node to"></i></span>' +
+      '<span class="places"><span><span class="sr-only">From </span>' + esc(s.origin) + ' </span>' +
+      '<span>' + (s.at ? '<span class="sr-only">last reported at </span>' + esc(s.at) + " " : "") + '</span>' +
+      '<span><span class="sr-only">to </span>' + esc(s.destination) + ' </span></span></span>';
+  }
+
+  function renderList() {
+    var items = SHIPMENTS.filter(function (s) {
+      var text = plain([s.ref, s.customer, s.origin, s.at || "", s.destination, s.driver].join(" "));
+      return (state.filter === "all" || group(s) === state.filter) && text.indexOf(plain(state.query)) !== -1;
+    }).sort(function (a, b) { return ORDER.indexOf(group(a)) - ORDER.indexOf(group(b)); });
+
+    cols.hidden = !items.length;
+    if (!items.length) {
+      list.innerHTML = '<li class="none"><p>' +
+        (state.query ? 'No shipments match "' + esc(state.query) + '"' : "No shipments in this group") +
+        '</p><button type="button" class="btn" data-clear>Show all shipments</button></li>';
+      return;
+    }
+    list.innerHTML = items.map(function (s) {
+      return '<li><button type="button" class="row' + (group(s) === "attn" ? " attn" : "") + '" data-ref="' + s.ref + '"' +
+        (state.selected === s.ref ? ' aria-current="true"' : "") + '>' +
+        '<span class="ship"><span class="customer">' + esc(s.customer) + ' </span><span class="ref">' + s.ref + ' </span></span>' +
+        road(s) +
+        '<span class="driver"><span class="sr-only">Driver </span>' + esc(s.driver) + ' </span>' +
+        '<span class="eta"><span class="eta-line"><span class="sr-only">' + (s.status === "delivered" ? "Arrived " : "ETA ") + '</span>' +
+        '<span class="time">' + esc(s.eta) + '</span>' +
+        (s.planned ? ' <span class="planned">planned ' + s.planned + '</span>' : "") + ' </span>' + label(s) + '</span>' +
+        '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' +
+        '</button></li>';
+    }).join("");
+  }
+
+  function renderDetail() {
+    var s = current();
+    if (!s) {
+      detail.innerHTML = '<div class="inner"><h2>Open a shipment to see its driver, ETA and events</h2></div>';
+      return;
+    }
+    var attn = group(s) === "attn";
+    var delivered = s.status === "delivered";
+    var note = delivered ? "Delivered" : s.planned ? "ETA, planned " + s.planned : "ETA, on time";
+    var trip = '<li><p class="city">' + esc(s.origin) + '</p></li>' +
+      s.events.map(function (e, i) {
+        var cls = (e.held && attn ? "held" : "") + (i === s.events.length - 1 ? " last" + (delivered ? "" : " ahead") : "");
+        return '<li class="' + cls + '"><time>' + e.t + '</time><p>' + esc(e.text) +
+          (e.kind === "log" ? ' <button type="button" class="undo" data-act="unlog" data-event="' + i + '" aria-label="Undo driver contact at ' + e.t + '">Undo</button>' : "") +
+          '</p></li>';
+      }).join("") +
+      '<li class="' + (delivered ? "" : "open") + '"><p class="city">' + esc(s.destination) + '</p></li>';
+
+    detail.innerHTML = '<div class="inner' + (s.fix ? " two" : "") + '">' +
+      '<div class="d-top"><div><h2 id="d-title" tabindex="-1">' + esc(s.customer) + '</h2><p>' + s.ref + '</p></div>' +
+      '<button type="button" class="close" data-act="close" aria-label="Close shipment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      // A handled problem keeps its box and its button slot, so nothing below moves.
+      (s.fix ? '<div class="problem' + (attn ? "" : " settled") + '"><strong>' + esc(attn ? s.problem.title : s.fix.done) + '</strong><p>' +
+        esc(attn ? s.problem.text : s.fix.after) + '</p></div>' : "") +
+      '<div class="actions">' +
+      (s.fix ? (attn ? '<button type="button" class="btn main" data-act="fix">' + esc(s.fix.button) + '</button>'
+        : '<button type="button" class="btn" data-act="unfix">' + esc(s.fix.undo) + '</button>') : "") +
+      '<button type="button" class="btn" data-act="log">Log driver contact</button></div>' +
+      '<dl class="facts"><div><dt>' + note + '</dt><dd class="when">' + esc(s.eta) + '</dd></div>' +
+      '<div><dt>Driver</dt><dd>' + esc(s.driver) + '</dd></div></dl>' +
+      '<ol class="trip" aria-label="Route and events">' + trip + '</ol></div>';
+  }
+
+  function syncSheet() {
+    var open = state.sheet && phone.matches;
+    detail.classList.toggle("open", open);
+    document.body.classList.toggle("sheet-open", open);
+    board.inert = open;
+    if (open) { detail.setAttribute("role", "dialog"); detail.setAttribute("aria-modal", "true"); }
+    else { detail.removeAttribute("role"); detail.removeAttribute("aria-modal"); }
+  }
+  function render() { renderHead(); renderList(); renderDetail(); syncSheet(); }
+
+  function focusIn(root, selector) {
+    var node = root.querySelector(selector);
+    if (node) node.focus({ preventScroll: root === detail && !phone.matches });
+    return !!node;
+  }
+  function open(ref, byKeyboard) {
+    state.selected = ref;
+    state.sheet = phone.matches;
+    render();
+    detail.scrollTop = 0;
+    // Keyboard and phone users land in the shipment. Mouse users stay in the list.
+    if (byKeyboard || phone.matches) focusIn(detail, "#d-title");
+    else focusIn(list, '[data-ref="' + ref + '"]');
+  }
+  function backToList() {
+    state.sheet = false;
+    syncSheet();
+    if (!focusIn(list, '[data-ref="' + state.selected + '"]')) focusIn(filters, '[aria-pressed="true"]');
+  }
+  function now() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function act(name, index) {
+    var s = current();
+    if (!s) return;
+    var t = now();
+    if (name === "fix") {
+      s.settledNow = true;
+      s.events.push({ t: t, text: s.fix.event, kind: "fix" });
+      live.textContent = s.fix.done + " at " + t;
+    } else if (name === "unfix") {
+      s.settledNow = false;
+      s.events = s.events.filter(function (e) { return e.kind !== "fix"; });
+      live.textContent = "Undone. " + s.problem.title;
+    } else if (name === "log") {
+      s.events.push({ t: t, text: "Driver contacted by operations", kind: "log" });
+      live.textContent = "Driver contact logged at " + t;
+    } else if (name === "unlog") {
+      s.events.splice(index, 1);
+      live.textContent = "Driver contact removed";
+    }
+    render();
+    focusIn(detail, '[data-act="' + ({ fix: "unfix", unfix: "fix" }[name] || "log") + '"]');
+    // The new event is the visible result: bring it into view if it is not.
+    if (name === "log") detail.querySelector(".trip .last p").scrollIntoView({ block: "nearest" });
+  }
+
+  filters.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filter]");
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    renderHead();
+    renderList();
+    focusIn(filters, '[data-filter="' + state.filter + '"]');
+  });
+  q.addEventListener("input", function () { state.query = q.value.trim(); renderList(); });
+  list.addEventListener("click", function (e) {
+    if (e.target.closest("[data-clear]")) {
+      state.filter = "all"; state.query = ""; q.value = "";
+      renderHead(); renderList(); q.focus();
+      return;
+    }
+    var row = e.target.closest("[data-ref]");
+    if (row) open(row.dataset.ref, e.detail === 0);
+  });
+  detail.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    // The second click of a double click must not undo the first.
+    if (!b || e.detail > 1) return;
+    if (b.dataset.act === "close") backToList(); else act(b.dataset.act, Number(b.dataset.event));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && (detail.classList.contains("open") || detail.contains(document.activeElement))) backToList();
+  });
+  phone.addEventListener("change", function () { state.sheet = false; syncSheet(); });
+
+  // On desktop the first shipment that needs action is already open.
+  if (!phone.matches) state.selected = SHIPMENTS.find(function (s) { return group(s) === "attn"; }).ref;
+  render();
+})();
+</script>
+</body>
+</html>

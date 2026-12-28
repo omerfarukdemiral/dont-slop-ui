@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<!--
+  Purpose: the owner of a joinery firm checks the balance, sees money in and out, and pays a supplier.
+  Main task: 1. Read the balance. 2. Review the payment (the due invoice is already filled in). 3. Pay.
+  Questions, in order: How much is there? What must I pay? What came in and went out? What is set aside?
+
+  Direction
+  World: a boxwood folding rule, a navy workshop apron, sawn boards with square edges.
+  Type: DIN Alternate (engraved rule numerals) for figures and headings, Avenir Next for text.
+  Colour: ground #E4EAEE, ink #0B2540, brand #0B2540 as a surface, support #E3B94F (boxwood).
+  Signature: a rule marked in days. Money in stands on it, money out hangs below it, at one scale.
+  The pots reuse it as two boards cut to length, with a mark for every 1,000 pounds.
+  Kept from the old page: navy header, F mark, green for money in.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fenwick Joinery Ltd - Business current account</title>
+<style>
+:root{
+  --navy:#0b2540;
+  --navy-soft:#b9c8d6;
+  --box:#e3b94f;
+  --box-tint:#f8eccb;
+  --ground:#e4eaee;
+  --tile:#d2dce3;
+  --field:#eff3f5;
+  --muted:#46586a;
+  --line:#c5d0d8;
+  --edge:#73869a;
+  --in:#07614a;
+  --in-on-navy:#7fd0b0;
+  --red:#a61b12;
+  --red-bg:#fbdedb;
+  --amber:#6b4300;
+  --amber-bg:#fbe3b5;
+  --display:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;
+  /* Three sizes plus the balance */
+  --small:14px;
+  --body:16px;
+  --head:22px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding:16px 0 96px}
+body{margin:0;background:var(--ground);color:var(--navy);font:var(--body)/1.4 var(--text);padding-bottom:84px}
+h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}
+h2{font:700 var(--head)/1.2 var(--display);text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+h2:focus{outline:none}
+.small{font-size:var(--small)}
+.fig{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Header */
+.top{background:var(--navy);color:#fff}
+.top-in{padding:12px 16px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;flex:none;background:#fff;color:var(--navy);display:grid;place-items:center;font:700 var(--head)/1 var(--display)}
+.co{font-size:var(--body);font-weight:600;line-height:1.3}
+.brand p{color:var(--navy-soft)}
+.nav{display:flex;gap:24px}
+.nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent;border-top:3px solid transparent;transition:border-color .15s}
+.nav a:hover{border-bottom-color:var(--navy-soft)}
+.nav a[aria-current]{border-bottom-color:var(--box)}
+.top :focus-visible{outline-color:var(--box)}
+
+/* Page grid */
+.band{display:none}
+.account{background:var(--navy);color:#fff;padding:20px 16px 16px}
+.side{padding:16px 16px 0}
+.tx{padding:32px 16px}
+
+/* Balance */
+.account > p{color:var(--navy-soft)}
+.balance{font-size:clamp(56px,17.5vw,72px);line-height:1;letter-spacing:-.01em;margin:4px 0 20px}
+
+/* Signature: the day rule. On a phone both totals share one line above it. */
+.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.total.in,.total.out{grid-row:1}
+.rule{grid-column:1/-1;grid-row:2}
+.total p{color:var(--navy-soft)}
+.total .fig{font-size:var(--head);color:#fff;display:block;line-height:1.2}
+.total.in .fig{color:var(--in-on-navy)}
+.rule{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:96px 56px 96px}
+.stack{display:flex;flex-direction:column;padding:0 3px;min-width:0}
+.stack.up{grid-row:1;justify-content:flex-end}
+.stack.down{grid-row:3}
+.bar{background:#fff;flex:none;border:1px solid var(--navy);border-width:1px 0}
+.up .bar{background:var(--in-on-navy)}
+.bar.open{background:transparent;border:2px dashed #fff}
+.day{grid-row:2;background:var(--box);color:var(--navy);position:relative;text-align:center;padding-top:9px;font:700 var(--small)/18px var(--display);font-variant-numeric:tabular-nums}
+.day::before,.day::after{content:"";position:absolute;left:0;width:1px;height:8px;background:var(--navy)}
+.day::before{top:0}
+.day::after{bottom:0}
+.day.joint{box-shadow:inset 2px 0 0 var(--navy)} /* the rule folds where the month changes */
+.day.today span{display:inline-block;background:var(--navy);color:#fff;min-width:18px}
+.month{position:absolute;z-index:1;left:4px;top:28px;white-space:nowrap}
+.today-tag{grid-row:1;align-self:end;justify-self:center;width:0;display:flex;justify-content:center;white-space:nowrap;padding-bottom:4px;font-size:var(--small)}
+.due-tag{grid-row:3;grid-column:12/18;text-align:right;font-size:var(--small);line-height:1.3;padding:6px 4px 0 0}
+
+/* Payment panel */
+.panel{display:flex;flex-direction:column;background:#fff;padding:20px;box-shadow:0 2px 8px rgba(11,37,64,.14)}
+.payees{margin-top:12px;display:grid;gap:4px}
+.payees legend{padding:0;margin-bottom:4px;font-weight:600}
+.payee{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:52px;padding:8px 12px;background:var(--field);cursor:pointer;transition:background .15s}
+.payee:hover{background:var(--tile)}
+.payee:has(input:checked){background:var(--box-tint)}
+.payee:has(input:disabled){cursor:default;background:var(--field);color:var(--muted)}
+.payee:has(input:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
+.payee input{width:20px;height:20px;margin:0;accent-color:var(--navy)}
+.payee input:focus-visible{outline:none}
+.payee strong{font-weight:600;display:block}
+.payee .fig{font-size:var(--head)}
+.payee .small{display:block}
+.field{margin-top:12px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input{display:block;width:100%;height:48px;padding:0 12px;border:1px solid var(--edge);border-radius:0;background:var(--field)}
+.field input:focus{outline:3px solid var(--navy);outline-offset:0;background:#fff}
+.field input[aria-invalid="true"]{border:2px solid var(--red)}
+.field input[readonly]{border-color:transparent}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:0;line-height:48px;font-size:var(--head)}
+.field .money input{padding-left:26px;font-size:var(--head)}
+.msg{font-size:var(--small);line-height:20px;min-height:20px;color:var(--muted)}
+.msg.bad{color:var(--red);font-weight:600}
+.after{display:flex;justify-content:space-between;gap:12px;margin:16px 0}
+.btn{min-height:48px;padding:8px 16px;border:0;border-radius:0;font-weight:600;cursor:pointer;background:var(--tile);transition:background .15s}
+.btn:hover{background:var(--line)}
+.btn:active{background:var(--navy-soft)}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:hover{background:#1b426a}
+.btn.primary:active{background:#061829}
+.btn.wide{width:100%}
+.big{display:block;font-size:var(--head);margin:16px 0 4px}
+/* Buttons stay at the foot of the panel, where the form had its button */
+.step{flex:1;display:flex;flex-direction:column}
+.step p + p{margin-top:12px}
+.step p:last-of-type{margin-bottom:24px}
+.step .btn{flex:none}
+.step p + .btn{margin-top:auto}
+.step .btn + .btn{margin-top:12px}
+.wrap{overflow-wrap:anywhere}
+
+/* Pots */
+.pots{margin-top:32px}
+.pot{display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:var(--tile);padding:16px 20px 20px;margin-top:8px}
+.pot-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.pot-top .fig{font-size:var(--head)}
+.board{position:relative;height:56px;background:var(--box)}
+.board i{position:absolute;top:0;width:1px;height:8px;background:var(--navy)}
+.board i.long{height:20px}
+.board span{position:absolute;bottom:8px;transform:translateX(-50%);font:700 var(--small)/18px var(--display);font-variant-numeric:tabular-nums}
+
+/* Transactions */
+.tx-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.tx-head .btn{min-height:44px;flex:none}
+.list{list-style:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row .name{font-weight:600;overflow-wrap:anywhere}
+.row .meta{font-size:var(--small);color:var(--muted)}
+.row .fig{font-size:var(--head);text-align:right}
+.row .fig.in{color:var(--in)}
+.row .fig.failed{color:var(--muted);text-decoration:line-through}
+.row .btn{grid-column:1/-1;justify-self:start;min-height:44px;margin-top:8px;background:var(--box-tint)}
+.row .btn:hover{background:var(--box)}
+.badge{display:inline-block;font-size:var(--small);font-weight:600;line-height:20px;padding:0 6px;margin-left:8px}
+.badge.pending{background:var(--amber-bg);color:var(--amber)}
+.badge.failed{background:var(--red-bg);color:var(--red)}
+
+/* Phone: main action in thumb reach, hidden while the form is on screen */
+.paybar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ground);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+
+@media (min-width:640px){
+  .row.has-action{grid-template-columns:minmax(0,1fr) auto auto}
+  .row .btn{grid-column:2;grid-row:1;margin:0}
+  .row.has-action .fig{grid-column:3}
+}
+@media (min-width:1000px){
+  body{padding-bottom:0}
+  html{scroll-padding:16px 0}
+  .paybar{display:none}
+  .top-in{width:calc(100% - 64px);max-width:1280px;margin:0 auto;padding:12px 0}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,848px) 400px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:32px}
+  .band{display:block;background:var(--navy);grid-column:1/-1;grid-row:1}
+  .account{grid-column:2;grid-row:1;padding:32px 0 40px;background:none}
+  .account{padding-bottom:24px}
+  .side{grid-column:3;grid-row:1/3;padding:32px 0 40px;display:flex;flex-direction:column}
+  .panel{flex:none}
+  /* The pots end on the same line as the transactions */
+  .pots{flex:1;display:flex;flex-direction:column}
+  .pot{flex:1 0 auto;max-height:168px}
+  .board{height:64px}
+  .tx{grid-column:2;grid-row:2;padding:32px 0 40px}
+  .row{padding:8px 0}
+  .balance{font-size:clamp(72px,9vw,132px);margin-bottom:24px}
+  .chart{grid-template-columns:152px minmax(0,1fr);grid-template-rows:96px 56px 96px;gap:0 16px}
+  .rule{grid-column:2;grid-row:1/4}
+  .total.in{grid-row:1;align-self:end;padding-bottom:8px}
+  .total.out{grid-column:1;grid-row:3;padding-top:8px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">F</div>
+      <div>
+        <h1 class="co">Fenwick Joinery Ltd</h1>
+        <p class="small">Business current account</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#top" aria-current="page">Home</a>
+      <a href="#pay" id="nav-pay">Payments</a>
+      <a href="#transactions">Transactions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="band" aria-hidden="true"></div>
+
+  <section class="account" aria-label="Balance, money in and money out">
+    <p>Balance on 28 Dec 2026</p>
+    <div class="balance fig" id="balance">£48,216.40</div>
+    <div class="chart">
+      <div class="total in">
+        <p class="small">Money in, latest <span class="count">7</span></p>
+        <span class="fig" id="money-in">£7,450.00</span>
+      </div>
+      <div class="rule" id="rule" role="img"></div>
+      <div class="total out">
+        <p class="small">Money out, latest <span class="count">7</span></p>
+        <span class="fig" id="money-out">£5,761.32</span>
+        <p class="small" id="pending-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="panel" id="pay" aria-label="Payment">
+      <form id="form" novalidate>
+        <h2>Make a payment</h2>
+        <fieldset class="payees">
+          <legend>Pay to</legend>
+          <label class="payee">
+            <input type="radio" name="payee" value="travis" checked>
+            <span><strong>Travis Timber</strong><span class="small" id="inv-due">Invoice due 4 Jan 2027</span></span>
+            <span class="fig">£2,140.00</span>
+          </label>
+          <label class="payee">
+            <input type="radio" name="payee" value="brightwater">
+            <strong>Brightwater Tools Ltd</strong>
+          </label>
+          <label class="payee">
+            <input type="radio" name="payee" value="other">
+            <strong>Someone else</strong>
+          </label>
+        </fieldset>
+
+        <div class="field" id="name-field" hidden>
+          <label for="name">Payee name</label>
+          <input id="name" type="text" autocomplete="off" maxlength="60" aria-describedby="name-msg">
+          <p class="msg" id="name-msg" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="amount">Amount</label>
+          <div class="money"><span class="fig" aria-hidden="true">£</span><input class="fig" id="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amount-msg"></div>
+          <p class="msg" id="amount-msg" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="reference">Reference (optional)</label>
+          <input id="reference" type="text" autocomplete="off" maxlength="18">
+        </div>
+        <p class="after"><span>Balance after payment</span><span class="fig" id="after"></span></p>
+        <button class="btn primary wide" type="submit">Review payment</button>
+      </form>
+
+      <div class="step" id="review" hidden>
+        <h2 id="review-title" tabindex="-1">Check this payment</h2>
+        <span class="fig big" id="review-amount"></span>
+        <p class="wrap" id="review-to"></p>
+        <p id="review-after"></p>
+        <p>Paid today, 28 Dec 2026. You cannot undo a sent payment.</p>
+        <button class="btn primary wide" type="button" id="send"></button>
+        <button class="btn wide" type="button" id="edit">Change details</button>
+      </div>
+
+      <div class="step" id="done" hidden>
+        <h2 id="done-title" tabindex="-1">Payment sent</h2>
+        <span class="fig big" id="done-amount"></span>
+        <p class="wrap" id="done-to"></p>
+        <p id="done-balance"></p>
+        <button class="btn wide" type="button" id="again">Make another payment</button>
+      </div>
+    </section>
+
+    <section class="pots" aria-labelledby="pots-title">
+      <h2 id="pots-title">Pots</h2>
+      <div class="pot">
+        <div class="pot-top"><span>VAT</span><span class="fig">£9,840.00</span></div>
+        <div class="board" data-amount="9840" aria-hidden="true"></div>
+      </div>
+      <div class="pot">
+        <div class="pot-top"><span>Payroll</span><span class="fig">£12,500.00</span></div>
+        <div class="board" data-amount="12500" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="tx" id="transactions" aria-labelledby="tx-title">
+    <div class="tx-head">
+      <h2 id="tx-title">Latest 7 transactions</h2>
+      <button class="btn" type="button" id="csv">Download CSV</button>
+    </div>
+    <ul class="list" id="list" role="list"></ul>
+  </section>
+</main>
+
+<div class="paybar" id="paybar" hidden><button class="btn primary wide" type="button" id="paybar-btn">Make a payment</button></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Prototype data. "Today" is fixed so the page always matches the brief.
+  var TODAY = "2026-12-28";
+  var INVOICE = { payee: "Travis Timber", amount: 2140, due: "2027-01-04" };
+  var NAMES = { travis: INVOICE.payee, brightwater: "Brightwater Tools Ltd" };
+  var RULE_START = "2026-12-18", RULE_DAYS = 18, BAR_AREA = 92;
+
+  // Newest first. Positive is money in, negative is money out.
+  var state = {
+    balance: 48216.40,
+    invoicePaid: false,
+    txns: [
+      { name: "Brightwater Tools Ltd", type: "Outgoing transfer", date: "2026-12-28", amount: -980, status: "pending" },
+      { name: "Hartley Kitchens Ltd", type: "Faster Payment received", date: "2026-12-24", amount: 4850, status: "completed" },
+      { name: "Screwfix", type: "Card payment", date: "2026-12-23", amount: -186.42, status: "completed" },
+      { name: "Machine Hire Co", type: "Card payment declined", date: "2026-12-22", amount: -640, status: "failed" },
+      { name: "Staff wages, December", type: "Faster Payment sent", date: "2026-12-22", amount: -4380, status: "completed" },
+      { name: "Stoneleigh Homes", type: "Faster Payment received", date: "2026-12-20", amount: 2600, status: "completed" },
+      { name: "Protect Cover Ltd", type: "Direct Debit", date: "2026-12-18", amount: -214.90, status: "completed" }
+    ]
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function money(n) { return gbp.format(n); }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function parts(iso) { return iso.split("-").map(Number); }
+  function date(iso) { var p = parts(iso); return p[2] + " " + MONTHS[p[1] - 1] + " " + p[0]; }
+  function dayNo(iso) { var p = parts(iso); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; }
+  var daysLeft = dayNo(INVOICE.due) - dayNo(TODAY);
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---- Totals, rule and list ----
+  function totals() {
+    var t = { in: 0, out: 0, pending: 0 };
+    state.txns.forEach(function (x) {
+      if (x.status === "failed") return;
+      if (x.amount > 0) t.in += x.amount; else t.out -= x.amount;
+      if (x.status === "pending") t.pending += Math.abs(x.amount);
+    });
+    return { in: round2(t.in), out: round2(t.out), pending: round2(t.pending) };
+  }
+
+  function renderRule(t) {
+    var rule = $("rule"), up = {}, down = {}, start = dayNo(RULE_START), max = 1, i;
+    rule.textContent = "";
+    function add(map, iso, amount, open) {
+      var d = dayNo(iso) - start;
+      if (d < 0 || d >= RULE_DAYS) return;
+      (map[d] = map[d] || []).push({ amount: amount, open: open });
+      max = Math.max(max, map[d].reduce(function (s, b) { return s + b.amount; }, 0));
+    }
+    state.txns.forEach(function (x) {
+      if (x.status === "failed") return;
+      add(x.amount > 0 ? up : down, x.date, Math.abs(x.amount), x.status === "pending");
+    });
+    if (!state.invoicePaid) add(down, INVOICE.due, INVOICE.amount, true);
+
+    function stack(cls, bars, col) {
+      var s = el("div", "stack " + cls);
+      s.style.gridColumn = col;
+      bars.forEach(function (b) {
+        var bar = el("div", "bar" + (b.open ? " open" : ""));
+        bar.style.height = Math.max(5, Math.round(b.amount / max * BAR_AREA)) + "px";
+        s.appendChild(bar);
+      });
+      rule.appendChild(s);
+    }
+    for (i = 0; i < RULE_DAYS; i++) {
+      var d = new Date((start + i) * 86400000), first = d.getUTCDate() === 1, today = start + i === dayNo(TODAY);
+      var cell = el("div", "day" + (first ? " joint" : "") + (today ? " today" : ""));
+      cell.style.gridColumn = i + 1;
+      cell.appendChild(el("span", null, d.getUTCDate()));
+      if (i === 0 || first) cell.appendChild(el("div", "month", MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear()));
+      rule.appendChild(cell);
+      if (up[i]) stack("up", up[i], i + 1);
+      if (down[i]) stack("down", down[i], i + 1);
+      if (today) {
+        var tag = el("div", "today-tag", "Today");
+        tag.style.gridColumn = i + 1;
+        rule.appendChild(tag);
+      }
+    }
+    if (!state.invoicePaid) {
+      var due = el("div", "due-tag");
+      due.appendChild(el("div", null, INVOICE.payee));
+      due.appendChild(el("div", null, money(INVOICE.amount)));
+      due.appendChild(el("div", null, "due in " + daysLeft + " days"));
+      rule.appendChild(due);
+    }
+    rule.setAttribute("aria-label", "Money in and out by day from " + date(RULE_START) + " to " + date(INVOICE.due) +
+      ". In " + money(t.in) + ", out " + money(t.out) +
+      (state.invoicePaid ? "." : ". " + INVOICE.payee + " invoice for " + money(INVOICE.amount) + " due " + date(INVOICE.due) + ", in " + daysLeft + " days.") +
+      " Every transaction is in the list of latest transactions.");
+  }
+
+  // Pots as boards at one scale, with a mark every 1,000 pounds and a figure every 5,000.
+  function renderBoards() {
+    var boards = Array.prototype.slice.call(document.querySelectorAll(".board"));
+    var amounts = boards.map(function (b) { return Number(b.getAttribute("data-amount")); });
+    var longest = Math.max.apply(null, amounts);
+    boards.forEach(function (b, i) {
+      b.style.width = amounts[i] / longest * 100 + "%";
+      for (var v = 1000; v < amounts[i]; v += 1000) {
+        var left = v / amounts[i] * 100 + "%", long = v % 5000 === 0;
+        var mark = el("i", long ? "long" : "");
+        mark.style.left = left;
+        b.appendChild(mark);
+        if (long) {
+          var label = el("span", null, "£" + v.toLocaleString("en-GB"));
+          label.style.left = left;
+          b.appendChild(label);
+        }
+      }
+    });
+  }
+
+  function renderList() {
+    var list = $("list");
+    list.textContent = "";
+    $("tx-title").textContent = "Latest " + state.txns.length + " transactions";
+    state.txns.forEach(function (x) {
+      var failed = x.status === "failed";
+      var li = el("li", "row" + (failed ? " has-action" : ""));
+      var main = el("div");
+      var name = el("div", "name", x.name);
+      if (x.status !== "completed") name.appendChild(el("span", "badge " + x.status, failed ? "Failed" : "Pending"));
+      main.appendChild(name);
+      main.appendChild(el("div", "meta", x.type + ", " + date(x.date) + (failed ? ". Not counted in money out." : "")));
+      li.appendChild(main);
+      li.appendChild(el("div", "fig" + (failed ? " failed" : x.amount > 0 ? " in" : ""), (x.amount > 0 ? "+" : "-") + money(Math.abs(x.amount))));
+      if (failed) {
+        var b = el("button", "btn", "Pay by transfer");
+        b.type = "button";
+        b.setAttribute("aria-label", "Pay " + x.name + " by transfer");
+        b.addEventListener("click", function () {
+          drafts.other = { name: x.name, amount: Math.abs(x.amount).toFixed(2), ref: "" };
+          openPay("other");
+        });
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function render() {
+    var t = totals();
+    $("balance").textContent = money(state.balance);
+    $("money-in").textContent = money(t.in);
+    $("money-out").textContent = money(t.out);
+    $("pending-note").textContent = t.pending ? money(t.pending) + " pending" : "";
+    $("inv-due").textContent = state.invoicePaid
+      ? "Invoice paid " + date(TODAY)
+      : "Invoice due " + date(INVOICE.due);
+    document.querySelectorAll(".count").forEach(function (c) { c.textContent = state.txns.length; });
+    radio("travis").disabled = state.invoicePaid;
+    renderRule(t);
+    renderList();
+  }
+
+  // ---- Payment: details, review, sent. All in the same panel. ----
+  var panel = $("pay"), form = $("form"), nameIn = $("name"), amountIn = $("amount"), refIn = $("reference");
+  var wide = window.matchMedia("(min-width:1000px)");
+  var drafts, current, payment = null;
+
+  function emptyDrafts() {
+    return {
+      travis: { name: "", amount: money(INVOICE.amount).slice(1), ref: "Timber invoice" },
+      brightwater: { name: "", amount: "", ref: "" },
+      other: { name: "", amount: "", ref: "" }
+    };
+  }
+  function radio(v) { return form.querySelector('input[value="' + v + '"]'); }
+
+  function say(input, id, text, bad) {
+    $(id).textContent = text;
+    $(id).className = "msg" + (bad ? " bad" : "");
+    if (bad) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  }
+  function parseAmount() {
+    var raw = amountIn.value.replace(/[£,\s]/g, "");
+    return /^\d+(\.\d{1,2})?$/.test(raw) && Number(raw) > 0 ? round2(Number(raw)) : null;
+  }
+  function updateAfter() {
+    var a = parseAmount();
+    $("after").textContent = money(a !== null && a <= state.balance ? round2(state.balance - a) : state.balance);
+  }
+  function checkAmount() {
+    var a = parseAmount(), error = "";
+    if (a === null) error = "Enter pounds and pence, such as 250.00";
+    else if (a > state.balance) error = "Enter " + money(state.balance) + " or less";
+    say(amountIn, "amount-msg", error || (current === "travis" ? "Set by the invoice" : ""), !!error);
+    return !error;
+  }
+  function checkName() {
+    var ok = current !== "other" || nameIn.value.trim() !== "";
+    say(nameIn, "name-msg", ok ? "" : "Enter the name of the payee", !ok);
+    return ok;
+  }
+  function selectPayee(v) {
+    current = v;
+    radio(v).checked = true;
+    $("name-field").hidden = v !== "other";
+    nameIn.value = drafts[v].name;
+    amountIn.value = drafts[v].amount;
+    amountIn.readOnly = v === "travis";
+    refIn.value = drafts[v].ref;
+    say(nameIn, "name-msg", "", false);
+    say(amountIn, "amount-msg", v === "travis" ? "Set by the invoice" : "", false);
+    updateAfter();
+  }
+  function show(id) {
+    // Hold the panel height on wide screens so the pots below do not jump.
+    if (id === "form") panel.style.minHeight = "";
+    else if (wide.matches && !form.hidden) panel.style.minHeight = panel.offsetHeight + "px";
+    ["form", "review", "done"].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+  function openPay(v) {
+    payment = null;
+    show("form");
+    selectPayee(v);
+    panel.scrollIntoView({ block: "start" });
+    radio(v).focus({ preventScroll: true });
+  }
+  function defaultPayee() {
+    return current === "travis" && state.invoicePaid ? "brightwater" : current;
+  }
+
+  form.addEventListener("change", function (e) { if (e.target.name === "payee") selectPayee(e.target.value); });
+  form.addEventListener("input", function (e) {
+    if (e.target.name === "payee") return;
+    drafts[current] = { name: nameIn.value, amount: amountIn.value, ref: refIn.value };
+    if (e.target === amountIn) {
+      updateAfter();
+      if (amountIn.hasAttribute("aria-invalid")) checkAmount();
+    }
+    if (e.target === nameIn && nameIn.hasAttribute("aria-invalid")) checkName();
+  });
+  amountIn.addEventListener("blur", function () { if (amountIn.value.trim()) checkAmount(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nameOk = checkName(), amountOk = checkAmount();
+    if (!nameOk) { nameIn.focus(); return; }
+    if (!amountOk) { amountIn.focus(); return; }
+    payment = { key: current, name: current === "other" ? nameIn.value.trim() : NAMES[current], amount: parseAmount(), ref: refIn.value.trim() };
+    $("review-amount").textContent = money(payment.amount);
+    $("review-to").textContent = "To " + payment.name + (payment.ref ? ", reference " + payment.ref : "");
+    $("review-after").textContent = "Balance after payment " + money(round2(state.balance - payment.amount));
+    $("send").textContent = "Pay " + money(payment.amount);
+    show("review");
+    panel.scrollIntoView({ block: "nearest" });
+    $("review-title").focus({ preventScroll: true });
+  });
+
+  function backToForm() {
+    payment = null;
+    show("form");
+    (current === "travis" ? radio("travis") : amountIn).focus();
+  }
+  $("edit").addEventListener("click", backToForm);
+  $("review").addEventListener("keydown", function (e) { if (e.key === "Escape") backToForm(); });
+
+  $("send").addEventListener("click", function () {
+    if (!payment) return;
+    var p = payment;
+    payment = null;
+    state.balance = round2(state.balance - p.amount);
+    state.txns.unshift({ name: p.name, type: p.key === "travis" ? "Invoice payment" : "Faster Payment sent", date: TODAY, amount: -p.amount, status: "completed" });
+    if (p.key === "travis") state.invoicePaid = true;
+    drafts = emptyDrafts();
+    render();
+    $("done-amount").textContent = money(p.amount);
+    $("done-to").textContent = "To " + p.name + " on " + date(TODAY) + (p.ref ? ", reference " + p.ref : "");
+    $("done-balance").textContent = "Balance now " + money(state.balance);
+    show("done");
+    panel.scrollIntoView({ block: "nearest" });
+    $("done-title").focus({ preventScroll: true });
+  });
+  $("again").addEventListener("click", function () { openPay(defaultPayee()); });
+  $("paybar-btn").addEventListener("click", function () { openPay(defaultPayee()); });
+  $("nav-pay").addEventListener("click", function (e) { e.preventDefault(); openPay(defaultPayee()); });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      $("paybar").hidden = entries[entries.length - 1].isIntersecting;
+    }, { rootMargin: "0px 0px -96px 0px" }).observe(panel);
+  } else {
+    $("paybar").hidden = false;
+  }
+
+  // ---- CSV, built in the page ----
+  $("csv").addEventListener("click", function () {
+    function cell(s) {
+      s = String(s);
+      if (/^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheets reading a typed name as a formula
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    var rows = ["Date,Name,Type,Status,Amount GBP"].concat(state.txns.map(function (x) {
+      return [date(x.date), cell(x.name), cell(x.type), x.status, x.amount.toFixed(2)].join(",");
+    }));
+    var url = URL.createObjectURL(new Blob([rows.join("\r\n")], { type: "text/csv" }));
+    var a = el("a");
+    a.href = url;
+    a.download = "fenwick-joinery-transactions.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  drafts = emptyDrafts();
+  render();
+  renderBoards();
+  selectPayee("travis");
+})();
+</script>
+</body>
+</html>

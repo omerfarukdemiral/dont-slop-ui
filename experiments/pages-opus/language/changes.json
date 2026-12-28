@@ -1,10 +1,10 @@
 [
-  {"rule": 5, "change": "Removed the hero course links, teacher banner and flower tiles; the form moved up."},
-  {"rule": 24, "change": "Replaced green and pink backgrounds with white; green marks actions, red marks alerts."},
-  {"rule": 26, "change": "Left one filled button, on the form; the other reserve buttons are gone or links."},
-  {"rule": 17, "change": "Cut the text to three sizes: page heading, section heading and body."},
-  {"rule": 28, "change": "Removed the frame around the course options, leaving thin dividers between rows."},
-  {"rule": 4, "change": "Renamed \"How far down can you read?\" to \"Find your level\"."},
-  {"rule": 2, "change": "Deleted the comment beside each level sentence and kept one instruction above."},
-  {"rule": 7, "change": "Reserved a line for each error message so the form does not jump."}
+  {"rule": "U1", "change": "The reservation form moved from near the page bottom into the opening section."},
+  {"rule": 20, "change": "The tiled weekday signs now select the course, replacing a second course list."},
+  {"rule": "D5", "change": "The footer shows 22 Tib Street as a tiled street sign."},
+  {"rule": "D3", "change": "The reading test heading is now much larger than its Spanish sentences."},
+  {"rule": 28, "change": "The ruled table of course facts became three short lines beside the headline."},
+  {"rule": "U7", "change": "The £240 price and included book now sit directly above the reserve button."},
+  {"rule": 17, "change": "Text sizes were cut to three: display, heading and body."},
+  {"rule": "U5", "change": "The confirmation now has a button to go back and change details."}
 ]

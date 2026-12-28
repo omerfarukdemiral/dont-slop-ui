@@ -1,10 +1,10 @@
 [
-  {"rule": 24, "change": "Removed the dark green header and yellow row; green now only marks your bookings."},
-  {"rule": 26, "change": "Replaced the column of filled Book buttons with one outlined button style."},
-  {"rule": 5, "change": "Deleted the capacity bars, progress bar and class count line that repeated the text."},
-  {"rule": 28, "change": "Took the class list out of its card, leaving thin dividers between rows."},
-  {"rule": 17, "change": "Cut the many font sizes down to three: 24, 16 and 14 pixels."},
-  {"rule": 6, "change": "Only running, booked and waiting classes carry a badge; other classes have none."},
-  {"rule": 7, "change": "Fixed button widths and moved status beside the name, so booking never resizes rows."},
-  {"rule": 8, "change": "Your bookings rows now have a chevron and highlight across their full width."}
+  {"rule": "D6", "change": "On wide screens, a pine side panel holds the date, week and bookings beside the classes."},
+  {"rule": "D5", "change": "Each class is now a barbell: plates are people, bare sleeve is places left."},
+  {"rule": "D3", "change": "The weekday is now the one very large element, in heavy condensed type."},
+  {"rule": "D8", "change": "Booked classes are solid pine rows, so they stand out from the rest."},
+  {"rule": 26, "change": "The repeated solid green Book buttons are now a soft green tint."},
+  {"rule": "U2", "change": "On wide screens, the week is a list showing how many classes are open daily."},
+  {"rule": "U4", "change": "Booking results and Undo now appear in the class row, replacing the pop-up message."},
+  {"rule": 17, "change": "Nine close text sizes became three, plus one large size for the weekday."}
 ]

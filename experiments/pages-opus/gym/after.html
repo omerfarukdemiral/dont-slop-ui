@@ -1,4 +1,19 @@
 <!DOCTYPE html>
+<!--
+Purpose: a member finds a class that suits the day and books a place in it.
+
+Task: 1. read the day (today is already open)  2. press "Book class" in the row. Another day adds one press.
+Questions, in order: what is on and when, is there room, am I already in, what else have I booked.
+
+Kept from the old screen: pine and yellow, Avenir Next, one mark per place, the yellow row for the class under way.
+
+World: a loaded barbell, pine lifting platforms, chalk.
+Type: Avenir Next Condensed Heavy for day, times and class names. Avenir Next for everything else.
+Colour: chalk #eff5f1, ink #14211b, pine #12382b, yellow #ffd23f (only for "running now").
+Signature: each class is a barbell. One plate is one person, bare sleeve is the room left. Your plate is white.
+
+Rule 26: no filled button on purpose. Booking repeats in every row, so it has the soft tint.
+-->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -6,149 +21,188 @@
 <title>Book a class, Northside Strength</title>
 <link rel="icon" href="data:,">
 <style>
-/* Purpose: the member picks a day and books a class. */
 :root {
-  --ink: #17201b;
-  --muted: #55615a;
-  --line: #dde3df;
-  --fill: #f0f3f1;
-  --fill-hover: #e2e8e4;
-  --mine: #075735;      /* Green has one meaning: this is your booking. */
-  --mine-fill: #dff2e6;
+  --pine: #12382b;
+  --pine-up: #1f4c3c;
+  --pine-soft: #b9d3c6;
+  --green-dark: #075735;
+  --tint: #c9e6d5;
+  --tint-up: #b0d9c1;
+  --yellow: #ffd23f;
+  --ink: #14211b;
+  --muted: #4a5a52;
+  --line: #cbd8d0;
+  --chalk: #eff5f1;
   --gutter: 16px;
-  /* Three sizes: 24 heading, 16 body, 14 small. */
-  --heading: 24px;
-  --small: 14px;
+  --display: "Avenir Next Condensed", "Roboto Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", "Avenir Next", system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #c3ccc6 #fff; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 104px; }
 body {
-  background: #fff; color: var(--ink);
-  font: 400 16px/24px "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif;
-  padding-bottom: 104px;
+  background: var(--chalk); color: var(--ink);
+  font: 500 16px/1.4 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
 }
 ul { list-style: none; padding: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.wrap { max-width: 1120px; margin-inline: auto; padding-inline: var(--gutter); }
+:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+.pine :focus-visible, .row.booked :focus-visible { outline-color: #fff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; }
-.brand { font-weight: 700; }
-.bar a { color: inherit; padding-block: 12px; text-underline-offset: 4px; }
+/* Pine panel: day, week, bookings */
+.pine { background: var(--pine); color: #fff; padding-inline: var(--gutter); }
+.bar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
+.brand, h2, .date, .time, .num { font-family: var(--display); font-size: 22px; line-height: 1.2; font-weight: 700; }
+.bar a { color: #fff; font-weight: 600; padding-block: 11px; text-underline-offset: 4px; }
+h1 { margin-top: 8px; }
+h1 span { display: block; }
+.weekday { font-family: var(--display); font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.date { margin-top: 12px; }
+.summary { color: var(--pine-soft); margin-top: 4px; }
 
-h1 { font-size: var(--heading); line-height: 32px; font-weight: 700; }
-h2, h3 { font-size: inherit; font-weight: 700; }
-.small { font-size: var(--small); line-height: 20px; color: var(--muted); }
-
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 8px; }
-
-/* Day switcher */
-.days { position: sticky; top: 0; z-index: 2; background: #fff; padding-block: 16px 8px; }
+.days { position: sticky; top: 0; z-index: 2; padding-block: 16px; }
 .days ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .day {
-  width: 100%; height: 64px; padding: 0; border: 0; border-radius: 8px; background: var(--fill);
+  width: 100%; min-height: 64px; padding: 4px 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 6px;
 }
-.day .dow { font-size: var(--small); line-height: 20px; }
-.day .num { font-weight: 700; line-height: 20px; }
-.day .mark { width: 16px; height: 4px; margin-top: 4px; border-radius: 2px; }
-.day.has .mark { background: var(--mine); }
-.day:hover { background: var(--fill-hover); }
-.day[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.day.has[aria-pressed="true"] .mark { background: #7fd0a3; }
+.dow { font-size: 14px; line-height: 1.2; color: var(--pine-soft); }
+.mark { width: 12px; height: 12px; }
+.mark svg { display: block; width: 12px; height: 12px; }
+.count { display: none; color: var(--pine-soft); font-variant-numeric: tabular-nums; }
+.day:hover { background: var(--pine-up); }
+.day[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.day[aria-pressed="true"] :is(.dow, .count) { color: var(--muted); }
 
-/* Classes. Rows are not links, so they have no hover highlight: a stray tap
-   on a row must not book a class. The button is the only target. */
-.row {
-  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px;
-  padding-block: 16px; scroll-margin-top: 104px;
-}
-.row + .row { border-top: 1px solid var(--line); }
-.time { font-weight: 700; font-variant-numeric: tabular-nums; }
-.name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
-.badge {
-  font-size: var(--small); line-height: 20px; font-weight: 600; white-space: nowrap;
-  padding: 0 8px; border-radius: 4px; background: var(--fill-hover);
-}
-.badge.booked { background: var(--mine-fill); color: var(--mine); }
-.foot { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-.places { font-size: var(--small); line-height: 20px; }
-.full { font-weight: 700; }
-
-/* Every class can be booked, so no row gets a filled button: eight equal
-   actions, one outlined component. The width is fixed so labels can change. */
-.btn, .closed { flex: none; width: 152px; }
-.btn {
-  height: 44px; padding: 0; border: 1px solid #7d8a83; border-radius: 8px;
-  background: #fff; font-weight: 600; white-space: nowrap;
-}
-.btn:hover { background: var(--fill); border-color: var(--ink); }
-.closed { text-align: center; }
-
-/* Your bookings */
-.mybook { scroll-margin-top: 16px; }
+.mybook { padding-block: 32px calc(32px + env(safe-area-inset-bottom)); }
 .mybook:focus { outline: none; }
-.mybook ul { margin-top: 8px; }
-.mybook li + li { border-top: 1px solid var(--line); }
+.mybook ul { margin: 8px -12px 0; }
 .jump {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: calc(100% + 24px); margin-inline: -12px; padding: 12px;
-  text-align: left; background: none; border: 0;
+  width: 100%; padding: 12px; text-align: left; background: none; border: 0; border-radius: 6px;
 }
-.jump:hover { background: var(--fill); }
-.jump:focus-visible { outline-offset: -2px; }
-.jump .what, .jump .small { display: block; }
-.jump .what { font-weight: 600; }
-.jump svg { flex: none; color: var(--muted); }
-.empty { margin-top: 8px; color: var(--muted); }
+.jump:hover { background: var(--pine-up); }
+.jump span span { display: block; color: var(--pine-soft); font-variant-numeric: tabular-nums; }
+.jump strong { font-weight: 700; }
+.jump svg { flex: none; }
+.empty { margin-top: 8px; color: var(--pine-soft); }
 
-/* Confirmation. Fixed, so it never moves the list. */
-.toast {
-  position: fixed; z-index: 3; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-  max-width: 480px; min-height: 60px; margin-inline: auto; padding: 8px 8px 8px 16px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: var(--ink); color: #fff; border-radius: 8px;
+/* Schedule */
+.row {
+  position: relative; padding: 16px var(--gutter);
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) 128px; gap: 4px 10px; align-items: center;
 }
-.toast button {
-  height: 44px; padding: 0 12px; background: none; border: 0; border-radius: 4px;
-  font-weight: 700; text-decoration: underline; text-underline-offset: 4px;
-}
-.toast button:hover { background: #35423b; }
-.toast :focus-visible { outline-color: #fff; }
+.row + .row { border-top: 1px solid var(--line); }
+.time { font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); }
+.time + .sub { white-space: nowrap; }
+/* Phone: name on its own line, barbell beside the button, places and status below */
+.what { grid-column: 2 / -1; }
+.meter { display: contents; }
+.bell { grid-area: 2 / 1 / auto / 3; margin-top: 8px; }
+.act { grid-area: 2 / 3; margin-top: 8px; }
+.facts { grid-area: 3 / 1 / auto / -1; }
 
-@media (min-width: 700px) {
+/* The barbell: grip, collar, then one slot per place */
+.bell { display: flex; align-items: center; min-width: 0; height: 32px; --slot: 11px; --gap: 3px; --plate: var(--pine); --steel: #82978c; }
+.bell::before { content: ""; width: 12px; height: 4px; background: var(--steel); }
+.bell::after { content: ""; order: 1; width: 6px; height: 50%; margin-right: var(--gap); border-radius: 1px; background: var(--steel); }
+.bell i { order: 2; width: var(--slot); height: 9px; margin-right: var(--gap); background: var(--steel); }
+.bell .on { height: 100%; border-radius: 3px; background: var(--plate); }
+.bell .me { background: #fff; }
+.facts { display: flex; align-items: center; gap: 16px; height: 24px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.state { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.undo { min-width: 44px; height: 44px; margin-block: -10px; padding: 0 4px; background: none; border: 0; border-radius: 6px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.undo:hover { text-decoration-thickness: 2px; }
+
+.btn {
+  width: 100%; min-height: 44px; padding: 4px; border: 0; border-radius: 6px;
+  background: var(--tint); color: var(--green-dark); font-size: 14px; line-height: 1.2; font-weight: 700;
+}
+.btn:hover { background: var(--tint-up); }
+.btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--green-dark); }
+.btn.line:hover { background: var(--tint); }
+.booked .btn.line { color: #fff; box-shadow: inset 0 0 0 1.5px var(--pine-soft); }
+.booked .btn.line:hover { background: var(--pine-up); }
+.btn:active { transform: translateY(1px); }
+.closed { display: block; padding-block: 12px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; }
+
+.row.booked { background: var(--pine); color: #fff; }
+.booked .sub { color: var(--pine-soft); }
+.booked .bell { --plate: #7fa995; --steel: #5d8573; }
+.row.waiting { background: #dcece3; }
+.row.live { background: var(--yellow); }
+.live .sub { color: var(--ink); }
+.live .bell { --plate: var(--ink); --steel: #8a6d00; }
+.progress { position: absolute; inset: auto 0 0; height: 6px; background: #d9a900; }
+.progress b { display: block; height: 100%; background: var(--ink); }
+
+@media (min-width: 860px) {
   :root { --gutter: 32px; }
-  .days ul { gap: 8px; }
-  .row { grid-template-columns: 72px minmax(0, 1fr) 304px; gap: 16px; align-items: center; }
-  .foot { grid-column: 3; }
+  .row {
+    grid-template-columns: 72px minmax(0, 1fr) 320px 136px; gap: 20px;
+    min-height: clamp(100px, 12.5vh, 124px); padding-block: 12px;
+  }
+  .what, .act { grid-area: auto; }
+  .act, .bell { margin-top: 0; }
+  .meter { display: block; min-width: 0; }
+  .bell { height: 36px; --slot: 17px; }
+  .bell::before { width: 20px; }
+  .facts { margin-top: 4px; }
 }
-@media (min-width: 1080px) {
-  .layout { grid-template-columns: minmax(0, 1fr) 272px; gap: 64px; align-items: start; }
-  .mybook { position: sticky; top: 16px; padding-top: 4px; }
+/* Wide: the pine panel stands beside the day, and eight rows fill the window height */
+@media (min-width: 1280px) {
+  html { scroll-padding-top: 0; }
+  .shell { display: grid; grid-template-columns: 416px minmax(0, 1fr); grid-template-rows: auto auto 1fr; min-height: 100vh; }
+  .top, .days, .mybook { grid-column: 1; }
+  .top { padding-top: 16px; }
+  h1 { margin-top: 24px; }
+  main { grid-column: 2; grid-row: 1 / 4; }
   .bar a { display: none; }
+  .row { padding-inline: 24px; }
+  /* The week becomes a list, with room to say how many classes are open each day */
+  .days { position: static; padding-block: 24px 0; }
+  .days ul { grid-template-columns: minmax(0, 1fr); margin-inline: -12px; }
+  .day { min-height: 44px; padding: 4px 12px; flex-direction: row; justify-content: flex-start; }
+  .dow { width: 56px; text-align: left; font-size: 16px; }
+  .day .num { width: 32px; text-align: left; font-variant-numeric: tabular-nums; }
+  .mark, .mark svg { width: 16px; height: 16px; }
+  .count { display: block; margin-left: auto; }
+}
+@media (min-width: 1400px) {
+  .row { grid-template-columns: 72px minmax(0, 1fr) 400px 136px; }
+  .bell { height: 44px; --slot: 22px; --gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .day, .jump { transition: background-color .15s; }
+  .just .me { animation: load .2s ease-out; }
+  @keyframes load { from { transform: translateX(40px); opacity: 0; } }
 }
 </style>
 </head>
 <body>
+<div class="shell">
 
-<header class="wrap bar">
-  <p class="brand">Northside Strength</p>
-  <a href="#mybook" id="toBookings"></a>
+<header class="top pine">
+  <div class="bar">
+    <p class="brand">Northside Strength</p>
+    <a href="#mybook" id="toBookings">Your bookings</a>
+  </div>
+  <h1 id="title"><span class="weekday" id="weekday"></span> <span class="date" id="date"></span></h1>
+  <p class="summary" id="summary"></p>
 </header>
 
-<main class="wrap layout">
-  <div>
-    <h1 id="title"></h1>
-    <nav class="days" aria-label="Choose a day"><ul id="days"></ul></nav>
-    <ul id="list" aria-labelledby="title"></ul>
-  </div>
-  <section class="mybook" id="mybook" aria-labelledby="mybookTitle" tabindex="-1">
-    <h2 id="mybookTitle">Your bookings</h2>
-    <div id="bookings"></div>
-  </section>
-</main>
+<nav class="days pine" aria-label="Choose a day"><ul id="days"></ul></nav>
 
-<div role="status" id="status"></div>
+<main><ul id="list" aria-labelledby="title"></ul></main>
+
+<section class="mybook pine" id="mybook" aria-labelledby="mybookTitle" tabindex="-1">
+  <h2 id="mybookTitle">Your bookings</h2>
+  <div id="bookings"></div>
+</section>
+
+</div>
+<div class="sr" role="status" id="status"></div>
 
 <script>
 // Sample data. The clock is fixed so that one class is always under way.
@@ -210,122 +264,120 @@ const classes = Object.entries(RAW).flatMap(([date, rows]) =>
     ({ id: date + '-' + i, date, time, mins, name, coach, cap, taken, waiting, me })));
 
 let selected = TODAY;
-let toastTimer;
+let undone = null; // the last cancellation: { id, was }
 
 const $ = id => document.getElementById(id);
 const fmt = (date, opts) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...opts }).format(new Date(date + 'T00:00:00Z'));
-const longDate = d => fmt(d, { weekday: 'long' }) + ' ' + fmt(d, { day: 'numeric', month: 'long', year: 'numeric' });
-const shortDate = d => fmt(d, { weekday: 'short' }) + ' ' + fmt(d, { day: 'numeric', month: 'short' });
+const weekday = d => fmt(d, { weekday: 'long' });
+const dayDate = d => weekday(d) + ' ' + fmt(d, { day: 'numeric', month: 'long' });
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const ordinal = n => n + ({ one: 'st', two: 'nd', few: 'rd' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)] || 'th');
 
 const startMins = c => { const [h, m] = c.time.split(':').map(Number); return h * 60 + m; };
-const endTime = c => {
-  const t = startMins(c) + c.mins;
-  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-};
 const isLive = c => c.date === TODAY && startMins(c) <= NOW && NOW < startMins(c) + c.mins;
 const left = c => c.cap - c.taken - (c.me === 'booked' ? 1 : 0);
-const queuePlace = c => ordinal(c.waiting + 1) + ' on waiting list';
-const CHEVRON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+const icon = path => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${path}"/></svg>`;
+const TICK = icon('M2.5 8.5 6.5 12.5 13.5 4');
+const CHEVRON = icon('M6 3 11 8 6 13');
 
-function rowHTML(c) {
+function rowHTML(c, just) {
   const live = isLive(c), free = left(c);
+  let state = '', action;
 
-  // Badges mark exceptions only. A class open to book has none.
-  const badge = live ? '<span class="badge">Running now</span>'
-    : c.me === 'booked' ? '<span class="badge booked">Booked</span>'
-    : c.me === 'waiting' ? '<span class="badge">Waiting</span>' : '';
+  if (live) {
+    state = `Running now, ${startMins(c) + c.mins - NOW} min to go`;
+    action = '<span class="closed">Booking closed</span>';
+  } else {
+    let text, style = 'line';
+    if (c.me === 'booked') { state = TICK + "You're booked"; text = 'Cancel booking'; }
+    else if (c.me === 'waiting') { state = `You're ${ordinal(c.waiting + 1)} on the waiting list`; text = 'Leave waiting list'; }
+    else if (free > 0) { text = 'Book class'; style = ''; }
+    else text = 'Join waiting list';
+    if (!c.me && undone?.id === c.id) {
+      state = (undone.was === 'booked' ? 'Booking cancelled' : 'You left the list') +
+        `<button class="undo" data-undo="${c.id}">Undo</button>`;
+    }
+    action = `<button class="btn ${style}" data-act="${c.id}" aria-label="${text}: ${c.name}, ${c.time}">${text}</button>`;
+  }
 
-  const places = c.me === 'waiting' ? queuePlace(c)
-    : free > 0 ? `${free} ${free === 1 ? 'place' : 'places'} left`
-    : 'Full' + (c.waiting ? `, ${c.waiting} waiting` : '');
+  const queue = c.waiting + (c.me === 'waiting' ? 1 : 0);
+  const places = free > 0 ? plural(free, 'place left', 'places left') : 'Full' + (queue ? `, ${queue} waiting` : '');
+  const plates = Array.from({ length: c.cap }, (_, i) =>
+    i < c.taken ? '<i class="on"></i>' : i === c.taken && c.me === 'booked' ? '<i class="on me"></i>' : '<i></i>').join('');
 
-  const text = c.me === 'booked' ? 'Cancel booking'
-    : c.me === 'waiting' ? 'Leave list'
-    : free > 0 ? 'Book' : 'Join waiting list';
-  const action = live
-    ? `<p class="closed small">Closed, ends ${endTime(c)}</p>`
-    : `<button class="btn" data-act="${c.id}" aria-label="${text}: ${c.name}, ${c.time}">${text}</button>`;
-
-  return `<li class="row" id="c${c.id}">
-    <div><p class="time">${c.time}</p><p class="small">${c.mins} min</p></div>
-    <div><div class="name"><h3>${c.name}</h3>${badge}</div><p class="small">${c.coach}</p></div>
-    <div class="foot"><p class="places ${free > 0 ? '' : 'full'}">${places}</p>${action}</div>
+  return `<li class="row ${live ? 'live' : ''} ${c.me || ''} ${just ? 'just' : ''}" id="c${c.id}">
+    <div><p class="time">${c.time}</p><p class="sub">${c.mins} min</p></div>
+    <div class="what"><h2>${c.name}</h2><p class="sub">${c.coach}</p></div>
+    <div class="meter"><div class="bell" aria-hidden="true">${plates}</div>
+      <div class="facts"><span>${places}</span><span class="state">${state}</span></div></div>
+    <div class="act">${action}</div>
+    ${live ? `<div class="progress" aria-hidden="true"><b style="width:${(NOW - startMins(c)) / c.mins * 100}%"></b></div>` : ''}
   </li>`;
 }
 
-function render() {
-  $('title').textContent = longDate(selected);
-  $('list').innerHTML = classes.filter(c => c.date === selected).map(rowHTML).join('');
+function render(justId) {
+  const shown = classes.filter(c => c.date === selected);
+  const openOn = d => classes.filter(c => c.date === d && !isLive(c) && !c.me && left(c) > 0).length;
+  $('weekday').textContent = weekday(selected);
+  $('date').textContent = fmt(selected, { day: 'numeric', month: 'long', year: 'numeric' });
+  $('summary').textContent = `${plural(shown.length, 'class', 'classes')}, ${openOn(selected)} open to book`;
+  $('list').innerHTML = shown.map(c => rowHTML(c, c.id === justId)).join('');
 
   $('days').innerHTML = Object.keys(RAW).map(d => {
     const has = classes.some(c => c.date === d && c.me === 'booked');
-    const label = longDate(d) + (d === TODAY ? ', today' : '') + (has ? ', you have a booking' : '');
-    return `<li><button class="day ${has ? 'has' : ''}" data-day="${d}" aria-pressed="${d === selected}" aria-label="${label}">
-      <span class="dow">${d === TODAY ? 'Today' : fmt(d, { weekday: 'short' })}</span><span class="num">${+d.slice(8)}</span><span class="mark"></span></button></li>`;
+    const label = dayDate(d) + (d === TODAY ? ', today' : '') + `, ${openOn(d)} open` + (has ? ', you have a booking' : '');
+    return `<li><button class="day" data-day="${d}" aria-pressed="${d === selected}" aria-label="${label}">
+      <span class="dow">${d === TODAY ? 'Today' : fmt(d, { weekday: 'short' })}</span><span class="num">${+d.slice(8)}</span><span class="mark">${has ? TICK : ''}</span><span class="count">${openOn(d)} open</span></button></li>`;
   }).join('');
 
   const mine = classes.filter(c => c.me);
   $('toBookings').textContent = `Your bookings (${mine.length})`;
   $('bookings').innerHTML = mine.length
-    ? '<ul>' + mine.map(c => `<li><button class="jump" data-jump="${c.id}"><span><span class="what">${c.name}</span>
-        <span class="small">${shortDate(c.date)}, ${c.time}, ${c.mins} min</span>${c.me === 'waiting' ? `<span class="small">${queuePlace(c)}</span>` : ''}</span>${CHEVRON}</button></li>`).join('') + '</ul>'
-    : '<p class="empty">No bookings</p>';
+    ? '<ul>' + mine.map(c => `<li><button class="jump" data-jump="${c.id}"><span><strong>${c.name}</strong>
+        <span>${dayDate(c.date)}, ${c.time}, ${c.mins} min</span>${c.me === 'waiting' ? `<span>${ordinal(c.waiting + 1)} on the waiting list</span>` : ''}</span>${CHEVRON}</button></li>`).join('') + '</ul>'
+    : '<p class="empty">Nothing booked yet. Classes you book will show here.</p>';
 }
 
-function hideToast() { clearTimeout(toastTimer); $('status').innerHTML = ''; }
-function armToast() {
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('status').querySelector(':hover, :focus') ? armToast() : hideToast(), 7000);
-}
-function toast(message, undo) {
-  $('status').innerHTML = `<div class="toast"><span>${message}</span>${undo ? '<button>Undo</button>' : ''}</div>`;
-  if (undo) $('status').querySelector('button').onclick = undo;
-  armToast();
-}
-
+const find = id => classes.find(c => c.id === id);
 const focusAction = id => document.querySelector(`[data-act="${id}"]`)?.focus({ preventScroll: true });
+const say = text => { $('status').textContent = text; }; // the row shows the same result on screen
 
-function act(c) {
-  const before = c.me;
-  if (before) {
-    c.me = null;
-    render();
-    toast(before === 'booked' ? `${c.name} cancelled` : `Left the waiting list for ${c.name}`, () => {
-      c.me = before;
-      selected = c.date;
-      render();
-      focusAction(c.id);
-      toast(before === 'booked' ? `${c.name} booked again` : `Back on the waiting list for ${c.name}`);
-    });
-  } else {
-    c.me = left(c) > 0 ? 'booked' : 'waiting';
-    render();
-    toast(c.me === 'booked'
-      ? `Booked: ${c.name}, ${shortDate(c.date)}, ${c.time}`
-      : `${c.name}: ${queuePlace(c)}`);
-  }
+function setStatus(c, status) {
+  undone = status ? null : { id: c.id, was: c.me };
+  c.me = status;
+  render(status ? c.id : undefined);
   focusAction(c.id);
+  const what = `${c.name}, ${dayDate(c.date)}, ${c.time}`;
+  say(status === 'booked' ? `Booked: ${what}`
+    : status === 'waiting' ? `You're ${ordinal(c.waiting + 1)} on the waiting list: ${what}`
+    : `${undone.was === 'booked' ? 'Booking cancelled' : 'You left the waiting list'}: ${what}. Undo is in the same row.`);
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.act) act(classes.find(c => c.id === b.dataset.act));
-  if (b.dataset.day) {
-    selected = b.dataset.day;
+  const { act, undo, day, jump } = b.dataset;
+  if (act) {
+    const c = find(act);
+    setStatus(c, c.me ? null : left(c) > 0 ? 'booked' : 'waiting');
+  }
+  if (undo) setStatus(find(undo), undone.was);
+  if (day) {
+    selected = day;
+    undone = null;
     render();
-    document.querySelector(`[data-day="${selected}"]`).focus({ preventScroll: true });
+    document.querySelector(`[data-day="${day}"]`).focus({ preventScroll: true });
     // Start the new day at its first class if the list was scrolled.
-    const top = $('title').getBoundingClientRect().top + scrollY;
+    const top = document.querySelector('.top').offsetHeight;
     if (scrollY > top) scrollTo(0, top);
   }
-  if (b.dataset.jump) {
-    selected = classes.find(c => c.id === b.dataset.jump).date;
+  if (jump) {
+    selected = find(jump).date;
+    undone = null;
     render();
-    $('c' + b.dataset.jump).scrollIntoView({ block: 'nearest' });
-    focusAction(b.dataset.jump);
+    $('c' + jump).scrollIntoView({ block: 'nearest' });
+    focusAction(jump);
   }
 });
 

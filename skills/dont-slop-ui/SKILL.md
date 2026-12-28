@@ -1,22 +1,113 @@
 ---
 name: dont-slop-ui
-description: 30 rules and a pre-delivery checklist that keep an interface from looking AI-generated. Use it whenever you design, restyle or review a screen, dashboard, form, list, landing page or component. Also triggers on "slop", "looks like AI", "unslop", "clean up this UI", "simplify this screen", "dont-slop-ui".
+description: Identity, UX steps, design steps, 30 rules and a pre-delivery checklist that make an interface easy to use, give it its own look and keep it from looking AI-generated. Use it whenever you design, restyle or review a screen, dashboard, form, list, landing page or component. Also triggers on "slop", "looks like AI", "unslop", "clean up this UI", "improve the UX", "simplify this screen", "dont-slop-ui".
 ---
 
 # dont-slop-ui
 
-The rules come from the three-part video series "How to unslop your UI" by Gökhan Kurt (@gkurttech), ten rules per part.
+The skill has four parts. The identity steps (I1 to I3) decide whose screen it is. The UX steps (U1 to U8) decide how the screen works. The design steps (D1 to D8) decide what it looks like. The 30 rules remove what a model adds on autopilot. Use all of them. A screen that only follows the 30 rules ends up looking like a wireframe.
+
+The rules come from the three-part video series "How to unslop your UI" by Gökhan Kurt (@gkurttech), ten rules per part. The identity, UX and design steps are an addition by this project.
 
 The author's warning comes first. Do not apply the rules blindly. A screen should show the intent of the person who made it. The rules target interfaces that a model produced on autopilot and nobody checked. If you have a real reason to break one, break it and write the reason in a code comment. Good interfaces take several rounds of looking and fixing.
 
 ## How to use it
 
-1. Before writing the screen, answer in one sentence: "What will the user do here?" Anything that does not serve that sentence is a candidate for deletion.
-2. Write the screen.
-3. Take a screenshot at desktop and mobile widths. Go through the 30 rules in order and fix every violation.
-4. Leave rule 5 (critique, then delete more) for last and do a second round.
+1. Answer in one sentence: "What will the user do here?" Anything that does not serve that sentence is a candidate for deletion.
+2. Do I1 to I3. Without an identity, everyone who uses the same model gets the same screen.
+3. Do U1 and U2. Write the main task and its steps as a comment at the top of the file.
+4. Do D1 and add the direction to that comment. When you rework an existing screen, do D2 first.
+5. Build the screen with U3 to U8 and D3 to D8. Every control works.
+6. Take a screenshot at desktop and mobile widths. Walk through the main task click by click, once with the keyboard only. Then go through the 30 rules and fix every violation.
+7. Look at the screenshot again as a designer. If it looks like a wireframe, a settings page or a document, the direction was lost: go back to D3 to D6. Finish with rule 5.
 
-Deleting is for decoration and repetition. Facts, controls and warnings the user needs stay.
+Deleting is for decoration and repetition. Facts, controls and warnings the user needs stay. Whatever you delete leaves a hole: recompose the layout so that the space looks intended.
+
+## Identity steps
+
+### I1. Find the identity
+Look for `IDENTITY.md` in the project. If it is missing, look for the brand elsewhere: design tokens, the Tailwind or CSS theme, the logo, an existing site, a brand guide. What you find beats your own taste and beats D1.
+
+### I2. Ask when there is none
+Ask these six questions in one message, with a short example answer each. The person may skip any of them.
+1. Who is behind this, in one sentence, and who should feel at home here?
+2. Name three things you love the look of. Objects, places, covers, shops, not only websites.
+3. Which colours and typeface are already yours? A logo or a link is enough.
+4. How do you talk to customers? Paste two sentences you wrote yourself.
+5. What must it never look like?
+6. What should people still remember tomorrow?
+
+If nobody can answer, choose for them, and list your choices as assumptions at the end of your reply.
+
+### I3. Write it down and reuse it
+Save the answers as `IDENTITY.md`, one page, concrete enough that two people would build related screens from it:
+- Who: one sentence.
+- Colour: hex values with their jobs (ground, ink, brand, support, status).
+- Type: exact families and weights for display and text, and how large display gets.
+- Shape: corners, lines, grid, spacing, image treatment.
+- Signature: the one recurring element, and how it adapts to different data.
+- Voice: three traits and two sample sentences.
+- Never: three things this brand does not do.
+
+Every later screen starts from this file. The identity decides how things look and sound, the task decides the layout. Do not paste the logo colour on a standard template: the signature, the shapes and the voice must show too. If a brand colour fails text contrast, keep it for surfaces, use a darker tone for text and say so.
+
+## UX steps
+
+### U1. Start from the task
+Name the person, the moment and the main task: "A host at the door, guest in front of them, finds the booking and seats it." Count the steps the task takes now. Remove every step, field and decision that the task does not need.
+
+### U2. Answer the first question first
+Write down the questions the user arrives with, in order. The first view answers the first one without scrolling, and the main action sits next to the answer. Sort lists by what needs attention, not by database order.
+
+### U3. Do not ask what you know
+Use sensible defaults, prefill, remember. Ask for the fewest fields. Show the options when there are few of them (buttons or a short list, not a dropdown). Use the right input type, keyboard and autocomplete on phones.
+
+### U4. Show the result where it happened
+Every action gives feedback in place within a moment: the row changes, the button shows progress, the total updates. Say what happened and what comes next: "Viewing booked, Saturday 9 January, 10:00". No dead buttons, no toast as the only trace.
+
+### U5. Make mistakes cheap
+Offer undo for actions that can be undone. Ask for confirmation only when they cannot, and name the consequence. Validate a field when the user leaves it, keep what they typed, and write errors that say how to fix the problem.
+
+### U6. Design every state
+Empty, loading, error, full, sold out, late, done, one item, a hundred items, a very long name. An empty state says what belongs here and offers the first action. A disabled control says why.
+
+### U7. Show price, time and consequence before the click
+What it costs, when it happens, what is included, how to cancel. Put it next to the button, not in a footnote. Never use pressure tricks: fake countdowns, preselected extras, hidden fees.
+
+### U8. Usable by everyone, on every device
+Semantic elements, real labels, visible focus, logical tab order, Escape closes. Text contrast at least 4.5 to 1. Touch targets at least 44 px. Colour is never the only signal. On a phone the main action stays within thumb reach. A pinned bar never covers content.
+
+## Design steps
+
+### D1. Set a direction
+Write four lines before any code.
+- World: three concrete things from this subject's world (materials, places, objects, printed matter). A road freight desk has route boards, waybills and motorway signs. A Spanish evening class has tiled facades, a cafe table and a printed programme.
+- Type: one family with character for display, one quiet family for text, or one family used at two extremes. Name the exact font stack.
+- Colour: background, ink, brand colour and one supporting tone, as hex values taken from that world.
+- Signature: the one element people would remember (D5).
+
+Swap test: put a company from another sector on the page. If it still fits, the direction is too generic. Avoid the looks models fall back to: cream with a serif and terracotta, white with Inter and blue, near-black with one neon accent. Use one of them only if the subject asks for it.
+
+### D2. Keep what has character
+Before reworking a screen, list what gives it a face: its typeface, palette, shape language, a custom drawing that carries information. Keep those and sharpen them. If the old version is more memorable than yours, you deleted the wrong things.
+
+### D3. Make one thing big
+Each screen has one dominant element: the headline, the balance, the next departure, the total. Give it at least three times the body size on landing pages and at least twice on work screens. Tight line height and slightly negative letter spacing for large type. Everything else stays quiet, so the contrast is visible from two metres away.
+
+### D4. Use colour as a surface
+Do not end up with grey text on white and one coloured button. Tint the background and the neutrals toward the brand colour. Give the brand colour or the dark ink one large area: a header, a side panel, the summary, a full-width band. Keep status colours (red, amber, green) apart from the brand colour. Text contrast is at least 4.5 to 1.
+
+### D5. Build one signature element from real data
+Turn a fact of this screen into a form only this subject would have. A floor plan with round and square tables in their places. A day drawn as a time axis with classes as blocks. A route line with the truck at its position. Course dates as a printed calendar. It must inform, use only given facts, and replace a plain list or table column, not sit beside it as decoration.
+
+### D6. Compose the first view
+Use a real grid with unequal columns, and let elements span it. No empty half, no small island of content in the middle of a wide screen, no column that ends far above its neighbour. Landing pages get large, confident spacing between sections and a different layout for each section. Work screens are dense, use the full width and keep the main action in reach. On mobile, compose again; do not only stack.
+
+### D7. Give surfaces depth without decoration
+Separate areas with tone first, then space, then a hairline. One raised surface with a small soft shadow is fine for the thing the user acts on. Pick one radius idea (sharp, soft or round) and use it everywhere. Form fields are at least 44 px high and have a visible fill or border and a clear focus state.
+
+### D8. Finish the details
+Tabular figures for times, amounts and counts. Amounts right-aligned. Headlines balanced, no single word on the last line. Icons from one set at one stroke. Hover, focus, pressed and disabled states designed. Short transitions of 120 to 200 ms on state changes, and respect reduced motion. Selected and current states are unmistakable.
 
 ## Part 1
 
@@ -30,16 +121,16 @@ Remove the description under a label, the intro paragraph above a form and the "
 Never open a second modal from the first. Expand the flow in place or move it to its own page.
 
 ### 4. Write plainly
-"Files", not "Your files, finally free". "Upload file", not "Let's get started!". Headings and buttons say what the thing is.
+"Files", not "Your files, finally free". "Upload file", not "Let's get started!". Buttons and labels say what the thing is. A landing page headline may have a voice, as long as it says something concrete about this product and would be false for a competitor.
 
 ### 5. Critique, then delete more
-When the screen is done, ask of each element: "Would the user lose something without this?" Welcome lines, stat boxes and per-row notes usually go.
+When the screen is done, ask of each element: "Would the user lose something without this?" Welcome lines, stat boxes and per-row notes usually go. Short descriptions that help someone choose (what a treatment is, who a level is for) stay.
 
 ### 6. Badges are for exceptions
 Do not give every row a status badge. The normal state is plain text. Only the state that needs attention, such as "Delayed", gets a badge.
 
 ### 7. No layout shift
-Content must not jump when an image, data or a state loads. Reserve image space with an aspect ratio. Keep button width fixed when its text changes. Reserve room for error messages.
+Content must not jump when an image, data or a state loads. Reserve image space with an aspect ratio. Keep button width fixed when its text changes. Reserve room for error messages inside the normal gap between fields, so that the form does not look stretched.
 
 ### 8. Make the whole row clickable
 If only a small "View" link opens the item, turn the whole row into the link. Put a small chevron on the right, not a separate button.
@@ -53,7 +144,7 @@ A loading skeleton has the shape of the content that is coming, and it is the sa
 ## Part 2
 
 ### 11. No glow, no gradients
-No purple-pink gradient cards, glowing shadows or gradient buttons. Flat background, dark text, plain button.
+No purple-pink gradient cards, glowing shadows or gradient buttons. Flat colour. That does not mean white: a flat strong colour is welcome (D4).
 
 ### 12. Emoji are not icons
 Do not use emoji in place of icons. Pick from one single-colour set with one stroke width, such as Lucide. If an icon adds no meaning, leave it out.
@@ -71,7 +162,7 @@ No thick grey system scrollbar inside a card. Use a thin one close to the backgr
 "Send invite", "Create term", "Archive class" instead of "Submit", "OK", "Confirm".
 
 ### 17. Use fewer font sizes
-At most three sizes per screen: heading, body, small. Build hierarchy with weight and colour, not size.
+Work screens use at most three sizes: heading, body, small, plus one large size for the dominant element (D3). Landing pages use at most four: display, heading, body, small. Few sizes, far apart. Not many sizes close together.
 
 ### 18. No unusual characters
 No section signs, em dashes, curly quotes, arrows or other ornamental characters in interface text. If it is not on the keyboard, it does not go in the text. Currency signs and letters of the language are fine.
@@ -85,7 +176,7 @@ A control that does the same job is the same component everywhere. Look for an e
 ## Part 3
 
 ### 21. Do not draw photos
-Where a real photo belongs, do not put a gradient sunset or an SVG landscape. Without a real image there is no image area, or a flat placeholder.
+Where a real photo belongs, do not put a gradient sunset or an SVG landscape. Without a real image there is no image area, or a flat placeholder. Fill the space with type, colour or the signature element (D5), not with a line saying that something is missing. Maps, floor plans and diagrams that carry real information are not drawn photos.
 
 ### 22. No sparkle icon
 Remove the sparkle next to "Summarise" or "Improve". AI features carry their name like any other button.
@@ -94,19 +185,19 @@ Remove the sparkle next to "Summarise" or "Improve". AI features carry their nam
 Do not mix "4 Jan 2027", "01/05/27" and "Friday" in one table. Use one date formatter and one number formatter.
 
 ### 24. Colour only carries meaning
-No differently coloured icon box per row, no differently coloured tag per label. The accent colour has one meaning: error, warning or primary action.
+No differently coloured icon box per row, no differently coloured tag per label. Status colours have one meaning each. The brand colour may own surfaces, the primary action and the selected state.
 
 ### 25. Highlight the row on hover
 A clickable row gets a light background across its full width and a pointer cursor. A row that is not clickable gets no highlight.
 
 ### 26. One primary button
-One filled button per screen or section. The others are secondary.
+One filled button per screen or section. The others are secondary. When the main action repeats in every row, give it a soft brand tint: easy to spot, quieter than the filled button.
 
 ### 27. Delete AI words
 "Effortlessly", "seamless", "empower", "elevate", "game-changing", "cutting-edge". Write "Plan the week", not "Effortlessly plan your shifts".
 
 ### 28. Fewer borders
-No cards inside cards, no frame around every field, no box around every value. Group with space and headings. A thin divider between rows is enough.
+No cards inside cards, no frame around every field, no box around every value. Group with space and headings. A thin divider between rows is enough. Do not turn every group into a label and value table with lines; vary how facts are shown.
 
 ### 29. Same width on every page
 Content does not get narrower or wider between tabs and pages. One maximum width, one horizontal padding.
@@ -118,15 +209,40 @@ Labels, fields, buttons and headings start on the same left line. Use one spacin
 
 Look at the screenshot. Every answer should be yes.
 
+Identity:
+
+- `IDENTITY.md` exists or the assumptions are listed, and the screen follows it.
+- With the logo covered, someone who knows the brand would still recognise it.
+
+UX:
+
+- The main task works from start to finish with a mouse, a finger and the keyboard.
+- The first view answers the first question and holds the main action.
+- Every action gives visible feedback in place, and mistakes can be undone or fixed.
+- Empty, error, full and done states exist.
+- Price, time and consequence are visible before the click.
+
+Design:
+
+- The direction comment is there and the screenshot shows it.
+- The page would look wrong for a company from another sector.
+- One element dominates, and it is visible in a thumbnail.
+- The brand colour or the ink owns one large surface.
+- The signature element shows real information.
+- No empty half, no stretched gaps, no column that stops short.
+- A reworked screen kept the character of the old one and looks better beside it, not only emptier.
+
+Rules:
+
 - The screen has a one-sentence purpose and every element serves it.
 - No coloured stripe, gradient, glow, emoji icon, sparkle icon or drawn photo.
 - No eyebrow label and no ornamental characters.
 - Every badge marks an exception and every live dot is live.
 - No invented numbers. Dates and numbers use one format.
-- The accent colour appears only where it means something.
+- Status colours appear only where they mean something.
 - One filled button, and every button names its action.
-- Headings and copy are plain. No marketing tone, no AI words.
-- At most three font sizes.
+- Headings and copy are plain. No empty marketing, no AI words.
+- Three font sizes plus one large one, far apart.
 - No card in a card, no modal in a modal. Space does the grouping.
 - List rows are fully clickable and highlight on hover.
 - Skeletons match the content and nothing jumps after loading.

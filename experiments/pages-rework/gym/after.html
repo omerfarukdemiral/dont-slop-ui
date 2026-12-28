@@ -1,0 +1,538 @@
+<!doctype html>
+<!--
+  Purpose: a member picks a day and books a class.
+  Main task: a member, phone in hand, sees which classes still have places and books one.
+  Steps: 1. (optional) pick a day  2. press "Book class" in the row. The row confirms in place.
+
+  Direction
+  World: a loaded barbell, numbers printed on weight plates, black rubber gym floor.
+  Type: condensed heavy sans for day, times and plates ("Avenir Next Condensed", "Roboto Condensed",
+        "Arial Narrow"), system sans for text.
+  Colour: chalk grey #eceae6, rubber black #1b1d22, Northside orange #ff8a4c, steel #6b6f79.
+  Signature: the day as a barbell. Each class is a plate at its start time, sized by its length,
+        printed with the places left.
+  Order: running and bookable classes first, finished classes in a quiet group below them.
+  Kept from the old screen: black header, orange accent, warm neutrals, heavy wordmark.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a class, Northside Strength</title>
+<style>
+:root {
+  --ink: #1b1d22;
+  --ink-2: #30333b;
+  --ground: #eceae6;
+  --brand: #ff8a4c;
+  --brand-soft: #ffe2d2;
+  --brand-text: #8a2c05;
+  --steel: #6b6f79;
+  --chalk: #e9e6df;
+  --muted: #595d67;
+  --muted-dark: #bfc2ca;
+  --running: #8fb5ff;
+  --display: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", system-ui, sans-serif;
+  --small: 14px;
+  --body: 16px;
+  --heading: 20px;
+  --large: 64px;
+  --pad: 32px;
+  --row-pad: 24px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font: var(--body)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--ground); color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #1c4fa3; outline-offset: 2px; }
+.band :focus-visible { outline-color: #fff; }
+.wrap { max-width: 1296px; margin: 0 auto; padding: 0 var(--pad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Black band: who, which day, the barbell */
+.band { background: var(--ink); color: #fff; padding-bottom: 24px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 0; }
+.brand { font: 700 var(--heading)/1.2 var(--display); }
+.brand span { color: var(--brand); }
+h1 { font-size: var(--body); font-weight: 600; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.date { font: 800 var(--large)/1 var(--display); letter-spacing: -.02em; }
+.date span { display: block; white-space: nowrap; }
+
+.week { flex: 0 1 520px; min-width: 0; }
+.week-nav { display: flex; align-items: center; margin: 0 -12px 8px 0; } /* chevron lines up with the last day */
+.week-label { flex: 1; font-size: var(--small); color: var(--muted-dark); }
+.nav {
+  width: 44px; height: 44px; border-radius: 8px; background: transparent;
+  display: grid; place-items: center; transition: background .15s;
+}
+.nav:hover:not(:disabled) { background: var(--ink-2); }
+.nav:disabled { color: var(--steel); cursor: not-allowed; }
+.nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day {
+  height: 64px; padding: 6px 0 0; border-radius: 8px; background: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; transition: background .15s;
+}
+.day:hover { background: #42464f; }
+.day-wd { font-size: var(--small); line-height: 18px; color: var(--muted-dark); }
+.day-num { font: 700 var(--heading)/24px var(--display); }
+.day-mark { width: 16px; height: 4px; margin-top: 3px; border-radius: 2px; }
+.day.has-booking .day-mark { background: var(--brand); }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--ink); }
+.day[aria-pressed="true"] .day-wd { color: var(--ink); }
+.day.has-booking[aria-pressed="true"] .day-mark { background: var(--ink); }
+
+/* The barbell: 06:00 to 21:00 to scale on wide screens */
+.barbell { position: relative; height: 128px; margin-top: 28px; }
+.barbell::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 48px; height: 8px;
+  border-radius: 4px; background: var(--steel);
+}
+.barbell::after { /* end collars */
+  content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 32px; pointer-events: none;
+  border: solid var(--steel); border-width: 0 12px; border-radius: 4px;
+}
+.slot {
+  position: absolute; top: 0; left: calc(var(--s) * 1%); width: calc(var(--w) * 1%);
+  height: 128px; padding: 0; background: none; border-radius: 8px;
+  display: grid; grid-template-rows: 104px 24px; justify-items: start;
+}
+.plate {
+  position: relative; overflow: hidden; align-self: center;
+  width: calc(100% - 4px); height: 72px; border-radius: 8px;
+  display: grid; place-content: center; justify-items: center; gap: 4px;
+  background: var(--chalk); color: var(--ink);
+  font: 700 var(--heading)/1 var(--display); transition: background .15s;
+}
+.plate.is-long { height: 104px; }
+.plate b { position: relative; font-weight: inherit; }
+.plate small { font-size: var(--small); font-weight: 600; }
+.slot:hover .plate { background: #fff; }
+.plate.word { font-size: var(--small); }
+.slot .plate.booked { background: var(--brand); }
+.slot .plate.full { background: var(--ink); color: #fff; border: 2px solid var(--muted-dark); }
+.slot .plate.past { background: #3a3d45; color: var(--muted-dark); }
+.slot .plate.running { background: #c9dbff; }
+.elapsed { position: absolute; inset: 0 auto 0 0; background: var(--running); }
+.slot-time { font: 600 var(--small)/24px var(--display); color: #fff; }
+.caption { display: flex; justify-content: space-between; gap: 4px 24px; margin-top: 12px; font-size: var(--small); color: var(--muted-dark); }
+.caption strong { color: #fff; font-weight: 600; }
+
+/* Class list */
+main.wrap { padding-top: 24px; padding-bottom: 40px; }
+.classes { list-style: none; background: #fff; border-radius: 8px; overflow: hidden; }
+.done { margin-top: 32px; }
+.done h3 { padding: 0 var(--row-pad) 8px; font: 700 var(--heading)/1.2 var(--display); }
+.done .classes { background: none; }
+.done .class { min-height: 64px; }
+.done .class + .class { border-color: #d3d0c8; }
+.class {
+  display: grid; grid-template-columns: 112px minmax(0, 1.3fr) 88px minmax(0, 1fr) 168px;
+  gap: 24px; align-items: center; min-height: 72px; padding: 10px var(--row-pad);
+  scroll-margin: 16px; transition: background .15s;
+}
+.class + .class { border-top: 1px solid #e4e1db; }
+.class.is-target { background: #fff3ec; }
+.class:focus-visible { outline-offset: -3px; }
+.start { font: 700 var(--heading)/24px var(--display); }
+.end, .coach, .status { font-size: var(--small); line-height: 20px; color: var(--muted); }
+.name { font-weight: 650; line-height: 24px; overflow-wrap: anywhere; }
+.foot { display: contents; }
+.status b { display: block; font-size: var(--body); line-height: 24px; font-weight: 400; color: var(--ink); }
+.past .start, .past .name, .past .len { color: var(--muted); }
+.past .name { font-weight: 400; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  border-radius: 8px; font-size: var(--small); font-weight: 650;
+}
+.badge-booked { background: var(--brand); color: var(--ink); }
+.badge-full { background: var(--ink); color: #fff; }
+.badge-running { background: #dfe9ff; color: #1c4fa3; }
+.live { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.line { display: block; }
+
+.btn {
+  width: 168px; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  font-size: var(--body); font-weight: 650; white-space: nowrap; transition: background .15s;
+}
+.btn-book { background: var(--brand-soft); color: var(--brand-text); }
+.btn-book:hover { background: #ffd0b6; }
+.btn-book:active { background: var(--brand); color: var(--ink); }
+.btn-quiet { background: var(--ground); color: var(--ink); }
+.btn-quiet:hover { background: #dedbd5; }
+.btn-quiet:active { background: #cfccc5; }
+
+.clock { margin-top: 24px; padding: 0 var(--row-pad); font-size: var(--small); color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .live { animation: pulse 1.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@keyframes pulse { 50% { opacity: .3; } }
+
+/* Below 960 px plates share the width equally, so each one stays big enough to tap */
+@media (max-width: 959px) {
+  :root { --large: 40px; --pad: 16px; --row-pad: 16px; }
+  .barbell::after { display: none; }
+  .top { padding: 16px 0; }
+  .head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .week { flex: none; }
+  .barbell { display: flex; margin-top: 20px; }
+  .slot { position: relative; left: auto; width: auto; flex: 1 1 0; min-width: 0; justify-items: center; }
+  .class { grid-template-columns: 88px minmax(0, 1fr) 64px 150px 168px; gap: 16px; }
+}
+@media (max-width: 859px) {
+  .band { padding-bottom: 16px; }
+  .caption { flex-direction: column; }
+  main.wrap { padding-top: 16px; padding-bottom: 32px; }
+  .class {
+    grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 12px;
+    align-items: start; min-height: 0; padding: 12px 16px;
+  }
+  .len { font-size: var(--small); line-height: 24px; text-align: right; }
+  .foot { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; }
+  .status { min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .btn { width: 164px; flex: none; }
+  /* Finished classes have no button, so their places sit under the coach */
+  .past { row-gap: 0; }
+  .past .time { grid-row: 1 / 3; }
+  .past .foot { grid-column: 2 / -1; }
+  .past .status { min-height: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Northside <span>Strength</span></div>
+      <h1>Book a class</h1>
+    </div>
+    <div class="head">
+      <h2 class="date" id="day-title"></h2>
+      <section class="week" aria-label="Choose a day">
+        <div class="week-nav">
+          <div class="week-label" id="week-label" aria-live="polite"></div>
+          <button type="button" class="nav" id="prev-week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="nav" id="next-week" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="days" id="days"></div>
+      </section>
+    </div>
+    <div class="barbell" id="barbell" role="group" aria-label="Classes by start time"></div>
+    <div class="caption">
+      <p id="day-count"></p>
+      <p><strong id="day-mine"></strong></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="classes" id="classes" aria-labelledby="day-title"></ul>
+  <section class="done" id="done" aria-labelledby="done-title">
+    <h3 id="done-title">Finished</h3>
+    <ul class="classes" id="done-classes" aria-labelledby="done-title"></ul>
+  </section>
+  <p class="clock">Demo clock: <span id="clock-text"></span></p>
+</main>
+
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Pinned demo clock so the "running now" state is visible on the sample date.
+  var NOW = { date: '2027-01-05', time: '09:40' };
+  var BASE = '2027-01-05'; // first day of the picker (a Tuesday)
+  var AXIS_START = 6 * 60, AXIS_END = 21 * 60; // barbell range on wide screens
+
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                'August', 'September', 'October', 'November', 'December'];
+
+  var COACHES = ['Maya Reyes', 'Jordan Kim', 'Sam Okafor', 'Priya Nair',
+                 'Tom Hale', 'Lena Brandt', 'Marco Silva', 'Ava Thompson'];
+
+  // Tuesday 5 January 2027: the sample schedule.
+  var TUESDAY = [
+    { start: '06:30', len: 60, name: 'Dawn Strength',        coach: 'Maya Reyes',   left: 4 },
+    { start: '07:30', len: 45, name: 'HIIT Circuit',         coach: 'Jordan Kim',   left: 6 },
+    { start: '09:00', len: 60, name: 'Power Lifting Basics', coach: 'Sam Okafor',   left: 3 },
+    { start: '10:15', len: 45, name: 'Mobility & Recovery',  coach: 'Priya Nair',   left: 9 },
+    { start: '12:00', len: 45, name: 'Lunch Kettlebells',    coach: 'Tom Hale',     left: 2 },
+    { start: '17:30', len: 45, name: 'Spin Intervals',       coach: 'Lena Brandt',  left: 0, waitlist: 3 },
+    { start: '18:15', len: 60, name: 'Boxing Fundamentals',  coach: 'Marco Silva',  left: 5 },
+    { start: '19:30', len: 60, name: 'Full Body Strength',   coach: 'Ava Thompson', left: 3, booked: true }
+  ];
+
+  // Template for the other days (generated).
+  var TEMPLATE = [
+    { start: '07:00', len: 45, name: 'HIIT Circuit',         coach: 1 },
+    { start: '09:30', len: 60, name: 'Full Body Strength',   coach: 7 },
+    { start: '12:15', len: 45, name: 'Mobility & Recovery',  coach: 3 },
+    { start: '17:30', len: 45, name: 'Spin Intervals',       coach: 5, full: true },
+    { start: '18:15', len: 60, name: 'Boxing Fundamentals',  coach: 6 },
+    { start: '19:30', len: 45, name: 'Power Lifting Basics', coach: 2 }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- dates and text (UTC, so no timezone drift) ----------
+  function parseKey(key) {
+    var p = key.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  }
+  function addDays(key, n) {
+    var d = parseKey(key);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function weekday(key) { return WEEKDAYS[parseKey(key).getUTCDay()]; }
+  function dayMonth(key) {
+    var d = parseKey(key);
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+  }
+  function fullDate(key) { return dayMonth(key) + ' ' + parseKey(key).getUTCFullYear(); }
+  function longDate(key) { return weekday(key) + ' ' + fullDate(key); }
+  function mins(hhmm) {
+    var p = hhmm.split(':').map(Number);
+    return p[0] * 60 + p[1];
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function addMins(hhmm, m) {
+    var t = mins(hhmm) + m;
+    return pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+  }
+  function placesText(n) { return n === 0 ? 'No places left' : n === 1 ? '1 place left' : n + ' places left'; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  // ---------- data ----------
+  var days = {}; // key -> array of class objects (changed by booking actions)
+
+  function makeClass(c) {
+    return {
+      start: c.start, end: addMins(c.start, c.len), len: c.len, name: c.name, coach: c.coach,
+      left: c.left,
+      waitlist: c.waitlist || 0, // people already waiting (not counting you)
+      onWaitlist: false,
+      booked: !!c.booked,
+      note: ''                   // result of the last action, shown in the row
+    };
+  }
+  function getDay(key) {
+    if (!days[key]) {
+      var dom = parseKey(key).getUTCDate();
+      days[key] = key === BASE ? TUESDAY.map(makeClass) : TEMPLATE.map(function (t, i) {
+        return makeClass({
+          start: t.start, len: t.len, name: t.name, coach: COACHES[t.coach],
+          left: t.full ? 0 : 1 + ((dom * 7 + i * 4) % 9),
+          waitlist: t.full ? 2 : 0
+        });
+      });
+    }
+    return days[key];
+  }
+  function clearNotes() {
+    Object.keys(days).forEach(function (k) {
+      days[k].forEach(function (c) { c.note = ''; });
+    });
+  }
+  function statusOf(c, key) {
+    if (key < NOW.date || (key === NOW.date && c.end <= NOW.time)) return 'past';
+    if (key === NOW.date && c.start <= NOW.time) return 'running';
+    if (c.booked) return 'booked';
+    return c.left > 0 ? 'open' : 'full';
+  }
+
+  // ---------- state ----------
+  var state = { offset: 0, selected: BASE, target: -1 };
+
+  // ---------- rendering ----------
+  function plateHtml(c, idx, key) {
+    var st = statusOf(c, key);
+    var word = { past: 'Done', running: 'Now', full: 'Full', booked: 'Yours' }[st];
+    var says = { past: 'finished', running: 'running now', full: 'full',
+                 booked: 'booked by you, ' + placesText(c.left) }[st] || placesText(c.left);
+    var span = AXIS_END - AXIS_START;
+    var elapsed = st === 'running'
+      ? '<span class="elapsed" style="width:' + Math.round((mins(NOW.time) - mins(c.start)) / c.len * 100) + '%"></span>' : '';
+    var label = esc(c.start + ' ' + c.name + ', ' + says);
+    return '<button type="button" class="slot" data-plate="' + idx + '" title="' + label + '" aria-label="' + label +
+      '. Go to class" style="--s:' + ((mins(c.start) - AXIS_START) / span * 100).toFixed(3) +
+      ';--w:' + (c.len / span * 100).toFixed(3) + '">' +
+      '<span class="plate ' + st + (c.len >= 60 ? ' is-long' : '') + (word ? ' word' : '') + '">' +
+      elapsed + (word ? '<b>' + word + '</b>' : '<b>' + c.left + '</b><small>left</small>') + '</span>' +
+      '<span class="slot-time">' + c.start + '</span></button>';
+  }
+
+  function button(action, idx, text, kind, c) {
+    return '<button type="button" class="btn ' + kind + '" data-action="' + action + '" data-idx="' + idx +
+      '" aria-label="' + esc(text + ': ' + c.name + ', ' + c.start + ' with ' + c.coach) + '">' + text + '</button>';
+  }
+
+  function rowHtml(c, idx, key) {
+    var st = statusOf(c, key);
+    var first, second = '', action = '';
+
+    if (st === 'past') {
+      first = c.left + (c.left === 1 ? ' place was left' : ' places were left');
+    } else if (st === 'running') {
+      first = '<span class="badge badge-running"><span class="live" aria-hidden="true"></span>Running now</span>';
+      second = placesText(c.left) + ', booking closed';
+    } else if (st === 'booked') {
+      first = '<span class="badge badge-booked">Booked by you</span>';
+      second = placesText(c.left);
+      action = button('cancel', idx, 'Cancel booking', 'btn-quiet', c);
+    } else if (st === 'open') {
+      first = '<b>' + placesText(c.left) + '</b>';
+      second = c.note;
+      action = button('book', idx, c.note ? 'Book again' : 'Book class', 'btn-book', c);
+    } else {
+      first = '<span class="badge badge-full">Full</span>';
+      second = c.onWaitlist ? 'You are number ' + (c.waitlist + 1)
+        : (c.note ? c.note + ', ' : '') + c.waitlist + ' waiting';
+      action = c.onWaitlist
+        ? button('unwait', idx, 'Leave waiting list', 'btn-quiet', c)
+        : button('wait', idx, 'Join waiting list', 'btn-quiet', c);
+    }
+
+    return '<li class="class ' + st + (idx === state.target ? ' is-target' : '') + '" id="class-' + idx + '" tabindex="-1">' +
+      '<div class="time"><div class="start">' + c.start + '</div><div class="end">to ' + c.end + '</div></div>' +
+      '<div class="main"><div class="name">' + esc(c.name) + '</div><div class="coach">Coach ' + esc(c.coach) + '</div></div>' +
+      '<div class="len">' + c.len + ' min</div>' +
+      '<div class="foot"><div class="status">' + first + (second ? '<span class="line">' + second + '</span>' : '') + '</div>' +
+      action + '</div></li>';
+  }
+
+  function render() {
+    var start = addDays(BASE, state.offset * 7);
+    var key = state.selected;
+    var classes = getDay(key);
+    var mine = classes.filter(function (c) { return c.booked; }).map(function (c) { return c.start + ' ' + c.name; });
+    var prev = $('prev-week');
+
+    $('week-label').textContent = (state.offset === 0 ? 'This week, ' : '') +
+      dayMonth(start) + ' to ' + fullDate(addDays(start, 6));
+    prev.disabled = state.offset === 0;
+    prev.setAttribute('aria-label', state.offset === 0 ? 'Previous week, unavailable: this is the current week' : 'Previous week');
+    prev.title = state.offset === 0 ? 'This is the current week' : '';
+
+    var html = '';
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(start, i);
+      var booked = getDay(k).some(function (c) { return c.booked; });
+      html += '<button type="button" class="day' + (booked ? ' has-booking' : '') + '" data-day="' + k +
+        '" aria-pressed="' + (k === key) + '" aria-label="' + longDate(k) + (booked ? ', you have a booking' : '') + '">' +
+        '<span class="day-wd">' + weekday(k).slice(0, 3) + '</span>' +
+        '<span class="day-num">' + parseKey(k).getUTCDate() + '</span>' +
+        '<span class="day-mark"></span></button>';
+    }
+    $('days').innerHTML = html;
+
+    $('day-title').innerHTML = '<span>' + weekday(key) + ' </span><span>' + fullDate(key) + '</span>';
+    $('barbell').innerHTML = classes.map(function (c, i) { return plateHtml(c, i, key); }).join('');
+    $('day-count').textContent = classes.length + ' classes';
+    $('day-mine').textContent = mine.length ? 'Booked by you: ' + mine.join(', ') : 'No bookings on this day';
+
+    var current = '', done = '';
+    classes.forEach(function (c, i) {
+      if (statusOf(c, key) === 'past') done += rowHtml(c, i, key);
+      else current += rowHtml(c, i, key);
+    });
+    $('classes').innerHTML = current;
+    $('classes').hidden = !current;
+    $('done-classes').innerHTML = done;
+    $('done').hidden = !done;
+  }
+
+  function say(msg) { $('live').textContent = msg; }
+
+  function selectDay(key) {
+    state.selected = key;
+    state.target = -1;
+    clearNotes();
+    render();
+    say(longDate(key) + ', ' + getDay(key).length + ' classes');
+  }
+
+  // ---------- events ----------
+  function moveWeek(step) {
+    if (state.offset + step < 0) return;
+    state.offset += step;
+    selectDay(addDays(BASE, state.offset * 7));
+    // The previous button switches off on the first week: keep the keyboard position nearby.
+    if (step < 0 && state.offset === 0) document.querySelector('.day').focus();
+  }
+  $('prev-week').addEventListener('click', function () { moveWeek(-1); });
+  $('next-week').addEventListener('click', function () { moveWeek(1); });
+
+  $('days').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-day]');
+    if (!b) return;
+    selectDay(b.getAttribute('data-day'));
+    document.querySelector('[data-day="' + state.selected + '"]').focus();
+  });
+
+  $('barbell').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-plate]');
+    if (!b) return;
+    state.target = Number(b.getAttribute('data-plate'));
+    document.querySelectorAll('.class').forEach(function (row) {
+      row.classList.toggle('is-target', row.id === 'class-' + state.target);
+    });
+    var row = $('class-' + state.target);
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (row.querySelector('.btn') || row).focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  });
+
+  $('classes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var idx = Number(b.getAttribute('data-idx'));
+    var action = b.getAttribute('data-action');
+    var c = getDay(state.selected)[idx];
+    var what = c.name + ', ' + longDate(state.selected) + ', ' + c.start;
+
+    clearNotes();
+    state.target = -1;
+    if (action === 'book' && c.left > 0 && !c.booked) {
+      c.booked = true; c.left--;
+      say('Booked: ' + what);
+    } else if (action === 'cancel' && c.booked) {
+      c.booked = false; c.left++;
+      c.note = 'Booking cancelled';
+      say('Booking cancelled: ' + what);
+    } else if (action === 'wait' && c.left === 0 && !c.onWaitlist) {
+      c.onWaitlist = true;
+      say('You are number ' + (c.waitlist + 1) + ' in line for ' + what);
+    } else if (action === 'unwait' && c.onWaitlist) {
+      c.onWaitlist = false;
+      c.note = 'You left';
+      say('You left the waiting list for ' + what);
+    }
+    render();
+    $('class-' + idx).querySelector('.btn').focus({ preventScroll: true });
+  });
+
+  $('clock-text').textContent = longDate(NOW.date) + ', ' + NOW.time;
+  render();
+})();
+</script>
+</body>
+</html>

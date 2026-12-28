@@ -1,152 +1,197 @@
 <!DOCTYPE html>
+<!--
+TASK (U1): A host at the door, guest in front of them, finds the booking and seats it,
+or adds a walk-in.
+STEPS (U2): 1 See who is late and who to seat next (late first, then upcoming).
+2 Seat a booking: a free table is taken at once, a taken one asks for a table.
+3 Mark a guest left, or no-show. 4 Add a walk-in, seated or on the waitlist.
+Every change has Undo.
+DIRECTION (D1):
+World: the ink-dark pass board of a kitchen, paper docket rows, a table plan drawn in seat pips.
+Rendering note: the band is the one large dark surface; no gradients, glows or drawn photos.
+Type: one system UI family, tabular figures for times and counts.
+Colour: paper #ebe8e0, ink #1b211d, brand band #1d2a23 (elm, dark green-black), status red #a3271c and green #24633f only.
+Signature (D5): the floor plan. Each table shows its seats as pips, filled by the party that holds it.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Olmo: tonight's bookings</title>
+<title>Olmo, tonight's bookings</title>
 <style>
 :root{
-  --bg:#f5f2ec; --panel:#ffffff; --ink:#1c1a17; --muted:#5d5850; --line:#dfd8cb; --edge:#cfc6b5;
-  --accent:#7d3519; --accent-hover:#672a13;
-  --late:#a4261a; --late-bg:#fcebe8;
-  --seated:#1d6a48; --seated-bg:#e4f2eb;
-  --focus:#f2a13b;
+  --paper:#ebe8e0; --card:#faf9f5; --ink:#1b211d; --muted:#5a6159; --line:#d3cfc3; --edge:#8f897c;
+  --band:#1d2a23; --band-ink:#f3f1ea; --band-muted:#c3ccc5;
+  --tint:#dce5de;
+  --late:#a3271c; --late-bg:#f7e4df;
+  --seated:#24633f; --seated-bg:#dcecdf;
+  --booked:#e4e1d6;
+  --focus:#c77700;
+  --r:12px;
+  --t-large:40px; --t-head:20px; --t-body:16px; --t-small:14px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+body{background:var(--paper);color:var(--ink);font:var(--t-body)/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-width:0}
 button,input{font:inherit;color:inherit}
-.app{max-width:1440px;margin:0 auto;padding:24px 24px 40px}
-@media (max-width:600px){.app{padding:16px 16px 32px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* header */
-.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.brand{min-width:0}
-.brand h1{margin:0;font-size:20px;letter-spacing:.04em;font-weight:700}
-.brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.clock{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+/* band: the one large dark surface, holds the dominant number and the one filled button */
+.band{background:var(--band);color:var(--band-ink)}
+.band-in{max-width:1440px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}
+.brand h1{margin:0;font-size:var(--t-head);font-weight:700}
+.brand p{margin:2px 0 0;font-size:var(--t-small);color:var(--band-muted)}
+.clock{color:var(--band-ink);font-weight:700;font-variant-numeric:tabular-nums}
+.free{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.free b{font-size:var(--t-large);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.free span{font-size:var(--t-body)}
+.tally{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:var(--t-small);color:var(--band-muted);flex:1 1 360px;justify-content:center}
+.tally b{color:var(--band-ink);font-variant-numeric:tabular-nums}
+.tally .alert b{color:#ffb4a8}
 
-/* buttons: one filled button per section, the rest outlined or ghost */
-.btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
-.btn:hover{border-color:#8f8778}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-hover)}
-.btn.ghost{background:transparent;color:var(--muted)}
+/* buttons: one filled button per screen, row actions use the soft tint */
+.btn{min-height:48px;padding:0 18px;border-radius:var(--r);border:1px solid var(--edge);background:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background-color 150ms,border-color 150ms}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--band-ink);border-color:var(--band-ink);color:var(--band)}
+.btn.primary:hover{background:#fff;border-color:#fff}
+.btn.tint{background:var(--tint);border-color:var(--tint);color:var(--band)}
+.btn.tint:hover{background:#cdd9d0;border-color:#cdd9d0}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);border-color:transparent;text-decoration:underline}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-/* layout */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;margin-top:24px;align-items:start}
-@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:961px){.layout>aside{position:sticky;top:24px}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
-.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:16px}
-.panel-h h2{margin:0;font-size:20px}
-.muted{color:var(--muted);font-size:14px}
+/* layout: list and floor, one width, one left line */
+.layout{max-width:1440px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:stretch}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}}
+.list{background:var(--card);border-radius:var(--r);padding:12px 24px 20px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:12px 0 12px}
+.panel-h h2{margin:0;font-size:var(--t-head)}
+.muted{color:var(--muted);font-size:var(--t-small)}
 
-/* booking list: plain rows separated by a divider, no boxes inside the panel */
+/* booking rows: no boxes, hairline dividers */
 .group+.group{margin-top:24px}
-.group h3{margin:0;font-size:16px;font-weight:700}
+.group h3{margin:0 0 4px;font-size:var(--t-head);display:flex;align-items:center;gap:8px}
+.count{color:var(--muted);font-size:var(--t-small);font-weight:700;font-variant-numeric:tabular-nums}
 .group.late h3{color:var(--late)}
-.bk{display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-template-areas:"time main act";gap:8px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.group.late .count{color:var(--late)}
+.bk{display:grid;grid-template-columns:112px minmax(0,1fr) auto;grid-template-areas:"time main act";gap:4px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+.bk:first-of-type{border-top:0}
+.bk.k-late{background:var(--late-bg);margin:0 -12px;padding:16px 12px;border-top:0;border-radius:var(--r)}
 .time{grid-area:time}
-.time b{display:block;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.time span{display:block;margin-top:4px;font-size:14px;color:var(--muted);white-space:nowrap}
-.k-late .time b,.k-late .time span{color:var(--late)}
-.k-late .time span{font-weight:700}
+.time b{display:block;font-size:var(--t-large);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.time span{display:block;margin-top:6px;font-size:var(--t-small);color:var(--muted)}
+.k-late .time b{color:var(--late)}
+.k-late .time span{color:var(--late);font-weight:700}
 .k-seated .time span{color:var(--seated);font-weight:600}
 .main{grid-area:main;min-width:0}
-.name{font-size:20px;font-weight:700;overflow-wrap:anywhere}
-.meta{color:var(--muted);margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
-.c-allergy{color:var(--late);border-color:var(--late)}
-.note{margin:8px 0 0;overflow-wrap:anywhere}
+.name{font-size:var(--t-head);font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}
+.meta{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:var(--t-small);font-weight:600;border-radius:999px;padding:2px 10px;border:1px solid var(--edge);background:#fff;white-space:nowrap}
+.c-allergy{color:var(--late);border-color:var(--late);font-weight:700}
+.note{margin:8px 0 0;overflow-wrap:anywhere;text-wrap:pretty}
 .act{grid-area:act;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.act .btn{min-width:112px;white-space:normal;padding:0 12px;text-align:center}
-.empty{color:var(--muted);padding:24px 0;text-align:center}
+.empty{color:var(--muted);padding:24px 0}
 @media (max-width:600px){
-  .bk{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"time main" "act act"}
-  .act{justify-content:stretch}
-  .act .btn{flex:1 1 0;min-width:0}
+  .band-in{padding:16px}
+  .band-in .btn{flex:1 1 100%}
+  .tally{justify-content:flex-start;flex:1 1 100%}
+  .list{padding:8px 16px 16px}
+  .bk{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"time act" "main main"}
+  .bk.k-late{margin:0 -8px;padding:16px 8px}
+  .act .btn{flex:1 1 0}
+  .time b{font-size:var(--t-large)}
 }
 
-/* floor: two columns so names and times wrap instead of being cut off; free tables are flat */
-.floor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tbl{border:1px solid transparent;border-radius:12px;padding:8px 12px;min-height:72px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
-.tbl.occ{background:var(--seated-bg)}
-.tbl.late{background:var(--late-bg)}
-.tbl.res{background:#fff;border:1px dashed var(--muted)}
-.tno{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14px}
-.tno span{font-weight:500;color:var(--muted)}
-.tname{font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.tsub{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+/* floor plan: tables as tiles, seats as pips */
+/* the floor column stretches to the height of the list, so the two columns end together */
+.floorwrap{display:flex;flex-direction:column;min-width:0}
+.floor{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(128px,1fr));gap:8px}
+.tbl{border-radius:var(--r);padding:12px;border:1px dashed var(--edge);display:flex;flex-direction:column;gap:2px;min-width:0}
+.tbl.res{background:var(--booked);border:1px solid var(--booked)}
+.tbl.occ{background:var(--seated-bg);border:1px solid var(--seated)}
+.tbl.late{background:var(--late-bg);border:1px solid var(--late)}
+.tno{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:var(--t-small);font-weight:700}
+.tno span{font-weight:500;color:var(--muted);white-space:nowrap}
+.tname{font-size:var(--t-body);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.4em;margin-top:6px}
 .tbl.free .tname{color:var(--muted);font-weight:500}
-.legend{margin:16px 0 0}
+.tsub{font-size:var(--t-small);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl.late .tsub{color:var(--late);font-weight:700}
+.tbl.occ .tsub{color:var(--seated);font-weight:600}
+.pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:6px}
+.pip{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.pip.on{background:var(--ink)}
+.legend{margin:12px 0 0;font-size:var(--t-small);color:var(--muted)}
+@media (max-width:960px){
+  .floor{grid-template-rows:none}
+  .tbl{min-height:112px}
+}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:4px 4px 4px 16px;display:none;align-items:center;gap:12px;max-width:calc(100vw - 32px);z-index:20}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--band);color:var(--band-ink);border-radius:var(--r);padding:6px 6px 6px 18px;display:none;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20}
 .toast.show{display:flex}
 .toast span{overflow-wrap:anywhere}
-.toast button{background:none;border:0;color:#fff;font-weight:700;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.toast button{background:none;border:0;color:var(--band-ink);font-weight:700;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .toast button:focus-visible{outline:3px solid var(--focus)}
 
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(20,17,13,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.scrim{position:fixed;inset:0;background:rgba(20,22,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .scrim.open{display:flex}
-.sheet{background:#fff;border-radius:16px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
-.sheet h2{margin:0 0 4px;font-size:20px}
-.sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.sheet{background:#fff;border-radius:var(--r);width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+.sheet h2{margin:0 0 12px;font-size:var(--t-head)}
+.sub{margin:0 0 12px;color:var(--muted)}
 .field{display:block;margin:16px 0}
-.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--muted)}
-.field input[type=text]{width:100%;min-height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 16px;background:#fff;font-size:16px}
+.lbl{display:block;font-size:var(--t-small);font-weight:600;margin-bottom:6px;color:var(--muted)}
+.field input[type=text]{width:100%;min-height:48px;border:1px solid var(--edge);border-radius:var(--r);padding:0 14px;background:#fff;font-size:var(--t-body)}
 .stepper{display:flex;align-items:center;gap:12px}
-.stepper .btn{width:56px;padding:0;font-size:20px}
-.stepper output{font-size:20px;font-weight:700;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
-.checks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:12px;cursor:pointer;font-weight:600}
+.stepper .btn{width:48px;padding:0;font-size:var(--t-head)}
+.stepper output{font-size:var(--t-large);line-height:1;font-weight:700;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:var(--r);cursor:pointer;font-weight:600}
 .check input{width:20px;height:20px;margin:0}
 .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.tpick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;border:1px solid var(--edge);border-radius:12px;padding:12px;cursor:pointer;min-height:56px}
+.tpick{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;border:1px solid var(--edge);border-radius:var(--r);padding:10px 12px;cursor:pointer;min-height:56px}
 .tpick input{width:20px;height:20px;margin:0}
-.tpick span{font-weight:700}
-.tpick .seats{font-weight:500;color:var(--muted);font-size:14px}
-.tpick small{width:100%;padding-left:28px;color:var(--muted);font-size:14px}
-.tpick:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.warn{color:var(--late);font-weight:600;margin:8px 0}
-.sheetActions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.tpick .tid{font-weight:700}
+.tpick .seatsN{font-weight:500;color:var(--muted);font-size:var(--t-small)}
+.tpick small{width:100%;padding-left:30px;color:var(--muted);font-size:var(--t-small)}
+.tpick:has(input:checked){border-color:var(--band);box-shadow:inset 0 0 0 1px var(--band);background:var(--tint)}
+.tpick:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.warn{color:var(--late);font-weight:600;margin:6px 0}
+.sheetActions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
 .sheetActions .btn{flex:1 1 140px}
-.sheetActions .btn.primary{min-width:176px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
+<header class="band">
+  <div class="band-in">
     <div class="brand">
-      <h1>OLMO</h1>
+      <h1>Olmo</h1>
       <p>Monday 28 December, service <span class="clock">19:20</span></p>
     </div>
+    <div class="free"><b id="freeNum">0</b><span id="seatsFree"></span></div>
+    <ul class="tally" id="tally"></ul>
     <button class="btn primary" type="button" data-act="walkin">Add walk-in</button>
-  </header>
+  </div>
+</header>
 
-  <main class="layout">
-    <section class="panel" aria-labelledby="listTitle">
-      <div class="panel-h">
-        <h2 id="listTitle">Bookings</h2>
-      </div>
-      <div id="list"></div>
-    </section>
+<main class="layout">
+  <section class="list" aria-labelledby="listTitle">
+    <h2 class="sr" id="listTitle">Bookings</h2>
+    <div id="list"></div>
+  </section>
 
-    <aside class="panel" aria-labelledby="floorTitle">
-      <div class="panel-h">
-        <h2 id="floorTitle">Floor</h2>
-        <span class="muted" id="seatsFree"></span>
-      </div>
-      <div class="floor" id="floor"></div>
-      <p class="muted legend">Green: seated. Red: late. Dashed: booked later.</p>
-    </aside>
-  </main>
-</div>
+  <aside class="floorwrap" aria-labelledby="floorTitle">
+    <div class="panel-h">
+      <h2 id="floorTitle">Floor</h2>
+      <span class="muted">48 seats, 12 tables</span>
+    </div>
+    <div class="floor" id="floor"></div>
+    <p class="legend">Dots are seats, filled when a guest sits there. Green is seated, red is late, tan is booked later, dashed is free.</p>
+  </aside>
+</main>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toastMsg"></span>
@@ -194,6 +239,7 @@ let bookings = [
 let nextId = 100;
 let undoStack = [];
 let sheet = null;
+let opener = null;
 let toastTimer = null;
 
 /* ---------- helpers ---------- */
@@ -228,11 +274,14 @@ function freeTables(party, exceptId){
 
 /* ---------- undo + toast ---------- */
 function mutate(msg, fn){
+  const hadFocus = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#list,#sheet'));
   undoStack.push(JSON.stringify(bookings));
   if(undoStack.length>30) undoStack.shift();
   fn();
   render();
   toast(msg);
+  // the row that had focus may have been removed: keep keyboard users on the toast's Undo
+  if(hadFocus && (!document.activeElement || document.activeElement===document.body)) $('#toast button').focus();
 }
 function undo(){
   if(!undoStack.length) return;
@@ -289,33 +338,44 @@ function addWalkin(){
 
 /* ---------- sheet ---------- */
 function openSheet(){
+  opener = document.activeElement;
   renderSheet();
   $('#scrim').classList.add('open');
   const f = $('#sheet input') || $('#sheet button');
   if(f) f.focus();
 }
 function closeSheet(){
+  const o = opener;
   sheet = null;
+  opener = null;
   $('#scrim').classList.remove('open');
+  if(o && o.isConnected && typeof o.focus === 'function') o.focus();
 }
 function tableRadios(opts, selId, exceptId){
   if(!opts.length) return `<p class="warn">No free table for this party right now.</p>`;
   return `<div class="tables" role="radiogroup" aria-label="Table">` + opts.map(t=>{
     const hold = holdFor(t.id, exceptId);
     const holdTxt = hold ? `Held ${esc(hold.time)} ${esc(hold.name)}` : 'Free now';
-    return `<label class="tpick"><input type="radio" name="tbl" value="${esc(t.id)}" data-tbl="${esc(t.id)}" ${t.id===selId?'checked':''}><span>${esc(t.id)}</span> <span class="seats">seats ${t.cap}</span><small>${holdTxt}</small></label>`;
+    return `<label class="tpick"><input type="radio" name="tbl" value="${esc(t.id)}" data-tbl="${esc(t.id)}" ${t.id===selId?'checked':''}><span class="tid">${esc(t.id)}</span> <span class="seatsN">seats ${t.cap}</span><small>${holdTxt}</small></label>`;
   }).join('') + `</div>`;
 }
 function renderSheet(){
   const s = sheet;
   if(!s) return;
+  // remember keyboard focus inside the sheet, because re-rendering removes it
+  const a = document.activeElement;
+  let keep = null;
+  if(a && $('#sheet') && $('#sheet').contains(a)){
+    if(a.dataset.act === 'party') keep = `[data-act="party"][data-d="${a.dataset.d}"]`;
+    else if(a.dataset.tbl) keep = `input[data-tbl="${a.dataset.tbl}"]`;
+  }
   let h = '';
   if(s.mode === 'seat'){
     const b = byId(s.id);
     const opts = freeTables(b.party, b.id);
     if(!opts.some(t=>t.id===s.table)) s.table = opts[0] ? opts[0].id : null;
     h += `<h2>Seat ${esc(b.name)}</h2>
-          <p class="sub">Party of ${b.party}${b.table?`, booked ${esc(b.table)}, which is taken`:''}</p>
+          <p class="sub">Party of ${b.party}${b.table?`, booked ${esc(b.table)}, which is taken`:''}. Choose a free table.</p>
           ${tableRadios(opts, s.table, b.id)}
           <div class="sheetActions">
             <button class="btn" type="button" data-act="closeSheet">Cancel</button>
@@ -334,7 +394,7 @@ function renderSheet(){
               <button class="btn" type="button" data-act="party" data-d="1" aria-label="One more guest">+</button>
             </div>
           </div>
-          <div class="field"><span class="lbl">Notes</span>
+          <div class="field"><span class="lbl">Needs</span>
             <div class="checks">${Object.entries(TAGS).map(([k,l])=>`<label class="check"><input type="checkbox" data-tag="${k}" ${s.tags.includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
             <input id="wkNote" type="text" value="${esc(s.note)}" placeholder="Other notes (optional)" autocomplete="off">
           </div>
@@ -345,17 +405,28 @@ function renderSheet(){
           </div>`;
   }
   $('#sheetBody').innerHTML = h;
+  if(keep){ const el = $('#sheetBody').querySelector(keep); if(el) el.focus(); }
 }
 
 /* ---------- render ---------- */
-function renderFloorCount(){
+function renderStats(){
+  const seated = bookings.filter(b=>kind(b)==='seated');
+  const guests = seated.reduce((n,b)=>n+b.party, 0);
   const used = TABLES.filter(t=>occupant(t.id)).reduce((n,t)=>n+t.cap, 0);
   const free = TOTAL_SEATS - used;
-  $('#seatsFree').textContent = `${free} of ${TOTAL_SEATS} seats free`;
+  const cnt = k => bookings.filter(b=>kind(b)===k).length;
+  const late = cnt('late');
+  const item = (v,l,cls='') => `<li class="${cls}"><b>${v}</b> ${l}</li>`;
+  $('#tally').innerHTML =
+    item(seated.length,'parties seated') +
+    item(guests,'guests in house') +
+    item(late,'late', late?'alert':'') +
+    item(cnt('upcoming'),'upcoming') +
+    item(cnt('waiting'),'walk-ins waiting');
+  $('#freeNum').textContent = free;
+  $('#seatsFree').textContent = `of ${TOTAL_SEATS} seats free`;
 }
 
-// Rows keep their own Seat and Mark left buttons. This breaks rule 8 on purpose:
-// a whole-row tap would seat a guest by accident at a busy door.
 function rowHTML(b){
   const k = kind(b);
   let timeSub = '';
@@ -364,16 +435,17 @@ function rowHTML(b){
   else if(k==='seated'){ timeSub = `Seated ${b.seatedAt || ''}`; }
   else if(k==='waiting'){ timeSub = 'Waiting'; }
 
-  const meta = k==='waiting' ? `Party of ${b.party}, no table yet` : `Party of ${b.party}, Table ${esc(b.table)}`;
+  const meta = k==='waiting' ? `Party of ${b.party}, no table yet` : `Party of ${b.party}, table ${esc(b.table)}`;
   const chips = b.tags.map(t=>`<span class="chip c-${t}">${TAGS[t]}</span>`);
   if(b.walkin) chips.unshift(`<span class="chip">Walk-in</span>`);
+  const who = `<span class="sr"> ${esc(b.name)}</span>`;
 
   let acts;
   if(k==='seated'){
-    acts = `<button class="btn" type="button" data-act="left" data-id="${b.id}">Mark left</button>`;
+    acts = `<button class="btn" type="button" data-act="left" data-id="${b.id}">Mark left${who}</button>`;
   } else {
-    acts = `<button class="btn" type="button" data-act="seat" data-id="${b.id}">Seat</button>` +
-           `<button class="btn ghost" type="button" data-act="noshow" data-id="${b.id}">${k==='waiting'?'Remove':'Mark no-show'}</button>`;
+    acts = `<button class="btn tint" type="button" data-act="seat" data-id="${b.id}">Seat${who}</button>` +
+           `<button class="btn ghost" type="button" data-act="noshow" data-id="${b.id}">${k==='waiting'?'Remove':'No-show'}${who}</button>`;
   }
 
   return `<article class="bk k-${k}">
@@ -401,29 +473,33 @@ function renderList(){
       .filter(b=>kind(b)===k)
       .sort((a,b)=>a.time.localeCompare(b.time) || a.id-b.id);
     if(!items.length) continue;
-    h += `<section class="group ${k}"><h3>${title} (${items.length})</h3>${items.map(rowHTML).join('')}</section>`;
+    h += `<section class="group ${k}"><h3>${title} <span class="count">${items.length}</span></h3>${items.map(rowHTML).join('')}</section>`;
   }
-  $('#list').innerHTML = h || `<p class="empty">No bookings left for tonight.</p>`;
+  $('#list').innerHTML = h || `<p class="empty">No bookings left for tonight. Use Add walk-in to seat someone.</p>`;
 }
 
 function renderFloor(){
   $('#floor').innerHTML = TABLES.map(t=>{
     const occ = occupant(t.id);
     const hold = holdFor(t.id, null);
-    let cls='free', line='Free', sub='';
-    if(occ){ cls='occ'; line=occ.name; sub=`Seated ${occ.seatedAt}`; }
-    else if(hold && toMin(hold.time) < NOWM){ cls='late'; line=hold.name; sub=`Late, booked ${hold.time}`; }
-    else if(hold){ cls='res'; line=hold.name; sub=`${hold.time}, party of ${hold.party}`; }
-    return `<div class="tbl ${cls}" title="${esc(t.id)}, seats ${t.cap}">
+    // name line: guest or "Free"; sub line: state in short words so it fits a tile
+    let cls='free', name='Free', sub='', state='Free', n=0;
+    if(occ){ cls='occ'; name=occ.name; n=occ.party; sub=`Seated ${occ.seatedAt}`; state=sub; }
+    else if(hold && toMin(hold.time) < NOWM){ cls='late'; name=hold.name; n=hold.party; sub=`Late ${hold.time}`; state=`Late, booked ${hold.time}`; }
+    else if(hold){ cls='res'; name=hold.name; n=hold.party; sub=`Booked ${hold.time}`; state=sub; }
+    const who = cls==='free' ? '' : `, ${name}, ${n} guests`;
+    const pips = Array.from({length:t.cap}, (_,i)=>`<span class="pip${i<n?' on':''}"></span>`).join('');
+    return `<div class="tbl ${cls}" role="group" aria-label="${esc(t.id)}, ${t.cap} seats, ${esc(state)}${esc(who)}">
       <div class="tno">${esc(t.id)}<span>${t.cap} seats</span></div>
-      <div class="tname">${esc(line)}</div>
-      ${sub?`<div class="tsub">${esc(sub)}</div>`:''}
+      <div class="tname">${esc(name)}</div>
+      <div class="tsub">${esc(sub)}</div>
+      <div class="pips" aria-hidden="true">${pips}</div>
     </div>`;
   }).join('');
 }
 
 function render(){
-  renderFloorCount();
+  renderStats();
   renderList();
   renderFloor();
 }

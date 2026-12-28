@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<!--
+PURPOSE    The visitor picks a free hour and books it.
+MAIN TASK  Someone with a product decision to make, between meetings, books one hour.
+STEPS      1. Pick a slot (earliest is preselected)  2. Name and email  3. Book
+QUESTIONS  When is it free? What does it cost? What do I get? Can I cancel?
+
+DIRECTION
+World      The paper prototyping table: green cutting mat, cut paper, a marker.
+Type       DIN Alternate (the lettering on rulers and mats) for display, Avenir Next for text.
+Colour     Mat #1D5A4A, ink #10251E, paper #F3F7F4, marker yellow #FFD83D (chosen slot only).
+Signature  The mat is the calendar. Its ruled edge is the time axis, each free hour is a
+           piece of paper at its true time, and the chosen one heads the booking sheet.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a one-hour product consultation</title>
+<style>
+:root {
+  --mat: #1D5A4A;
+  --mat-deep: #164839;
+  --rule: rgba(196, 227, 214, .34);
+  --mint: #C4E3D6;
+  --ink: #10251E;
+  --ink-soft: #465C53;
+  --paper: #F3F7F4;
+  --field: #E1EAE4;
+  --field-line: #6F877C;
+  --yellow: #FFD83D;
+  --error: #A92A1C;
+  --display: "DIN Alternate", "Avenir Next", "Helvetica Neue", sans-serif;
+  --text: "Avenir Next", "Helvetica Neue", sans-serif;
+  --radius: 3px;
+  --h: 52px; /* height of one hour on the mat */
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--mat); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--mat);
+  color: #fff;
+  font: 500 17px/24px var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 432px;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "intro sheet" "cal sheet" "incl sheet";
+  column-gap: 56px;
+}
+
+/* Intro */
+.intro { grid-area: intro; }
+h1 {
+  font: 700 min(92px, 6.4vw)/.95 var(--display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.intro p { margin-top: 16px; color: var(--mint); text-wrap: balance; }
+
+/* Cutting mat calendar */
+.cal {
+  grid-area: cal;
+  margin-top: 28px;
+  position: relative;
+  container-type: inline-size;
+}
+.mat { display: grid; grid-template-columns: 64px 1fr 1fr .56fr 1fr; }
+.day-name {
+  height: 52px;
+  padding-left: 12px;
+  font: 700 17px/20px var(--display);
+}
+.day-name span { display: block; }
+.day-name .date { color: var(--mint); }
+.short { display: none !important; }
+/* The gradients in .track and .axis draw hairline rules, they are not a colour fade. */
+.track {
+  position: relative;
+  height: calc(var(--h) * 8 + 1px);
+  border-left: 1px solid var(--rule);
+  background: repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px var(--h));
+}
+.day:last-child .track { border-right: 1px solid var(--rule); }
+.axis {
+  position: relative;
+  margin-top: 52px;
+  height: calc(var(--h) * 8 + 1px);
+  background: repeating-linear-gradient(to bottom, var(--mint) 0 1px, transparent 1px calc(var(--h) / 4)) right top / 7px 100% no-repeat;
+}
+.axis span {
+  position: absolute; left: 0;
+  transform: translateY(-50%);
+  font: 700 14px/16px var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+}
+.none {
+  position: absolute; inset: 0;
+  display: grid; place-content: center;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 14px; line-height: 20px;
+  color: var(--mint);
+}
+.slot {
+  position: absolute;
+  left: 4px; right: 4px;
+  height: calc(var(--h) - 3px);
+  margin-top: 2px;
+}
+.slot input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0; cursor: pointer; z-index: 1;
+}
+.slot .paper {
+  height: 100%;
+  display: flex; align-items: center;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 17px/24px var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  transition: background-color .14s;
+}
+.slot svg { position: absolute; right: 8px; opacity: 0; }
+.slot input:hover + .paper { background: #CFE6DB; }
+.slot input:active + .paper { background: #B9D8CA; }
+.slot input:checked + .paper { background: var(--yellow); }
+.slot input:checked + .paper svg { opacity: 1; }
+.slot input:focus-visible + .paper { outline: 3px solid #fff; outline-offset: 2px; }
+.slot input:disabled { cursor: default; }
+.slot input:disabled:not(:checked) + .paper {
+  background: transparent; color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+@container (max-width: 700px) {
+  .slot .end { display: none; }
+}
+@container (max-width: 560px) {
+  .mat { grid-template-columns: 48px 1fr 1fr .62fr 1fr; }
+  .day-name { padding-left: 6px; font-size: 14px; }
+  .long { display: none !important; }
+  .short { display: block !important; }
+  .slot { left: 3px; right: 3px; }
+  .slot svg { right: 5px; }
+}
+
+/* Included: lines up with the calendar above */
+.incl {
+  grid-area: incl;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  column-gap: 16px;
+}
+.incl h2 { font: 700 17px/24px var(--display); }
+.incl ul {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  column-gap: 24px;
+}
+.incl li { text-wrap: balance; }
+
+/* Booking sheet */
+.sheet {
+  grid-area: sheet;
+  display: flex; flex-direction: column;
+  color: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(8, 32, 24, .24);
+}
+.chosen {
+  background: var(--yellow);
+  padding: 24px 28px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chosen h2 { font: 600 17px/24px var(--text); }
+.chosen .time {
+  display: block;
+  font: 700 40px/44px var(--display);
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.to-form { display: none; }
+.body {
+  flex: 1;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  padding: 24px 28px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.field input, .field textarea {
+  display: block; width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  background: var(--field);
+  border: 0;
+  border-bottom: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  transition: background-color .14s;
+}
+.field textarea { padding: 12px; resize: none; }
+.field input:hover, .field textarea:hover { background: #D6E3DB; }
+.field input:focus, .field textarea:focus { background: #fff; outline: 2px solid var(--mat); outline-offset: 0; }
+.field [aria-invalid="true"] { border-bottom: 2px solid var(--error); }
+.err { height: 20px; font-size: 14px; line-height: 20px; color: var(--error); }
+.grow { flex: 1; display: flex; flex-direction: column; }
+.grow textarea { flex: 1; min-height: 96px; }
+.msg { min-height: 24px; padding-top: 4px; font-size: 14px; line-height: 20px; }
+.msg.bad { color: var(--error); }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.total strong { font: 700 40px/44px var(--display); }
+.btn {
+  display: block; width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 0; border-radius: var(--radius);
+  background: var(--mat); color: #fff;
+  font-weight: 600; cursor: pointer;
+  transition: background-color .14s;
+}
+.btn:hover { background: var(--mat-deep); }
+.btn:active { background: var(--ink); }
+.btn.second { background: var(--field); color: var(--ink); }
+.btn.second:hover { background: #CFDDD5; }
+.btn[aria-disabled="true"] { background: var(--ink-soft); cursor: default; }
+.btn:focus-visible, .to-form:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cancel { margin-top: 12px; min-height: 40px; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+
+/* Booked */
+.done h3 { font: 700 40px/44px var(--display); letter-spacing: -.01em; }
+.done h3:focus { outline: none; }
+.done ol { list-style: none; padding: 0; margin: 20px 0 auto; }
+.done li { margin-bottom: 16px; }
+.done li b { display: block; font-weight: 600; }
+.done li span { color: var(--ink-soft); overflow-wrap: anywhere; }
+.done .msg { margin-bottom: 8px; color: var(--ink-soft); }
+
+/* One column. The sheet dissolves so that its yellow header can stay at the
+   thumb until the form arrives, then it settles as the top of the form. */
+@media (max-width: 1099px) {
+  html { scroll-padding-bottom: 120px; }
+  main { display: block; max-width: 760px; padding: 32px 20px; }
+  h1 { font-size: clamp(48px, 13.3vw, 84px); }
+  .incl { display: block; }
+  .incl ul { display: block; margin-top: 4px; }
+  .incl li { padding: 4px 0; }
+  .sheet { display: contents; }
+  .chosen {
+    position: sticky; bottom: 0; z-index: 2;
+    margin-top: 28px;
+    padding: 12px 20px;
+  }
+  .chosen .end { display: none; }
+  .chosen h2 { font-size: 14px; line-height: 20px; }
+  .to-form {
+    display: grid; place-items: center;
+    min-height: 48px; padding: 0 14px;
+    border-radius: var(--radius);
+    background: var(--ink); color: #fff;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .to-form.off { visibility: hidden; }
+  .body { padding: 20px; scroll-margin-top: 100px; color: var(--ink); }
+  .grow textarea { flex: none; height: 120px; }
+  .done ol { margin-bottom: 8px; }
+}
+@media (max-width: 600px) {
+  :root { --h: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>One hour on one product question</h1>
+    <p>Video consultation with an independent product consultant. £90 per hour.</p>
+  </header>
+
+  <section class="cal">
+    <h2 class="vh" id="slotsTitle">Free slots</h2>
+    <div class="mat" id="mat" role="radiogroup" aria-labelledby="slotsTitle"></div>
+  </section>
+
+  <section class="incl">
+    <h2>Included</h2>
+    <ul>
+      <li>One question answered in depth</li>
+      <li>A written summary within 24 hours</li>
+      <li>One follow-up email</li>
+    </ul>
+  </section>
+
+  <div class="sheet">
+    <div class="chosen">
+      <h2><span id="chosenDate"></span> <span class="time" id="chosenTime"></span></h2>
+      <a class="to-form" id="toForm" href="#form">Enter details</a>
+    </div>
+
+    <form class="body" id="form" novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" required aria-describedby="nameErr">
+        <p class="err" id="nameErr"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="emailErr">
+        <p class="err" id="emailErr"></p>
+      </div>
+      <div class="field grow">
+        <label for="question">Your question (optional)</label>
+        <textarea id="question" name="question"></textarea>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="total"><span>One hour</span><strong>£90</strong></p>
+      <button class="btn" id="book" type="submit"></button>
+      <p class="cancel" id="cancelBy"></p>
+    </form>
+
+    <section class="body done" id="done" hidden>
+      <h3 id="doneTitle" tabindex="-1">Your hour is booked</h3>
+      <ol id="next"></ol>
+      <p class="msg">To move it, cancel and pick another slot.</p>
+      <button class="btn second" id="cancelBtn" type="button">Cancel booking</button>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // Days shown on the mat, with the start hour of each free slot.
+  var days = [
+    { date: [2027, 1, 12], free: [10, 14] },
+    { date: [2027, 1, 13], free: [9, 16] },
+    { date: [2027, 1, 14], free: [] },
+    { date: [2027, 1, 15], free: [11] }
+  ];
+  var FIRST = 9, LAST = 17;
+
+  // Connect the real booking service here. Resolve when the slot is booked.
+  // Reject with { code: "taken" } if someone else has it, or anything else on failure.
+  function sendBooking(booking) {
+    return new Promise(function (resolve) { setTimeout(resolve, 600); });
+  }
+
+  var WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), done = $("done"), msg = $("msg"), book = $("book");
+  var selected = null, booked = false, sending = false;
+
+  // Slots are wall-clock times. UTC methods keep them from shifting with the visitor's clock.
+  function at(day, hour) { return new Date(Date.UTC(day.date[0], day.date[1] - 1, day.date[2], hour)); }
+  function plus(d, hours) { return new Date(d.getTime() + hours * 36e5); }
+  function time(d) { return String(d.getUTCHours()).padStart(2, "0") + ":00"; }
+  function dayMonth(d) { return d.getUTCDate() + " " + MONTH[d.getUTCMonth()]; }
+  function fullDate(d) { return WEEK[d.getUTCDay()] + " " + dayMonth(d) + " " + d.getUTCFullYear(); }
+  function fullTime(d) { return fullDate(d) + ", " + time(d); }
+
+  function drawMat() {
+    var html = '<div class="axis" aria-hidden="true">';
+    for (var h = FIRST; h <= LAST; h++) {
+      html += '<span style="top:calc(var(--h) * ' + (h - FIRST) + ')">' + String(h).padStart(2, "0") + ":00</span>";
+    }
+    html += "</div>";
+    days.forEach(function (day) {
+      var d = at(day, 0), wd = WEEK[d.getUTCDay()];
+      html += '<div class="day"><div class="day-name">' +
+        '<span class="long">' + wd + '</span><span class="long date">' + dayMonth(d) + "</span>" +
+        '<span class="short" aria-hidden="true">' + wd.slice(0, 3) + '</span><span class="short date" aria-hidden="true">' +
+        d.getUTCDate() + " " + MONTH[d.getUTCMonth()].slice(0, 3) + "</span>" +
+        '</div><div class="track">';
+      if (!day.free.length) html += '<p class="none">No free slots</p>';
+      day.free.forEach(function (hour) {
+        var s = at(day, hour), e = plus(s, 1), on = selected && +s === +selected;
+        html += '<label class="slot" style="top:calc(var(--h) * ' + (hour - FIRST) + ')">' +
+          '<input type="radio" name="slot" value="' + (+s) + '" aria-label="' + fullTime(s) + " to " + time(e) + '"' +
+          (on ? " checked" : "") + (booked ? " disabled" : "") + ">" +
+          '<span class="paper">' + time(s) + '<span class="end"> to ' + time(e) + "</span>" +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>' +
+          "</span></label>";
+      });
+      html += "</div></div>";
+    });
+    $("mat").innerHTML = html;
+  }
+
+  function anyFree() { return days.some(function (d) { return d.free.length; }); }
+
+  function showChoice() {
+    if (selected) {
+      $("chosenDate").textContent = fullDate(selected);
+      $("chosenTime").innerHTML = time(selected) + '<span class="end"> to ' + time(plus(selected, 1)) + "</span>";
+      book.textContent = "Book " + WEEK[selected.getUTCDay()] + " " + dayMonth(selected) + ", " + time(selected);
+      $("cancelBy").textContent = "Free cancellation until 24 hours before: " + fullTime(plus(selected, -24)) + ".";
+    } else {
+      $("chosenDate").textContent = anyFree() ? "No slot chosen" : "All slots are booked";
+      $("chosenTime").textContent = anyFree() ? "Pick a slot" : "No free slots";
+      book.textContent = "Book one hour";
+      $("cancelBy").textContent = "Free cancellation until 24 hours before.";
+    }
+    if (!sending) book.setAttribute("aria-disabled", String(!anyFree()));
+  }
+
+  function say(text, bad) { msg.textContent = text; msg.classList.toggle("bad", !!bad); }
+
+  $("mat").addEventListener("change", function (e) {
+    if (sending) { drawMat(); return; }
+    selected = new Date(Number(e.target.value));
+    say("");
+    showChoice();
+  });
+
+  function check(id) {
+    var el = $(id), v = el.value.trim(), text = "";
+    if (id === "name" && !v) text = "Enter your name.";
+    if (id === "email" && !v) text = "Enter your email address.";
+    else if (id === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) text = "Use the format name@example.com.";
+    $(id + "Err").textContent = text;
+    el.setAttribute("aria-invalid", String(!!text));
+    return !text;
+  }
+  ["name", "email"].forEach(function (id) {
+    $(id).addEventListener("blur", function () { if (this.value.trim()) check(id); });
+    $(id).addEventListener("input", function () { if (this.getAttribute("aria-invalid") === "true") check(id); });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (sending || !anyFree()) return;
+    var okName = check("name"), okEmail = check("email");
+    if (!okName || !okEmail) { $(okName ? "email" : "name").focus(); return; }
+    if (!selected) { say("Pick a slot in the calendar first.", true); return; }
+    sending = true;
+    say("");
+    book.setAttribute("aria-disabled", "true");
+    book.textContent = "Booking...";
+    sendBooking({
+      start: selected.toISOString().slice(0, 16),
+      name: $("name").value.trim(),
+      email: $("email").value.trim(),
+      question: $("question").value.trim()
+    }).then(function () {
+      sending = false; booked = true;
+      showBooked();
+    }, function (err) {
+      sending = false;
+      if (err && err.code === "taken") {
+        days.forEach(function (day) {
+          day.free = day.free.filter(function (h) { return +at(day, h) !== +selected; });
+        });
+        selected = null;
+        drawMat();
+        say("That slot has just been taken. Pick another one.", true);
+      } else {
+        say("The booking did not go through. Try again.", true);
+      }
+      showChoice();
+    });
+  });
+
+  function showBooked() {
+    var rows = [
+      ["Free cancellation until", fullTime(plus(selected, -24))],
+      ["Video consultation, £90", fullTime(selected) + " to " + time(plus(selected, 1))],
+      ["Written summary by", fullTime(plus(selected, 25))],
+      ["Booked for", $("name").value.trim() + ", " + $("email").value.trim()]
+    ];
+    $("next").textContent = "";
+    rows.forEach(function (r) {
+      var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = r[0]; s.textContent = r[1];
+      li.append(b, s);
+      $("next").append(li);
+    });
+    drawMat();
+    form.hidden = true; done.hidden = false;
+    $("toForm").hidden = true;
+    $("doneTitle").focus({ preventScroll: true });
+    if (matchMedia("(max-width: 1099px)").matches) done.scrollIntoView({ block: "start" });
+  }
+
+  // Cancelling keeps the details in the form, so booking again takes one click.
+  $("cancelBtn").addEventListener("click", function () {
+    booked = false;
+    drawMat();
+    done.hidden = true; form.hidden = false;
+    $("toForm").hidden = false;
+    showChoice();
+    say("Booking cancelled. Your details are still here.");
+    book.focus();
+  });
+
+  // On phones the pinned link is only useful while the form is out of view.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      $("toForm").classList.toggle("off", entries[0].isIntersecting);
+    }, { rootMargin: "0px 0px -120px 0px" }).observe(form);
+  }
+
+  // The earliest slot is a sensible default. The button names it, so it cannot be booked unnoticed.
+  days.some(function (day) {
+    if (day.free.length) { selected = at(day, day.free[0]); return true; }
+    return false;
+  });
+  drawMat();
+  showChoice();
+})();
+</script>
+</body>
+</html>

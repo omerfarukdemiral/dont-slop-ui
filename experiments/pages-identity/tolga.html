@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<!--
+Purpose: a product team member who feels lost in their roadmap picks one free hour with Tolga Arin and books it.
+Main task: 1. pick a mark on the chart  2. name and email  3. book. (The earliest hour is already picked.)
+Questions, in order: what is this, when is it free, what does it cost, what do I get, can I get out of it.
+
+Direction
+World: a nautical chart, depth contours, the yellow land of printed sea charts.
+Type: Iowan Old Style italic for display, Avenir Next 500 for text and figures.
+Colour: water #0E2A3B, ink #EAF2EF, buoy yellow #F2B632, shallows #2F6F7E and #9CC4BE.
+Signature: the week as a chart. Across is the day, down is the hour. Free hours are marks on a
+course line, and the depth contours are computed from the positions of those marks and the coast.
+The land is where you book.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book an hour with Tolga Arin, product consultant</title>
+<style>
+:root {
+  --water: #0E2A3B; --ink: #EAF2EF; --buoy: #F2B632;
+  --shallow: #2F6F7E; --foam: #9CC4BE; --error: #7E1A10;
+  --display: "Iowan Old Style", Palatino, Georgia, serif;
+  --text: "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+  --pad: 64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: var(--water); -webkit-text-size-adjust: 100%; }
+body {
+  font: 500 17px/24px var(--text); color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.page {
+  position: relative; display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 37vw, 640px);
+  min-height: max(100vh, 900px);
+}
+#water { position: absolute; inset: 0; width: 100%; height: 100%; }
+.small { font-size: 14px; line-height: 20px; }
+
+/* Water side */
+.sea {
+  position: relative; display: flex; flex-direction: column;
+  padding: 36px 0 20px var(--pad);
+}
+.who strong { font-weight: 600; margin-right: 16px; }
+.who span { color: var(--foam); }
+h1 {
+  font: italic 400 clamp(64px, 6.5vw, 110px)/1 var(--display);
+  letter-spacing: -.02em; margin: 36px 0 20px;
+}
+h1 span { display: block; }
+.lead { max-width: 42em; text-wrap: balance; }
+.chart { flex: 1; display: flex; flex-direction: column; margin-top: 36px; }
+.chart h2 { font: 600 17px/24px var(--text); margin-bottom: 12px; }
+.days { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; }
+.days li { min-height: 64px; }
+.days span { display: block; }
+.days .small { color: var(--foam); }
+.plot { position: relative; flex: 1; min-height: 416px; }
+
+/* A mark: the native radio is the round marker, the time sits above or below it */
+.mark {
+  position: absolute; width: 68px; height: 96px; margin-left: -34px;
+  left: calc(var(--d) * 25% + 36px);
+  top: calc(56px + (100% - 112px) * var(--h));
+  cursor: pointer; text-align: center; font-weight: 600;
+}
+.mark.above { margin-top: -70px; }
+.mark.below { margin-top: -26px; }
+.mark input {
+  position: absolute; left: 24px; width: 20px; height: 20px;
+  appearance: none; -webkit-appearance: none; border-radius: 50%;
+  border: 2px solid var(--ink); background: var(--water); cursor: inherit;
+  transition: background-color .16s, border-color .16s, transform .16s;
+}
+.above input { top: 60px; }
+.below input { top: 16px; }
+.mark span { position: absolute; left: 0; right: 0; transition: color .16s; }
+.above span { top: 4px; }
+.below span { bottom: 0; }
+.mark:hover input { background: var(--foam); }
+.mark:active input { transform: scale(.88); }
+.mark input:checked { background: var(--buoy); border-color: var(--buoy); transform: scale(1.2); }
+.mark:has(input:checked) span { color: var(--buoy); }
+.mark.booked input:not(:checked) { border-color: var(--buoy); }
+.mark input:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+.mark.taken { cursor: not-allowed; color: var(--foam); }
+.mark.taken span { text-decoration: line-through; }
+.mark.taken input { background: var(--water); border-color: var(--shallow); }
+
+/* Land side: the yellow itself is painted on the canvas, up to the coastline */
+.land {
+  position: relative; color: var(--water);
+  padding: 88px var(--pad) 36px 108px;
+}
+.land h2 {
+  font: italic 400 40px/44px var(--display); letter-spacing: -.01em; outline: none;
+}
+#when { margin-top: 4px; }
+.fields { margin-top: 24px; }
+.field label { display: block; font-weight: 600; }
+.field label span { font-weight: 500; }
+.field input, .field textarea {
+  display: block; width: 100%; height: 44px; padding: 8px 0;
+  font: inherit; line-height: 26px; color: inherit; background: transparent;
+  border: 0; border-bottom: 2px solid var(--water); border-radius: 0; outline: none;
+}
+.field textarea { height: 70px; resize: none; scrollbar-width: thin; scrollbar-color: var(--water) transparent; }
+.field input:focus, .field textarea:focus { box-shadow: 0 3px 0 var(--water); background: rgba(234, 242, 239, .38); }
+.field input[aria-invalid=true] { border-color: var(--error); }
+.error { min-height: 28px; padding-top: 5px; color: var(--error); font-weight: 600; }
+.message { margin-top: 24px; }
+.message p + p { margin-top: 12px; }
+.message p { overflow-wrap: anywhere; }
+.offer {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px;
+  align-items: end; margin: 28px 0 20px;
+}
+.offer ul { list-style: none; }
+.offer li { position: relative; padding-left: 20px; }
+.offer li + li { margin-top: 4px; }
+.offer li::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 9px; height: 9px;
+  border: 2px solid var(--water); border-radius: 50%;
+}
+.price { text-align: right; }
+.price b { display: block; font-weight: 500; font-size: 40px; line-height: 44px; letter-spacing: -.02em; }
+button {
+  display: block; width: 100%; min-height: 56px; padding: 0 20px;
+  font: 600 17px/24px var(--text); font-variant-numeric: tabular-nums;
+  border-radius: 28px; border: 2px solid var(--water); cursor: pointer;
+  background: var(--water); color: var(--ink);
+  transition: background-color .16s, color .16s;
+}
+button:hover { background: #1B4356; }
+button:active { background: #071A26; }
+button:focus-visible { outline: 3px solid var(--water); outline-offset: 3px; }
+button[aria-disabled=true] { background: #1B4356; cursor: progress; }
+button.quiet { background: transparent; color: var(--water); }
+button.quiet:hover { background: rgba(14, 42, 59, .1); }
+button.quiet:active { background: rgba(14, 42, 59, .2); }
+button + button { margin-top: 12px; }
+#terms { margin-top: 12px; }
+#status { min-height: 24px; margin-top: 8px; font-weight: 600; }
+
+@media (max-width: 1240px) {
+  :root { --pad: 40px; }
+  .land { padding-left: 100px; }
+}
+/* Desktop: open the panel up so the booking ends level with the chart */
+@media (min-width: 1100px) {
+  .land { padding-top: 100px; }
+  .fields { margin-top: 32px; }
+  .field textarea { height: 96px; }
+  .offer { margin-top: 40px; }
+}
+/* Phone and tablet: the coast turns and runs across the page, land below the water */
+@media (max-width: 1099px) {
+  .page { display: block; min-height: 0; }
+  .sea { padding-right: var(--pad); padding-bottom: 8px; }
+  .plot { flex: none; height: 416px; }
+  .land { padding: 92px var(--pad) 40px; }
+  .land > * { max-width: 560px; }
+}
+@media (max-width: 600px) {
+  :root { --pad: 20px; }
+  .sea { padding-top: 20px; }
+  .who strong { display: block; }
+  h1 { font-size: 10.4vw; line-height: 1.05; margin: 20px 0 12px; }
+  .chart { margin-top: 24px; }
+  .days li > span:first-child { font-size: 14px; line-height: 20px; }
+  .plot { height: 360px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <canvas id="water" aria-hidden="true"></canvas>
+
+  <main class="sea">
+    <p class="who"><strong>Tolga Arin</strong><span>Independent product consultant</span></p>
+    <h1><span>Bring one question. </span><span>Leave with a course.</span></h1>
+    <p class="lead">A one-hour video consultation for teams that feel lost in their roadmap.</p>
+
+    <section class="chart">
+      <h2 id="pick">Pick a free hour</h2>
+      <ul class="days" id="days"></ul>
+      <div class="plot" id="plot" role="radiogroup" aria-labelledby="pick"></div>
+    </section>
+  </main>
+
+  <section class="land" id="land" aria-labelledby="day">
+    <h2 id="day" tabindex="-1"></h2>
+    <p id="when"></p>
+
+    <form id="form" novalidate>
+      <div class="fields" id="fields">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+          <p class="error small" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <p class="error small" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="question">Your question <span>(optional)</span></label>
+          <textarea id="question" name="question" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="message" id="message" hidden></div>
+
+      <div class="offer" id="offer">
+        <ul class="small">
+          <li>One question answered in depth</li>
+          <li>A written summary within 24 hours</li>
+          <li>One follow-up email</li>
+        </ul>
+        <p class="price small"><b>£90</b>for one hour</p>
+      </div>
+
+      <button type="submit" id="book"></button>
+      <button type="button" class="quiet" id="second" hidden></button>
+      <p class="small" id="terms"></p>
+      <p class="small" id="status" role="status"></p>
+    </form>
+  </section>
+</div>
+
+<script>
+// Set taken: true on a slot to show it struck through and unavailable.
+const SLOTS = [
+  { date: '2027-01-12', hour: 10 },
+  { date: '2027-01-12', hour: 14 },
+  { date: '2027-01-13', hour: 9 },
+  { date: '2027-01-13', hour: 16 },
+  { date: '2027-01-15', hour: 11 }
+];
+const DAYS = ['2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15'];
+const FIRST = 9, LAST = 16;
+
+// Connect the real booking service here. Reject the promise to show the error state.
+function sendBooking(details) {
+  return new Promise(resolve => setTimeout(resolve, 700));
+}
+
+const $ = id => document.getElementById(id);
+const fmt = (date, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options })
+  .format(new Date(date + 'T00:00:00Z'));
+const weekday = date => fmt(date, { weekday: 'long' });
+const dayMonth = date => fmt(date, { day: 'numeric', month: 'long' });
+const time = hour => String(hour).padStart(2, '0') + ':00';
+const dayBefore = date => new Date(Date.parse(date + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+const fullDate = date => `${weekday(date)} ${dayMonth(date)} ${date.slice(0, 4)}`;
+const shortSlot = s => `${weekday(s.date)} at ${time(s.hour)}`;
+
+let selected = SLOTS.findIndex(s => !s.taken);
+let booked = -1;
+let busy = false;
+
+/* ---------- Chart controls ---------- */
+DAYS.forEach(date => {
+  const li = document.createElement('li');
+  const free = SLOTS.some(s => s.date === date && !s.taken);
+  li.innerHTML = `<span>${weekday(date)}</span><span class="small">${dayMonth(date)}</span>` +
+    (free ? '' : '<span class="small">None free</span>');
+  $('days').append(li);
+});
+
+const marks = SLOTS.map((slot, i) => {
+  // The time goes on the outside of the bend, so the course line never crosses it.
+  const near = SLOTS[i + 1] || SLOTS[i - 1];
+  const label = document.createElement('label');
+  label.className = 'mark ' + (!near || slot.hour < near.hour || i === SLOTS.length - 1 ? 'above' : 'below');
+  label.style.setProperty('--d', DAYS.indexOf(slot.date));
+  label.style.setProperty('--h', (slot.hour - FIRST) / (LAST - FIRST));
+  label.innerHTML = `<input type="radio" name="slot" value="${i}"><span>${time(slot.hour)}</span>`;
+  const input = label.firstChild;
+  if (slot.taken) { label.classList.add('taken'); input.disabled = true; }
+  input.addEventListener('change', () => {
+    selected = i;
+    $('status').textContent = '';
+    render();
+    moveWater();
+  });
+  $('plot').append(label);
+  return { label, input };
+});
+
+/* ---------- Booking panel ---------- */
+function line(text) {
+  const p = document.createElement('p');
+  p.textContent = text;
+  return p;
+}
+
+function render() {
+  const slot = SLOTS[selected];
+  if (!slot) {
+    $('day').textContent = 'No free hours';
+    $('when').textContent = 'Every hour on this chart is taken.';
+    $('form').hidden = true;
+    return;
+  }
+  const done = booked === selected;
+  const moving = booked >= 0 && !done;
+
+  marks.forEach(({ label, input }, i) => {
+    input.checked = i === selected;
+    input.disabled = busy || !!SLOTS[i].taken;
+    label.classList.toggle('booked', i === booked);
+    input.setAttribute('aria-label', `${fullDate(SLOTS[i].date)}, ${time(SLOTS[i].hour)}` +
+      (SLOTS[i].taken ? ', taken' : i === booked ? ', your booking' : ''));
+  });
+
+  $('day').textContent = done ? 'Booked. Bring the fog.' : weekday(slot.date);
+  $('when').textContent = (done ? fullDate(slot.date) : `${dayMonth(slot.date)} ${slot.date.slice(0, 4)}`) +
+    `, ${time(slot.hour)} to ${time(slot.hour + 1)}`;
+
+  $('fields').hidden = booked >= 0;
+  $('message').hidden = booked < 0;
+  if (done) {
+    const question = $('question').value.trim();
+    $('message').replaceChildren(
+      line(`The written summary goes to ${$('email').value.trim()} within 24 hours.`),
+      ...(question ? [line(`Your question: ${question}`)] : []),
+      line('To move the booking, pick another hour on the chart.'));
+  } else if (moving) {
+    const old = SLOTS[booked];
+    $('message').replaceChildren(
+      line(`Your booking is still ${fullDate(old.date)}, ${time(old.hour)}. It changes when you move it.`));
+  }
+
+  $('book').hidden = done;
+  $('book').textContent = busy ? (moving ? 'Moving...' : 'Booking...')
+    : (moving ? 'Move to ' : 'Book ') + shortSlot(slot);
+  $('book').setAttribute('aria-disabled', busy);
+  $('second').hidden = booked < 0 || busy;
+  $('second').textContent = done ? 'Cancel booking' : booked >= 0 ? 'Keep ' + shortSlot(SLOTS[booked]) : '';
+  $('terms').textContent = 'Free cancellation until 24 hours before: ' +
+    `${fullDate(dayBefore(slot.date))}, ${time(slot.hour)}.`;
+}
+
+function check(id) {
+  const input = $(id), value = input.value.trim();
+  let text = '';
+  if (id === 'name' && !value) text = 'Enter your name.';
+  if (id === 'email' && !value) text = 'Enter your email for the written summary.';
+  else if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    text = 'Use a full address, like ada@example.com.';
+  $(id + '-error').textContent = text;
+  input.setAttribute('aria-invalid', !!text);
+  return !text;
+}
+['name', 'email'].forEach(id => {
+  $(id).addEventListener('blur', () => { if ($(id).value) check(id); });
+  $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') check(id); });
+});
+
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || booked === selected) return;
+  if (booked < 0) {
+    const bad = ['name', 'email'].filter(id => !check(id));
+    if (bad.length) { $(bad[0]).focus(); return; }
+  }
+  busy = true;
+  $('status').textContent = '';
+  ['name', 'email', 'question'].forEach(id => $(id).readOnly = true);
+  render();
+  let ok = true;
+  try {
+    await sendBooking({
+      date: SLOTS[selected].date, hour: SLOTS[selected].hour,
+      name: $('name').value.trim(), email: $('email').value.trim(), question: $('question').value.trim()
+    });
+    booked = selected;
+  } catch (error) {
+    ok = false;
+  }
+  busy = false;
+  ['name', 'email', 'question'].forEach(id => $(id).readOnly = false);
+  render();
+  if (ok) {
+    $('day').focus({ preventScroll: true });
+    if ($('land').getBoundingClientRect().top < 0) $('land').scrollIntoView();
+  } else {
+    $('status').textContent = 'That did not go through. Nothing was booked or moved. Please try again.';
+  }
+});
+
+$('second').addEventListener('click', () => {
+  if (booked === selected) {
+    booked = -1;
+    $('status').textContent = 'Booking cancelled. Your details are still here if you want to book again.';
+  } else {
+    selected = booked;
+  }
+  render();
+  moveWater();
+  $('day').focus({ preventScroll: true });
+});
+
+/* ---------- Water: contours are level lines of a field around the marks and the coast ---------- */
+const canvas = $('water'), ctx = canvas.getContext('2d');
+let weights = SLOTS.map((s, i) => i === selected ? 1.4 : .9);
+let frame = 0;
+
+function draw() {
+  const box = $('page').getBoundingClientRect();
+  const W = box.width, H = box.height, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(W * ratio), ch = Math.round(H * ratio);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const landBox = $('land').getBoundingClientRect();
+  const stacked = landBox.left - box.left < 1;
+  const edge = stacked ? landBox.top - box.top : landBox.left - box.left;
+  // Position of the coast at a point along it. Runs down the page on desktop, across it on a phone.
+  const coast = t => stacked
+    ? edge + 34 + 15 * Math.sin(t / 62 + .6) + 6 * Math.sin(t / 23)
+    : edge + 42 + 27 * Math.sin(t / 128 + 1.2) + 11 * Math.sin(t / 49);
+
+  const points = marks.map(({ input }) => {
+    const b = input.getBoundingClientRect();
+    return { x: b.left + b.width / 2 - box.left, y: b.top + b.height / 2 - box.top };
+  });
+  const reach = W < 600 ? 40 : 68, shelf = stacked ? 30 : 46;
+
+  function depth(x, y) {
+    const wx = x + 9 * Math.sin(y / 41) + 5 * Math.sin(x / 27 + y / 60);
+    const wy = y + 8 * Math.sin(x / 45) + 5 * Math.sin(y / 29 - x / 70);
+    let sum = 0;
+    points.forEach((p, i) => { sum += weights[i] * Math.exp(-Math.hypot(wx - p.x, wy - p.y) / reach); });
+    const away = stacked ? coast(x) - y : coast(y) - x;
+    return sum + 1.1 * Math.exp(-Math.max(away, 0) / shelf);
+  }
+
+  // Marching squares over the water only
+  const step = W < 600 ? 8 : 12;
+  const cols = Math.ceil((stacked ? W : edge + 84) / step), rows = Math.ceil((stacked ? edge + 60 : H) / step);
+  const field = [];
+  for (let r = 0; r <= rows; r++) {
+    field[r] = new Float32Array(cols + 1);
+    for (let c = 0; c <= cols; c++) field[r][c] = depth(c * step, r * step);
+  }
+  const corner = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (const [level, tint] of [[.2, 0], [.29, .2], [.42, .24], [.6, .3], [.86, .36]]) {
+    const fill = new Path2D(), stroke = new Path2D();
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const v = [field[r][c], field[r][c + 1], field[r + 1][c + 1], field[r + 1][c]];
+      const shape = [], cross = [];
+      for (let k = 0; k < 4; k++) {
+        const n = (k + 1) % 4, a = corner[k], b = corner[n];
+        if (v[k] >= level) shape.push([(c + a[0]) * step, (r + a[1]) * step]);
+        if ((v[k] >= level) !== (v[n] >= level)) {
+          const t = (level - v[k]) / (v[n] - v[k]);
+          const q = [(c + a[0] + (b[0] - a[0]) * t) * step, (r + a[1] + (b[1] - a[1]) * t) * step];
+          shape.push(q); cross.push(q);
+        }
+      }
+      if (shape.length > 2 && tint) {
+        shape.forEach((q, k) => k ? fill.lineTo(q[0], q[1]) : fill.moveTo(q[0], q[1]));
+        fill.closePath();
+      }
+      for (let k = 0; k + 1 < cross.length; k += 2) {
+        stroke.moveTo(cross[k][0], cross[k][1]);
+        stroke.lineTo(cross[k + 1][0], cross[k + 1][1]);
+      }
+    }
+    if (tint) { ctx.fillStyle = `rgba(47,111,126,${tint})`; ctx.fill(fill); }
+    ctx.strokeStyle = 'rgba(156,196,190,.34)';
+    ctx.lineWidth = 1;
+    ctx.stroke(stroke);
+  }
+
+  // Hour ticks, 09:00 to 16:00 on every day, left out where a mark or its time stands
+  const plot = $('plot').getBoundingClientRect();
+  ctx.strokeStyle = 'rgba(156,196,190,.6)';
+  ctx.beginPath();
+  DAYS.forEach((date, d) => {
+    const x = plot.left - box.left + plot.width * d / 4 + 36;
+    for (let h = FIRST; h <= LAST; h++) {
+      const y = plot.top - box.top + 56 + (plot.height - 112) * (h - FIRST) / (LAST - FIRST);
+      if (points.some((p, i) => SLOTS[i].date === date && Math.abs(p.y - y) < 72)) continue;
+      ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
+    }
+  });
+  ctx.stroke();
+
+  // Course line through the marks, in order of time
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i], b = points[i + 1], before = points[i - 1] || a, after = points[i + 2] || b;
+    ctx.bezierCurveTo(a.x + (b.x - before.x) / 6, a.y + (b.y - before.y) / 6,
+      b.x - (after.x - a.x) / 6, b.y - (after.y - a.y) / 6, b.x, b.y);
+  }
+  ctx.strokeStyle = '#9CC4BE';
+  ctx.lineWidth = 1.75;
+  ctx.setLineDash([9, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Bearing ring around the picked mark
+  const p = points[selected];
+  if (p) {
+    ctx.beginPath();
+    for (let k = 0; k < 36; k++) {
+      const a = k * Math.PI / 18, inner = k % 9 ? 23 : 19;
+      ctx.moveTo(p.x + inner * Math.cos(a), p.y + inner * Math.sin(a));
+      ctx.lineTo(p.x + 27 * Math.cos(a), p.y + 27 * Math.sin(a));
+    }
+    ctx.strokeStyle = '#F2B632';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Land
+  const end = stacked ? W : H;
+  const trace = shift => {
+    for (let t = 0; t <= end + 6; t += 6) stacked ? ctx.lineTo(t, coast(t) + shift) : ctx.lineTo(coast(t) + shift, t);
+  };
+  ctx.beginPath();
+  trace(0);
+  if (stacked) { ctx.lineTo(W + 6, H); ctx.lineTo(0, H); } else { ctx.lineTo(W, H + 6); ctx.lineTo(W, 0); }
+  ctx.closePath();
+  ctx.fillStyle = '#F2B632';
+  ctx.fill();
+  ctx.beginPath();
+  trace(9);
+  ctx.strokeStyle = 'rgba(14,42,59,.4)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function moveWater() {
+  cancelAnimationFrame(frame);
+  const from = weights.slice(), to = SLOTS.map((s, i) => i === selected ? 1.4 : .9);
+  const length = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+  const start = performance.now();
+  (function tick() {
+    const t = length ? Math.min((performance.now() - start) / length, 1) : 1;
+    weights = to.map((w, i) => from[i] + (w - from[i]) * t);
+    draw();
+    if (t < 1) frame = requestAnimationFrame(tick);
+  })();
+}
+
+render();
+draw();
+new ResizeObserver(draw).observe($('page'));
+</script>
+</body>
+</html>

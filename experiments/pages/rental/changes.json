@@ -1,10 +1,10 @@
 [
-  {"rule": 21, "change": "Removed the drawn photo placeholder; one plain line now says no photos yet."},
-  {"rule": 5, "change": "Removed the four stat boxes; the details list keeps every fact."},
-  {"rule": 28, "change": "Merged the price and booking cards into one and removed the details box."},
-  {"rule": 2, "change": "Removed repeated text, the form intro, the footer and an unverified payment note."},
-  {"rule": 24, "change": "Removed the coloured initials badge; the agent's name stays in the details list."},
-  {"rule": 7, "change": "Reserved space under each field for error text, so fields keep even spacing."},
-  {"rule": 17, "change": "Reduced the page to three font sizes: heading, body and small."},
-  {"rule": 26, "change": "Made the mobile booking button outlined so the form button is the only filled one."}
+  {"rule": "D6", "change": "Price band spans the top; booking sits left, particulars right."},
+  {"rule": "D3", "change": "Monthly rent is now set at 40 pixels on the green band."},
+  {"rule": 21, "change": "Removed the grey striped photo placeholder; the no-photos fact is now plain text."},
+  {"rule": "D5", "change": "Added a twelve-bar tenancy strip for the minimum let from 1 February 2027."},
+  {"rule": 5, "change": "Removed the four fact boxes; floor area, floor and furnishing stay in details."},
+  {"rule": 2, "change": "Deleted the booking intro, footer, payment note and duplicate agent card."},
+  {"rule": 28, "change": "Removed the ruled details table; facts are stacked without lines."},
+  {"rule": 17, "change": "Cut font sizes to four: 40, 24, 16 and 14 pixels."}
 ]

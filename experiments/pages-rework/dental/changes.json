@@ -1,0 +1,10 @@
+[
+  {"rule": "U2", "change": "The booking form moved from far down the page into the first view."},
+  {"rule": "D4", "change": "The hero is now solid teal, and the closing hours section is dark teal."},
+  {"rule": "D5", "change": "A labelled tooth diagram shows which part four of the treatments refer to."},
+  {"rule": 8, "change": "Six service cards became one price list with fully clickable rows."},
+  {"rule": 6, "change": "Dentist cards with initials and repeated badges became three clickable teal name boards."},
+  {"rule": "U3", "change": "Treatment and dentist dropdowns became visible buttons, with prices on each treatment."},
+  {"rule": 28, "change": "The boxed hours table became a week of bars drawn to scale."},
+  {"rule": 14, "change": "The small uppercase labels above the headings are gone."}
+]

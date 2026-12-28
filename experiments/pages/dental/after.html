@@ -3,148 +3,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harbour Dental: dental clinic in Bristol. Book online</title>
-<meta name="description" content="Harbour Dental, 14 Welsh Back, Bristol BS1 4SP. Check-ups, hygiene, fillings, root canals, crowns and same-day emergency slots. Accepting new patients.">
+<title>Harbour Dental: dentist in Bristol, book online</title>
+<meta name="description" content="Harbour Dental, 14 Welsh Back, Bristol BS1 4SP. Check-ups, hygiene, fillings, root canal, crowns and same-day emergency slots. Accepting new patients.">
 <style>
+/* Direction (D1)
+   World: a harbour chart. Depth-sounding blues, a tide table for opening hours, buoy red for emergencies.
+   Type: Palatino-style serif for the headline and section titles; the system sans for everything else.
+   Colour: paper #F4F7F6, ink #0F2A30, brand #0B5563, deep harbour #083F49, tint #E2EDEC, buoy red #A3271B.
+   Signature: opening hours drawn as a tide table on a 8 to 18 time axis, with the current time marked.
+   Sizes: display, heading, body, small. */
 :root{
-  --teal:#0E5A5E;--teal-d:#093F42;--sand:#F5F1EA;--alt:#EFEAE0;--paper:#FFFFFF;--ink:#1C2526;
-  --muted:#4F5B5C;--coral:#A8432A;--line:#D8D1C4;--focus:#F2B705;--ok:#1F7A4D;--hover:#EAE4D8;
-  --fs-h:clamp(1.75rem,4vw,2.5rem);--fs-body:1rem;--fs-small:.875rem;
+  --paper:#F4F7F6;--white:#FFFFFF;--ink:#0F2A30;--muted:#44595E;
+  --brand:#0B5563;--brand-deep:#083F49;--tint:#E2EDEC;--line:#C9D7D5;--field:#7A8B8E;
+  --signal:#A3271B;--signal-hover:#862014;--signal-tint:#FBEAE6;--ok:#1E6B45;--closed:#5F6F72;
+  --focus:#F2B705;--r:4px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:var(--fs-body);line-height:1.5;color:var(--ink);background:var(--sand);overflow-wrap:break-word}
-img,svg{max-width:100%}
-a{color:var(--teal)}
-p{margin:0 0 16px}
-h1,h2{font-size:var(--fs-h);font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:0 0 24px}
-h3{font-size:var(--fs-body);font-weight:700;margin:0 0 8px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-@media (min-width:641px){.wrap{padding:0 24px}}
-section{padding:64px 0;scroll-margin-top:72px}
-.lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
+body{margin:0;font-family:var(--sans);font-size:1rem;line-height:1.55;color:var(--ink);background:var(--paper);overflow-x:hidden}
+a{color:var(--brand)}
+a[href^="tel:"]{white-space:nowrap}
+p{margin:0 0 14px;text-wrap:pretty}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.02;letter-spacing:-.02em;margin-bottom:24px}
+h2{font-size:clamp(1.75rem,3.4vw,2.5rem);margin-bottom:24px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.section{padding:88px 0}
+.section-tint{background:var(--tint)}
+.section-white{background:var(--white)}
+.muted{color:var(--muted)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none !important}
 
-/* buttons: primary = filled, ghost = outline, light = filled on dark */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border:2px solid transparent;border-radius:8px;font:inherit;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;max-width:100%}
-.btn-primary{background:var(--teal);color:#fff}
-.btn-primary:hover{background:var(--teal-d)}
-.btn-ghost{background:transparent;color:var(--teal);border-color:var(--teal)}
-.btn-ghost:hover{background:var(--hover)}
-.btn-light{background:#fff;color:var(--teal-d)}
-.btn-light:hover{background:#E9F2F2}
+/* buttons: one component, four looks */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border:2px solid transparent;border-radius:var(--r);font:inherit;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;max-width:100%;transition:background-color .15s,color .15s,border-color .15s}
+.btn-light{background:#fff;color:var(--brand-deep)}
+.btn-light:hover{background:var(--tint)}
+.btn-outline-light{background:transparent;color:#fff;border-color:#fff}
+.btn-outline-light:hover{background:rgba(255,255,255,.12)}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-brand:hover{background:var(--brand-deep)}
+.btn-signal{background:var(--signal);color:#fff}
+.btn-signal:hover{background:var(--signal-hover)}
+.btn-outline{background:transparent;color:var(--brand);border-color:var(--brand)}
+.btn-outline:hover{background:var(--tint)}
 
 /* header */
-.site-header{position:sticky;top:0;z-index:10;background:var(--sand);border-bottom:1px solid var(--line)}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-.brand{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink);font-weight:800;text-decoration:none}
-.nav{display:flex;gap:24px}
-.nav a{color:var(--ink);font-weight:600;font-size:var(--fs-small);text-decoration:none}
-.nav a:hover{color:var(--teal);text-decoration:underline}
-.header-actions{display:flex;align-items:center;gap:16px;flex-shrink:0}
-.phone-link{font-weight:700;color:var(--ink);white-space:nowrap;text-decoration:none}
-.header-actions .btn{min-height:40px;padding:8px 16px}
-@media (max-width:980px){.nav{display:none}}
-@media (max-width:640px){.phone-link{display:none}}
+.site-header{background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;color:var(--ink);text-decoration:none;font-weight:800}
+.brand span{overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:8px 22px;order:3;width:100%}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.875rem;padding:4px 0}
+.nav a:hover{color:var(--brand);text-decoration:underline}
+.header-actions{display:flex;align-items:center;gap:16px;margin-left:auto}
+.phone-link{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.header-actions .btn{min-height:44px;padding:10px 16px}
 
-/* hero */
-.hero{padding:56px 0 64px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
-.cta-row{display:flex;flex-wrap:wrap;gap:16px}
-.hero-info{margin-top:24px}
-.status{display:flex;align-items:center;gap:8px;min-height:24px;margin:0 0 16px;font-weight:700}
-.dot{width:10px;height:10px;border-radius:50%;background:#7A8485;flex-shrink:0}
+/* hero: the one large brand surface */
+.hero{background:var(--brand-deep);color:#fff;padding:72px 0 80px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:center}
+.lead{color:#D3E6E7;max-width:52ch;margin:0}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero-facts{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:700}
+.hero-address{margin:14px 0 0;color:#D3E6E7}
+
+/* tide-table opening hours */
+.panel{background:var(--white);color:var(--ink);padding:28px;border-radius:var(--r);min-width:0}
+.panel-title{font-family:var(--sans);font-size:1rem;font-weight:800;margin:0 0 12px;letter-spacing:0}
+.status{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:0 0 20px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:var(--closed)}
 .status.open .dot{background:var(--ok)}
-.facts{margin:0;color:var(--muted)}
+.hours{list-style:none;margin:0;padding:0}
+.hours li{padding:12px 0;border-top:1px solid var(--line)}
+.hours li:last-child{border-bottom:1px solid var(--line)}
+.hrow{display:flex;justify-content:space-between;gap:12px}
+.day{font-weight:600}
+.time{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hours li.today .day{color:var(--brand-deep);font-weight:800}
+.hours li.today .day::after{content:" (today)";font-weight:600;color:var(--muted)}
+.track{position:relative;height:8px;margin-top:10px;background:var(--tint)}
+.track i{position:absolute;top:0;bottom:0;background:#6E9FA5}
+.hours li.today .track i{background:var(--brand-deep)}
+.track .now{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);margin-left:-1px}
+.axis{position:relative;height:22px;margin-top:8px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
 
 /* emergency band */
-.strip{background:var(--teal-d);color:#fff;padding:40px 0}
-.strip-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
-.strip h2{margin-bottom:8px}
-.strip p{margin:0;color:#DDEBEA;max-width:60ch}
+.band{background:var(--signal-tint);padding:44px 0}
+.band-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.band h2{margin-bottom:8px;color:#5A1A10}
+.band p{margin:0;max-width:60ch}
 
-/* plain rows: services and dentists. The hover band extends 12px past the text edge
-   with box-shadow, so the text lines up with the headings. */
-.rows{border-top:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.row:hover{background:var(--hover);box-shadow:-12px 0 0 var(--hover),12px 0 0 var(--hover)}
-.row-name{flex:1 1 auto;min-width:0;font-weight:600}
-.row-price{font-weight:700;white-space:nowrap}
-.row svg{flex-shrink:0;color:var(--muted)}
-.alt{background:var(--alt)}
+/* rows: the one list component for services and dentists */
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:16px;width:calc(100% + 24px);margin:0 -12px;padding:18px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .15s}
+.row:hover{background:var(--tint)}
+.row-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row-title{font-weight:700}
+.row-desc{font-size:.875rem;color:var(--muted)}
+.row-price{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row-emergency .row-title{color:var(--signal)}
+.chev{width:18px;height:18px;flex:none;color:var(--brand)}
+.chev path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rows.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;border-top:0}
+.rows.cols-3 li{border-bottom:0;border-top:1px solid var(--line)}
+.section-tint .row:hover{background:var(--white)}
 
 /* booking */
-#book{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.book-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:start}
-.book-aside p{margin-bottom:24px}
-.emergency-box{border:1px solid #E7C9BF;background:#FBF1EE;border-radius:8px;padding:16px;color:#5A2A1B}
+.book-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
+.emergency-box{margin-top:28px;background:var(--signal-tint);border-radius:var(--r);padding:18px;color:#5A1A10}
 .emergency-box p{margin:0 0 8px}
-.emergency-box p:last-child{margin:0}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}
-form.booking{display:grid;gap:0;min-width:0}
-/* every field and group reserves one 20px line under it for its error message,
-   so the spacing is the same whether or not a message is showing */
-fieldset{border:0;margin:0;padding:0 0 24px;min-width:0;position:relative}
-legend{font-weight:700;margin-bottom:8px;padding:0}
-.field{display:flex;flex-direction:column;gap:8px;min-width:0;position:relative;padding-bottom:24px}
-.field.last{padding-bottom:0}
+.emergency-box p:last-child{margin-bottom:0}
+.aside-note{margin:24px 0 0;color:var(--muted)}
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;margin:28px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+.summary dt{color:var(--muted)}
+.summary dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+form.booking{display:grid;gap:22px;min-width:0}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+legend{font-weight:700;padding:0;margin-bottom:10px}
+.field{display:grid;gap:6px;min-width:0}
 .field label{font-weight:700}
-.opt{font-weight:400;color:var(--muted)}
-input[type=text],input[type=tel],input[type=email],input[type=date],select{width:100%;min-height:48px;font:inherit;padding:10px 12px;border:1px solid #AFA798;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
-input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--coral)}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
-.radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-.radios label{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1px solid #AFA798;border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
-.radios input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.slots + .hint{margin-top:8px}
-.slot{min-height:48px;font:inherit;font-weight:700;border:1px solid #AFA798;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
-.slot:hover{border-color:var(--teal)}
-.slot[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.hint{margin:0;color:var(--muted);font-size:var(--fs-small)}
-form.booking > .hint{margin-top:12px}
-.error{position:absolute;left:0;right:0;bottom:0;margin:0;min-height:20px;line-height:20px;color:var(--coral);font-weight:600;font-size:var(--fs-small)}
-.form-error{margin:0 0 12px;min-height:20px;line-height:20px;color:#8C3520;font-weight:700;font-size:var(--fs-small)}
-.emergency-note{background:#FBF1EE;border-radius:8px;padding:12px 16px;margin-bottom:24px;color:#5A2A1B;font-size:var(--fs-small)}
-.confirm{display:none}
-.confirm.show{display:block}
-.confirm h3{font-size:var(--fs-h);font-weight:800;color:var(--ok);line-height:1.2;margin-bottom:8px}
-.confirm dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:24px 0}
+input[type=text],input[type=tel],input[type=email],input[type=date],select{
+  width:100%;min-height:48px;font:inherit;padding:10px 12px;border:1px solid var(--field);border-radius:var(--r);background:#fff;color:var(--ink);min-width:0
+}
+input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--signal)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border:1px solid var(--field);border-radius:var(--r);background:#fff;font-weight:600;cursor:pointer}
+.choice input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.choice:has(input:checked){border-color:var(--brand);background:var(--tint);box-shadow:inset 0 0 0 1px var(--brand)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{min-height:48px;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--field);border-radius:var(--r);background:#fff;color:var(--ink);cursor:pointer;transition:background-color .15s,border-color .15s}
+.slot:hover{border-color:var(--brand)}
+.slot[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.hint{margin:0;font-size:.875rem;color:var(--muted)}
+.error{margin:0;color:var(--signal);font-weight:600;font-size:.875rem}
+.form-error{background:var(--signal-tint);border:1px solid #E7C9BF;color:#5A1A10;border-radius:var(--r);padding:12px 14px;font-weight:600}
+.form-error:empty{display:none}
+.emergency-note{background:var(--signal-tint);border-radius:var(--r);padding:12px 14px;font-size:.875rem;color:#5A1A10}
+.confirm h2{color:var(--ok);font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:8px}
+.confirm dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:18px 0}
 .confirm dt{color:var(--muted)}
 .confirm dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.confirm{display:none}
+.confirm.show{display:block}
+.confirm:focus{outline:none}
 
 /* visit */
-.visit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px}
-table.hours{width:100%;border-collapse:collapse}
-table.hours td{padding:12px 0;border-bottom:1px solid var(--line)}
-table.hours td:last-child{text-align:right;font-weight:600}
-table.hours tr.today td{color:var(--teal-d);font-weight:800}
-table.hours tr.today td:first-child::after{content:" (today)";font-weight:600;color:var(--teal)}
-.addr{font-style:normal;line-height:1.6;margin-bottom:16px}
+.visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;align-items:start}
+.addr{font-style:normal;line-height:1.6;font-size:1rem;margin-bottom:12px}
+.visit-actions{display:grid;gap:12px}
 
 /* footer */
-footer{background:var(--ink);color:#D7DEDE;padding:32px 0;font-size:var(--fs-small)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer{background:var(--ink);color:#D3E0E1;padding:40px 0;font-size:.875rem}
 footer a{color:#fff}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
 /* responsive */
-@media (min-width:981px){
-  .hero-info{margin-top:0}
-  .book-aside{position:sticky;top:96px}
+@media (min-width:900px){
+  .nav{order:0;width:auto}
 }
-@media (max-width:980px){
-  .hero-grid{grid-template-columns:minmax(0,1fr);gap:0}
-  .book-grid,.visit-grid{grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){
+  .hero-grid,.book-grid{grid-template-columns:minmax(0,1fr)}
+  .rows.cols-3{grid-template-columns:minmax(0,1fr)}
+  .book-grid{gap:40px}
+  .visit{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:901px){
+  .book-aside{position:sticky;top:32px}
 }
 @media (max-width:640px){
-  section{padding:48px 0}
-  .hero{padding:40px 0 48px}
+  .section{padding:56px 0}
+  .hero{padding:44px 0 56px}
+  .phone-link{display:none}
+  .panel{padding:20px}
   .row2{grid-template-columns:minmax(0,1fr)}
-  .cta-row .btn,.strip-inner .btn{width:100%}
-  .book-grid,.visit-grid{gap:32px}
-  .panel{padding:16px}
+  .cta-row .btn,.band-inner .btn,.visit-actions .btn{width:100%}
+  .header-actions .btn{padding:10px 14px}
+  .choices{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -154,7 +197,7 @@ footer a{color:#fff}
   <div class="wrap topbar">
     <a class="brand" href="#top" aria-label="Harbour Dental home">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" fill="#0E5A5E"/>
+        <rect width="32" height="32" rx="4" fill="#0B5563"/>
         <path d="M16 6c-3.3 0-6 2.7-6 6v1h-2v3h2v1c0 3.3 2.7 6 6 6s6-2.7 6-6v-1h2v-3h-2v-1c0-3.3-2.7-6-6-6zm0 3c1.7 0 3 1.3 3 3v4c0 1.7-1.3 3-3 3s-3-1.3-3-3v-4c0-1.7 1.3-3 3-3z" fill="#fff"/>
       </svg>
       <span>Harbour Dental</span>
@@ -162,114 +205,147 @@ footer a{color:#fff}
     <nav class="nav" aria-label="Main">
       <a href="#services">Services</a>
       <a href="#dentists">Dentists</a>
-      <a href="#visit">Hours and location</a>
+      <a href="#hours">Opening hours</a>
+      <a href="#visit">Find us</a>
     </nav>
     <div class="header-actions">
       <a class="phone-link" href="tel:+441174960142">0117 496 0142</a>
-      <a class="btn btn-ghost" href="#book">Book now</a>
+      <a class="btn btn-brand" href="#book">Book now</a>
     </div>
   </div>
 </header>
 
 <main id="top">
 
-<!-- HERO -->
+<!-- HERO: the question answered first: can I book, and when are you open -->
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Dental clinic in Bristol</h1>
-      <p class="lead">Check-ups, hygiene, fillings, root canals and crowns, with three dentists. We are accepting new patients.</p>
+      <h1>Dentists on Welsh Back, Bristol, with same-day emergency slots.</h1>
+      <p class="lead">Check-ups, hygiene, fillings, root canal treatment and crowns, from three dentists.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#book">Book an appointment</a>
-        <a class="btn btn-ghost" href="tel:+441174960142">Call 0117 496 0142</a>
+        <a class="btn btn-light" href="#book">Book an appointment</a>
+        <a class="btn btn-outline-light" href="tel:+441174960142">Call 0117 496 0142</a>
       </div>
+      <ul class="hero-facts">
+        <li>Accepting new patients</li>
+        <li>Same-day emergency slots</li>
+        <li>Three dentists</li>
+      </ul>
+      <p class="hero-address">14 Welsh Back, Bristol BS1 4SP</p>
     </div>
-    <div class="hero-info">
-      <p id="openStatus" class="status" role="status"><span class="dot" aria-hidden="true"></span><span></span></p>
-      <p class="facts">Mon to Fri 8:00 to 18:00<br>Sat 9:00 to 13:00<br>14 Welsh Back, Bristol BS1 4SP</p>
-    </div>
+
+    <aside class="panel" id="hours" aria-labelledby="hoursHeading">
+      <h2 id="hoursHeading" class="panel-title">Opening hours</h2>
+      <p id="openStatus" class="status closed" role="status"><span class="dot" aria-hidden="true"></span><span id="openText">Checking opening times</span></p>
+      <ul class="hours">
+        <li data-dow="1"><div class="hrow"><span class="day">Monday</span><span class="time">8:00 to 18:00</span></div><div class="track" aria-hidden="true"><i style="left:0;width:100%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="2"><div class="hrow"><span class="day">Tuesday</span><span class="time">8:00 to 18:00</span></div><div class="track" aria-hidden="true"><i style="left:0;width:100%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="3"><div class="hrow"><span class="day">Wednesday</span><span class="time">8:00 to 18:00</span></div><div class="track" aria-hidden="true"><i style="left:0;width:100%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="4"><div class="hrow"><span class="day">Thursday</span><span class="time">8:00 to 18:00</span></div><div class="track" aria-hidden="true"><i style="left:0;width:100%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="5"><div class="hrow"><span class="day">Friday</span><span class="time">8:00 to 18:00</span></div><div class="track" aria-hidden="true"><i style="left:0;width:100%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="6"><div class="hrow"><span class="day">Saturday</span><span class="time">9:00 to 13:00</span></div><div class="track" aria-hidden="true"><i style="left:10%;width:40%"></i><b class="now" hidden></b></div></li>
+        <li data-dow="0"><div class="hrow"><span class="day">Sunday</span><span class="time">Closed</span></div></li>
+      </ul>
+      <div class="axis" aria-hidden="true">
+        <span style="left:0%">8:00</span><span style="left:20%">10:00</span><span style="left:40%">12:00</span><span style="left:60%">14:00</span><span style="left:80%">16:00</span><span style="left:100%">18:00</span>
+      </div>
+    </aside>
   </div>
 </section>
 
 <!-- EMERGENCY -->
-<div class="strip" id="emergency">
-  <div class="wrap strip-inner">
+<section class="band" id="emergency" aria-labelledby="emergencyHeading">
+  <div class="wrap band-inner">
     <div>
-      <h2>Same-day emergency slots</h2>
-      <p>Toothache, a broken tooth or a knocked-out filling? Emergency visits are £85.</p>
+      <h2 id="emergencyHeading">Same-day emergency slots</h2>
+      <p>Toothache, a broken tooth or a knocked-out filling? Emergency visits are £85 and are booked into same-day slots when we have them.</p>
     </div>
-    <button class="btn btn-light" type="button" id="emergencyBtn">Find an emergency slot</button>
+    <button class="btn btn-signal" type="button" id="emergencyBtn">Find an emergency slot</button>
   </div>
-</div>
+</section>
 
 <!-- SERVICES -->
-<section id="services" aria-labelledby="servicesHeading">
+<section id="services" class="section" aria-labelledby="servicesHeading">
   <div class="wrap">
     <h2 id="servicesHeading">Services and prices</h2>
-    <div class="rows">
-      <a class="row" href="#book" data-service="check-up">
-        <span class="row-name">Check-up</span><span class="row-price">£55</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
-      <a class="row" href="#book" data-service="hygienist">
-        <span class="row-name">Hygienist</span><span class="row-price">£68</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
-      <a class="row" href="#book" data-service="white-filling">
-        <span class="row-name">White filling</span><span class="row-price">from £110</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
-      <a class="row" href="#book" data-service="root-canal">
-        <span class="row-name">Root canal</span><span class="row-price">from £420</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
-      <a class="row" href="#book" data-service="crown">
-        <span class="row-name">Crown</span><span class="row-price">from £650</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
-      <button class="row" type="button" data-emergency>
-        <span class="row-name">Emergency visit</span><span class="row-price">£85</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-    </div>
+    <ul class="rows">
+      <li><a class="row" href="#book" data-service="check-up" aria-label="Book a check-up, £55">
+        <span class="row-main"><span class="row-title">Check-up</span><span class="row-desc">Examination and advice on your teeth and gums.</span></span>
+        <span class="row-price">£55</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a class="row" href="#book" data-service="hygienist" aria-label="Book a hygienist visit, £68">
+        <span class="row-main"><span class="row-title">Hygienist</span><span class="row-desc">Professional clean, scale and polish.</span></span>
+        <span class="row-price">£68</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a class="row" href="#book" data-service="white-filling" aria-label="Book a white filling, from £110">
+        <span class="row-main"><span class="row-title">White filling</span><span class="row-desc">Tooth-coloured filling for a cavity or chip.</span></span>
+        <span class="row-price">from £110</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a class="row" href="#book" data-service="root-canal" aria-label="Book root canal, from £420">
+        <span class="row-main"><span class="row-title">Root canal</span><span class="row-desc">Treatment to save a tooth with an infected or damaged nerve.</span></span>
+        <span class="row-price">from £420</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a class="row" href="#book" data-service="crown" aria-label="Book a crown consultation, from £650">
+        <span class="row-main"><span class="row-title">Crown</span><span class="row-desc">A cap to protect and restore a weakened or damaged tooth.</span></span>
+        <span class="row-price">from £650</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><button class="row row-emergency" type="button" data-emergency aria-label="Find an emergency slot, £85">
+        <span class="row-main"><span class="row-title">Emergency visit</span><span class="row-desc">Same-day visit for urgent dental problems.</span></span>
+        <span class="row-price">£85</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </button></li>
+    </ul>
   </div>
 </section>
 
 <!-- DENTISTS -->
-<section id="dentists" class="alt" aria-labelledby="dentistsHeading">
+<section id="dentists" class="section section-tint" aria-labelledby="dentistsHeading">
   <div class="wrap">
-    <h2 id="dentistsHeading">Our dentists</h2>
-    <div class="rows">
-      <button class="row" type="button" data-dentist="osei">
-        <span class="row-name">Dr Amara Osei</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-      <button class="row" type="button" data-dentist="whitlock">
-        <span class="row-name">Dr Tom Whitlock</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-      <button class="row" type="button" data-dentist="fischer">
-        <span class="row-name">Dr Lena Fischer</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-    </div>
+    <h2 id="dentistsHeading">Meet the dentists</h2>
+    <ul class="rows cols-3">
+      <li><button class="row" type="button" data-dentist="osei" aria-label="Book with Dr Amara Osei">
+        <span class="row-main"><span class="row-title">Dr Amara Osei</span></span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </button></li>
+      <li><button class="row" type="button" data-dentist="whitlock" aria-label="Book with Dr Tom Whitlock">
+        <span class="row-main"><span class="row-title">Dr Tom Whitlock</span></span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </button></li>
+      <li><button class="row" type="button" data-dentist="fischer" aria-label="Book with Dr Lena Fischer">
+        <span class="row-main"><span class="row-title">Dr Lena Fischer</span></span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </button></li>
+    </ul>
   </div>
 </section>
 
 <!-- BOOKING -->
-<section id="book" aria-labelledby="bookHeading">
+<section id="book" class="section section-white" aria-labelledby="bookHeading">
   <div class="wrap book-grid">
     <div class="book-aside">
       <h2 id="bookHeading">Book an appointment</h2>
-      <p>Need to change or cancel? Call <a href="tel:+441174960142">0117 496 0142</a>.</p>
+      <dl class="summary">
+        <dt>Treatment</dt><dd id="sumTreatment">Not chosen</dd>
+        <dt>Price</dt><dd id="sumPrice">Not chosen</dd>
+        <dt>Dentist</dt><dd id="sumDentist">No preference</dd>
+        <dt>Date and time</dt><dd id="sumWhen">Not chosen</dd>
+      </dl>
       <div class="emergency-box">
-        <p><strong>In severe pain, or swelling that affects your breathing or swallowing?</strong></p>
+        <p><strong>Severe pain, or swelling that affects your breathing or swallowing?</strong></p>
         <p>Do not wait for a booking. Call 999 or go to your nearest A&amp;E now.</p>
       </div>
+      <p class="aside-note">Need to change or cancel? Call <a href="tel:+441174960142">0117 496 0142</a>.</p>
     </div>
 
-    <div class="panel">
+    <div>
       <form class="booking" id="bookingForm" novalidate>
+        <div class="form-error" id="formError" role="alert" tabindex="-1"></div>
 
         <div class="field">
           <label for="service">Treatment</label>
@@ -282,27 +358,27 @@ footer a{color:#fff}
             <option value="crown">Crown, from £650</option>
             <option value="emergency">Emergency visit, £85</option>
           </select>
-          <p class="error" id="serviceError"></p>
+          <p class="error" id="serviceError" hidden></p>
         </div>
 
         <div class="emergency-note" id="emergencyNote" hidden>
           <strong>Emergency visit:</strong> same-day slots only. If you cannot get a slot or your problem is getting worse, call <a href="tel:+441174960142">0117 496 0142</a>.
         </div>
 
-        <div class="field">
-          <label for="dentist">Dentist</label>
-          <select id="dentist" name="dentist">
-            <option value="any">No preference (first available)</option>
-            <option value="Dr Amara Osei">Dr Amara Osei</option>
-            <option value="Dr Tom Whitlock">Dr Tom Whitlock</option>
-            <option value="Dr Lena Fischer">Dr Lena Fischer</option>
-          </select>
-        </div>
+        <fieldset>
+          <legend>Dentist</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="dentist" value="any" checked> No preference</label>
+            <label class="choice"><input type="radio" name="dentist" value="Dr Amara Osei"> Dr Amara Osei</label>
+            <label class="choice"><input type="radio" name="dentist" value="Dr Tom Whitlock"> Dr Tom Whitlock</label>
+            <label class="choice"><input type="radio" name="dentist" value="Dr Lena Fischer"> Dr Lena Fischer</label>
+          </div>
+        </fieldset>
 
         <div class="field">
           <label for="date">Date</label>
           <input type="date" id="date" name="date" required>
-          <p class="error" id="dateError"></p>
+          <p class="error" id="dateError" hidden></p>
         </div>
 
         <fieldset>
@@ -310,85 +386,73 @@ footer a{color:#fff}
           <div class="slots" id="slots" aria-live="polite"></div>
           <p class="hint" id="slotHint">Pick a date to see free times.</p>
           <input type="hidden" id="timeInput" name="time">
-          <p class="error" id="timeError"></p>
+          <p class="error" id="timeError" hidden></p>
         </fieldset>
 
         <fieldset>
           <legend>Are you a new patient?</legend>
-          <div class="radios">
-            <label><input type="radio" name="patient" value="new"> New patient</label>
-            <label><input type="radio" name="patient" value="existing"> Existing patient</label>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="patient" value="new"> New patient</label>
+            <label class="choice"><input type="radio" name="patient" value="existing"> Existing patient</label>
           </div>
-          <p class="error" id="patientError"></p>
+          <p class="error" id="patientError" hidden></p>
         </fieldset>
 
         <div class="row2">
           <div class="field">
             <label for="name">Full name</label>
             <input type="text" id="name" name="name" autocomplete="name" required>
-            <p class="error" id="nameError"></p>
+            <p class="error" id="nameError" hidden></p>
           </div>
           <div class="field">
             <label for="phone">Mobile or phone</label>
             <input type="tel" id="phone" name="phone" autocomplete="tel" required>
-            <p class="error" id="phoneError"></p>
+            <p class="error" id="phoneError" hidden></p>
           </div>
         </div>
 
         <div class="field">
-          <label for="email">Email <span class="opt">(optional, for confirmation)</span></label>
+          <label for="email">Email (optional, for confirmation)</label>
           <input type="email" id="email" name="email" autocomplete="email">
-          <p class="error" id="emailError"></p>
+          <p class="error" id="emailError" hidden></p>
         </div>
 
-        <div class="field last">
-          <label for="notes">Anything we should know? <span class="opt">(optional)</span></label>
-          <input type="text" id="notes" name="notes" placeholder="For example: pain on the lower left">
+        <div class="field">
+          <label for="notes">Anything we should know? (optional)</label>
+          <input type="text" id="notes" name="notes" placeholder="For example: pain on a lower tooth">
         </div>
 
-        <div class="form-error" id="formError" role="alert"></div>
-        <button class="btn btn-primary" type="submit" id="submitBtn">Request this appointment</button>
-        <p class="hint">We will confirm by phone or email.</p>
+        <button class="btn btn-brand" type="submit" id="submitBtn">Request appointment</button>
+        <p class="hint">The front desk will confirm by phone or email.</p>
       </form>
 
       <div class="confirm" id="confirm" role="status" tabindex="-1">
-        <h3>Appointment request received</h3>
+        <h2>Appointment request received</h2>
         <p id="confirmText"></p>
         <dl id="confirmList"></dl>
         <p class="muted">Quote your reference when you call <a href="tel:+441174960142">0117 496 0142</a>.</p>
-        <button class="btn btn-ghost" type="button" id="newBooking">Make another booking</button>
+        <button class="btn btn-outline" type="button" id="newBooking">Make another booking</button>
       </div>
     </div>
   </div>
 </section>
 
 <!-- VISIT -->
-<section id="visit" aria-labelledby="visitHeading">
+<section id="visit" class="section" aria-labelledby="visitHeading">
   <div class="wrap">
-    <h2 id="visitHeading">Hours and location</h2>
-    <div class="visit-grid">
+    <h2 id="visitHeading">Find us</h2>
+    <div class="visit">
       <div>
-        <h3>Opening hours</h3>
-        <table class="hours">
-          <tbody>
-            <tr data-dow="1"><td>Monday</td><td>8:00 to 18:00</td></tr>
-            <tr data-dow="2"><td>Tuesday</td><td>8:00 to 18:00</td></tr>
-            <tr data-dow="3"><td>Wednesday</td><td>8:00 to 18:00</td></tr>
-            <tr data-dow="4"><td>Thursday</td><td>8:00 to 18:00</td></tr>
-            <tr data-dow="5"><td>Friday</td><td>8:00 to 18:00</td></tr>
-            <tr data-dow="6"><td>Saturday</td><td>9:00 to 13:00</td></tr>
-            <tr data-dow="0"><td>Sunday</td><td>Closed</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div>
-        <h3>Address and phone</h3>
         <address class="addr">
           Harbour Dental<br>
           14 Welsh Back<br>
           Bristol BS1 4SP
         </address>
-        <p>Phone: <a href="tel:+441174960142"><strong>0117 496 0142</strong></a></p>
+        <p style="margin-top:16px">Phone <a href="tel:+441174960142"><strong>0117 496 0142</strong></a></p>
+      </div>
+      <div class="visit-actions">
+        <a class="btn btn-brand" href="#book">Book an appointment</a>
+        <a class="btn btn-outline" href="tel:+441174960142">Call 0117 496 0142</a>
       </div>
     </div>
   </div>
@@ -397,9 +461,13 @@ footer a{color:#fff}
 </main>
 
 <footer>
-  <div class="wrap">
-    <div>Harbour Dental, 14 Welsh Back, Bristol BS1 4SP. Phone <a href="tel:+441174960142">0117 496 0142</a></div>
-    <div>Copyright 2026 Harbour Dental. All rights reserved.</div>
+  <div class="wrap foot">
+    <div>
+      <strong>Harbour Dental</strong><br>
+      14 Welsh Back, Bristol BS1 4SP<br>
+      <a href="tel:+441174960142">0117 496 0142</a>
+    </div>
+    <div>© 2026 Harbour Dental. All rights reserved.</div>
   </div>
 </footer>
 
@@ -419,7 +487,6 @@ footer a{color:#fff}
   function pad(n) { return String(n).padStart(2, '0'); }
   function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parseKey(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-  // One time format everywhere: hour without a leading zero, minutes always two digits (8:00, 13:30).
   function hm(mins) { return Math.floor(mins / 60) + ':' + pad(mins % 60); }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
 
@@ -451,33 +518,57 @@ footer a{color:#fff}
 
   var today = new Date();
   today.setHours(0, 0, 0, 0);
+  var formEl = $('#bookingForm');
   var dateEl = $('#date');
   var timeEl = $('#timeInput');
   var serviceEl = $('#service');
-  var dentistEl = $('#dentist');
   var slotsEl = $('#slots');
   var hintEl = $('#slotHint');
 
   dateEl.min = keyOf(today);
   dateEl.max = keyOf(addDays(today, 60));
 
-  // Open / closed status and today's row in the hours table.
+  // Open / closed status, and today's row and current-time marker on the tide table.
   function renderStatus() {
     var now = new Date();
     var h = HOURS[now.getDay()];
     var mins = now.getHours() * 60 + now.getMinutes();
+    var isOpen = !!h && mins >= h[0] * 60 && mins < h[1] * 60;
     var el = $('#openStatus');
-    if (h && mins >= h[0] * 60 && mins < h[1] * 60) {
-      el.className = 'status open';
-      el.innerHTML = '<span class="dot" aria-hidden="true"></span><span>Open now. Closes at ' + hm(h[1] * 60) + ' today.</span>';
-    } else {
-      el.className = 'status closed';
-      el.innerHTML = '<span class="dot" aria-hidden="true"></span><span>Closed now. For urgent problems, call 0117 496 0142.</span>';
-    }
-    var rows = document.querySelectorAll('table.hours tr[data-dow]');
+    el.className = isOpen ? 'status open' : 'status closed';
+    $('#openText').textContent = isOpen
+      ? 'Open now, closes at ' + hm(h[1] * 60) + ' today.'
+      : 'Closed right now. For urgent problems, call 0117 496 0142.';
+
+    var rows = document.querySelectorAll('.hours li[data-dow]');
     for (var i = 0; i < rows.length; i++) {
-      rows[i].classList.toggle('today', Number(rows[i].getAttribute('data-dow')) === now.getDay());
+      var li = rows[i];
+      var isToday = Number(li.getAttribute('data-dow')) === now.getDay();
+      li.classList.toggle('today', isToday);
+      var mark = li.querySelector('.now');
+      if (mark) {
+        var showMark = isToday && isOpen;
+        mark.hidden = !showMark;
+        if (showMark) mark.style.left = ((mins - h[0] * 60) / ((h[1] - h[0]) * 60) * 100) + '%';
+      }
     }
+  }
+
+  // Live summary beside the form: what has been chosen so far, and what it costs.
+  var SERVICE_NAME = { 'check-up': 'Check-up', 'hygienist': 'Hygienist', 'white-filling': 'White filling', 'root-canal': 'Root canal', 'crown': 'Crown', 'emergency': 'Emergency visit' };
+  var SERVICE_PRICE = { 'check-up': '£55', 'hygienist': '£68', 'white-filling': 'from £110', 'root-canal': 'from £420', 'crown': 'from £650', 'emergency': '£85' };
+  function updateSummary() {
+    var s = serviceEl.value;
+    var r = formEl.querySelector('input[name="dentist"]:checked');
+    var when = '';
+    if (dateEl.value) {
+      when = parseKey(dateEl.value).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      when += timeEl.value ? ' at ' + timeEl.value : ', time not chosen';
+    }
+    $('#sumTreatment').textContent = s ? SERVICE_NAME[s] : 'Not chosen';
+    $('#sumPrice').textContent = s ? SERVICE_PRICE[s] : 'Not chosen';
+    $('#sumDentist').textContent = r && r.value !== 'any' ? r.value : 'No preference';
+    $('#sumWhen').textContent = when || 'Not chosen';
   }
 
   function setService(value) {
@@ -487,6 +578,7 @@ footer a{color:#fff}
 
   function toggleEmergencyNote() {
     $('#emergencyNote').hidden = serviceEl.value !== 'emergency';
+    updateSummary();
   }
 
   function selectSlot(btn, time) {
@@ -494,7 +586,8 @@ footer a{color:#fff}
     for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-pressed', 'true');
     timeEl.value = time;
-    $('#timeError').textContent = '';
+    $('#timeError').hidden = true;
+    updateSummary();
   }
 
   function renderSlots() {
@@ -536,9 +629,12 @@ footer a{color:#fff}
   dateEl.value = slotsFor(todayKey).length ? todayKey : nextOpenKey(addDays(today, 1));
   renderSlots();
   renderStatus();
+  updateSummary();
   setInterval(renderStatus, 60000);
 
   dateEl.addEventListener('change', renderSlots);
+  // Any change inside the form (date, dentist, patient type, treatment) refreshes the summary.
+  formEl.addEventListener('change', updateSummary);
   serviceEl.addEventListener('change', toggleEmergencyNote);
 
   // Emergency: same-day slot, or the next open day when today is over.
@@ -558,19 +654,20 @@ footer a{color:#fff}
     b.addEventListener('click', pickEmergency);
   });
 
-  // Service rows preselect the treatment (the row link then jumps to the form).
+  // Service rows preselect the treatment (the href then moves to the form).
   document.querySelectorAll('[data-service]').forEach(function (a) {
     a.addEventListener('click', function () { setService(a.getAttribute('data-service')); });
   });
 
-  // Dentist rows preselect the dentist and go to the form.
+  // Dentist rows preselect the dentist, then move to the form.
   document.querySelectorAll('[data-dentist]').forEach(function (b) {
     b.addEventListener('click', function () {
       var name = DENTISTS[b.getAttribute('data-dentist')];
-      for (var i = 0; i < dentistEl.options.length; i++) {
-        if (dentistEl.options[i].value === name) dentistEl.selectedIndex = i;
-      }
-      $('#book').scrollIntoView({ block: 'start' });
+      var radio = formEl.querySelector('input[name="dentist"][value="' + name + '"]');
+      if (radio) radio.checked = true;
+      updateSummary();
+      $('#book').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      dateEl.focus({ preventScroll: true });
     });
   });
 
@@ -580,6 +677,7 @@ footer a{color:#fff}
     var msgEl = $('#' + id + 'Error');
     var input = $('#' + id);
     msgEl.textContent = msg || '';
+    msgEl.hidden = !msg;
     if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
     return !!msg;
   }
@@ -603,27 +701,28 @@ footer a{color:#fff}
     return bad;
   }
 
-  $('#bookingForm').addEventListener('submit', function (e) {
+  formEl.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target;
+    var dentistRadio = formEl.querySelector('input[name="dentist"]:checked');
+    var patientRadio = formEl.querySelector('input[name="patient"]:checked');
     var data = {
-      service: f.service.value,
-      dentist: f.dentist.value,
-      date: f.date.value,
+      service: serviceEl.value,
+      dentist: dentistRadio ? dentistRadio.value : 'any',
+      date: dateEl.value,
       time: timeEl.value,
-      patient: (f.querySelector('input[name="patient"]:checked') || {}).value || '',
-      name: f.name.value,
-      phone: f.phone.value,
-      email: f.email.value.trim(),
-      notes: f.notes.value.trim()
+      patient: patientRadio ? patientRadio.value : '',
+      name: $('#name').value,
+      phone: $('#phone').value,
+      email: $('#email').value.trim(),
+      notes: $('#notes').value.trim()
     };
     var errors = validate(data);
     var box = $('#formError');
     if (errors.length) {
       box.textContent = 'Please check the highlighted details: ' + errors.length + (errors.length === 1 ? ' problem.' : ' problems.');
-      var firstBad = f.querySelector('[aria-invalid="true"]:not([type="hidden"])');
+      var firstBad = formEl.querySelector('[aria-invalid="true"]');
       if (firstBad) firstBad.focus();
-      else box.scrollIntoView({ block: 'center' });
+      else box.focus();
       return;
     }
     box.textContent = '';
@@ -653,18 +752,17 @@ footer a{color:#fff}
     $('#confirmText').textContent = 'Thanks, ' + data.name.trim().split(' ')[0] + '. We have your request for ' + dateLabel + ' at ' + data.time + '. The front desk will confirm it by phone' + (data.email ? ' or email' : '') + '.';
 
     // TODO: send `data` to the clinic's booking system here. Nothing leaves this page yet.
-    f.hidden = true;
+    formEl.hidden = true;
     var conf = $('#confirm');
     conf.classList.add('show');
     conf.focus();
   });
 
   $('#newBooking').addEventListener('click', function () {
-    var f = $('#bookingForm');
-    f.reset();
-    f.hidden = false;
+    formEl.reset();
+    formEl.hidden = false;
     $('#confirm').classList.remove('show');
-    dateEl.value = todayKey && slotsFor(todayKey).length ? todayKey : nextOpenKey(addDays(today, 1));
+    dateEl.value = slotsFor(todayKey).length ? todayKey : nextOpenKey(addDays(today, 1));
     renderSlots();
     toggleEmergencyNote();
     $('#book').scrollIntoView({ block: 'start' });
