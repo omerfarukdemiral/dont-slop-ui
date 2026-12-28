@@ -66,6 +66,7 @@ const page = ({ title, description, path, body, og = t.og }) => `<!doctype html>
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
+<script src="/count.js" defer></script>
 </head>
 <body>
 <nav class="nav" aria-label="${t.menu}"><a class="me" href="https://ofd.works" aria-label="ofd.works"><img src="/media/omer.webp" alt="" width="34" height="34"></a><a class="home" href="${homePath}">dont-slop-ui</a>${Object.entries(t.nav).map(([id, label]) => `<a${id === 'examples' ? ' class="keep"' : ''} href="${homePath}#${id}">${label}</a>`).join('')}<a class="lang" href="${text[t.other.lang].base + path || '/'}" lang="${t.other.lang}" hreflang="${t.other.lang}" aria-label="${t.other.name}">${t.other.label}</a></nav>
@@ -182,7 +183,7 @@ return [homePath, ...briefs.map(b => `${t.base}/examples/${b.id}`)];
 const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
-for (const f of ['style.css', 'app.js', 'icon.svg', 'fonts', 'media']) cpSync(join(root, 'site', f), join(dist, f), { recursive: true });
+for (const f of ['style.css', 'app.js', 'count.js', 'icon.svg', 'fonts', 'media']) cpSync(join(root, 'site', f), join(dist, f), { recursive: true });
 cpSync(join(root, 'skills/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.md'));
 cpSync(join(root, 'tr/dont-slop-ui/SKILL.md'), join(dist, 'SKILL.tr.md'));
 const paths = Object.keys(text).flatMap(site);
