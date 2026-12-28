@@ -7,8 +7,8 @@ const read = p => readFileSync(join(root, p), 'utf8');
 const json = p => JSON.parse(read(p));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const SITE = 'https://dont-ui-slop.ofd.works';
-// Set to the GitHub URL once the repository is public. Empty means no link in the footer.
-const REPO = '';
+// Empty means no link in the footer.
+const REPO = 'https://github.com/omerfarukdemiral/dont-slop-ui';
 const briefs = json('experiments/briefs.json');
 const results = json('experiments/results.json');
 const findings = json('site/findings.json');
