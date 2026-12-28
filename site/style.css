@@ -97,7 +97,11 @@ footer p + p { margin-top: 8px; }
   th, td { padding-left: 12px; }
 }
 @media (max-width: 520px) {
-  header { gap: 14px; }
+  /* Name and language on the first row, section links on the second. */
+  header { flex-wrap: wrap; gap: 0 20px; padding: 12px 0; }
+  header a { order: 2; }
+  header a:first-child, header .lang { order: 1; }
+  header::after { content: ""; order: 1; flex-basis: 100%; }
   .install { flex-direction: column; align-items: stretch; }
   table { font-size: var(--s); }
   th, td { padding-left: 8px; }

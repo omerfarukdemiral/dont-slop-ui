@@ -2,7 +2,7 @@
 
 A skill with 30 rules that keep AI agents from shipping generic interfaces. The agent builds a screen, takes a screenshot, checks it against the rules and fixes what fails.
 
-Before and after examples from ten sectors: https://dont-ui-slop.ofd.works
+Before and after examples from ten sectors: https://dont-ui-slop.ofd.works (Turkish: https://dont-ui-slop.ofd.works/tr)
 
 ## Install
 
@@ -52,6 +52,7 @@ node experiments/shoot.mjs after
 node experiments/run.mjs audit
 node experiments/measure.mjs         # writes experiments/results.json
 node scripts/media.mjs               # screenshots and videos, needs ffmpeg
+node scripts/media.mjs --tr          # Turkish videos, text in site/tr.json
 node scripts/build.mjs               # writes dist/
 ```
 

@@ -12,8 +12,8 @@ for (const input of document.querySelectorAll('input[type=range]')) {
 for (const button of document.querySelectorAll('[data-copy]')) {
   const label = button.textContent;
   button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent.trim()); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Select and copy'; }
+    try { await navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent.trim()); button.textContent = button.dataset.copied; }
+    catch { button.textContent = button.dataset.failed; }
     setTimeout(() => { button.textContent = label; }, 1600);
   });
 }
