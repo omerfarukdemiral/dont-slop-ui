@@ -57,14 +57,24 @@ main { position: relative; margin-left: var(--x); padding-left: var(--gut); padd
 .mini .s { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mini .pip { font-family: "Futura", "Futura Std", Impact, "Arial Narrow", sans-serif; font-weight: 800; font-stretch: condensed; }
 .mini .c { position: absolute; left: 82%; top: 87%; width: 30px; fill: #000; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
+.mini p { position: absolute; top: calc(100% + 10px); right: 0; left: 0; height: 24px; font-size: var(--s); color: var(--muted); text-align: right; }
+.mini p span { position: absolute; right: 0; opacity: 0; }
+.mini p .n1 { opacity: 1; }
 .mini .s2, .mini .s3, .mini .s4, .mini .c { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .mini .s2, .mini .s3, .mini .s4, .mini .c { visibility: visible; }
   .mini .s1, .mini .s2, .mini .s3, .mini .s4, .mini .c { animation: 16s linear 1s infinite both; }
   .mini .s1 { animation-name: look1; } .mini .s2 { animation-name: look2; } .mini .s3 { animation-name: look3; } .mini .s4 { animation-name: look4; }
   .mini .c { animation-name: press; }
+  .mini p span { animation: 16s linear 1s infinite both; }
+  .mini .n0 { animation-name: say0; } .mini .n1 { animation-name: say1; } .mini .n2 { animation-name: say2; } .mini .n3 { animation-name: say3; } .mini .n4 { animation-name: say4; }
   .mini:hover * { animation-play-state: paused; }
 }
+@keyframes say0 { 0%, 19.5% { opacity: 1; } 21%, 100% { opacity: 0; } }
+@keyframes say1 { 0%, 21% { opacity: 0; } 22.5%, 44.5% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes say2 { 0%, 46% { opacity: 0; } 47.5%, 69.5% { opacity: 1; } 71%, 100% { opacity: 0; } }
+@keyframes say3 { 0%, 71% { opacity: 0; } 72.5%, 94.5% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes say4 { 0%, 96% { opacity: 0; } 97.5%, 100% { opacity: 1; } }
 @keyframes look1 { 0%, 18.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 24.5%, 100% { clip-path: circle(125% at 84% 88%); } }
 @keyframes look2 { 0%, 43.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 49.5%, 100% { clip-path: circle(125% at 84% 88%); } }
 @keyframes look3 { 0%, 68.75% { clip-path: circle(0 at 84% 88%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 74.5%, 100% { clip-path: circle(125% at 84% 88%); } }
@@ -154,7 +164,7 @@ html.js .now:not([data-seen]) { opacity: 0; visibility: hidden; }
 .now svg { width: 18px; fill: currentColor; }
 .now .wait, .now[data-playing] .go { display: none; }
 .now[data-playing] .wait { display: block; }
-.film .now ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; }
+.film .now ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; margin: 0; }
 .film .now li { padding: 0; }
 .film .now li::before { display: none; }
 .now li button { display: block; width: 100%; height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer; }
@@ -180,16 +190,36 @@ html.js .now:not([data-seen]) { opacity: 0; visibility: hidden; }
 .trio.big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .trio.big figure:first-child { grid-column: 1 / -1; }
 
-/* Examples: one large, two small, repeated */
-.examples { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 24px; margin-top: 48px; }
-.examples li:nth-child(3n + 1) { grid-column: 1 / -1; }
-.examples a { display: block; text-decoration: none; }
-.examples video { aspect-ratio: 16 / 10; }
-.examples .cap { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; }
-.examples .cap span { color: var(--faint); }
-.examples h3 { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s var(--ease); }
-.examples a:hover h3 { background-size: 100% 1px; }
-@media (hover: hover) { .examples a:hover video { scale: 1.015; } }
+/* Examples: one stage. --cut is the share of the finished page that is uncovered. */
+.show { --cut: 50%; width: min(100%, (100vh - 330px) * 1.6); min-width: min(100%, 640px); margin-top: 36px; }
+.stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #111; }
+.slide, .slide .after { position: absolute; inset: 0; }
+.slide { animation: slide-in .5s var(--ease); }
+.slide .after { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.stage .edge { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 3px; margin-left: -1.5px; background: var(--accent); pointer-events: none; }
+.show[data-all] .edge { opacity: 0; }
+/* The names sit on the side of the line where their page is. The page you do not see is dimmed. */
+.sides { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.sides b { padding: 7px 16px; border-radius: 999px; font-weight: 700; line-height: 1.4; transition: background-color .3s, color .3s; }
+.sides .was { background: var(--fg); color: #000; }
+.sides .is { background: var(--accent); color: #000; }
+.show[data-all="before"] .is, .show[data-all="after"] .was { background: #1a1a1a; color: #8a8a8a; }
+@keyframes slide-in { from { opacity: 0; } }
+.about { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 20px; }
+.about .toggle { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: inherit; cursor: pointer; }
+.about .toggle:hover { background: rgba(255, 255, 255, .16); }
+.about svg { width: 18px; fill: currentColor; }
+.about .wait, .show[data-playing] .go { display: none; }
+.show[data-playing] .wait { display: block; }
+.texts { display: grid; }
+.texts > div { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: baseline; }
+.texts > [hidden] { display: grid; visibility: hidden; }
+.texts p { grid-row: 2; margin: 0; color: var(--muted); }
+.texts h3 { grid-area: 1 / 1; }
+.texts a { grid-area: 1 / 2; }
+.show ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+.show li button { width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-top: 2px solid; border-image: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), #333 0) 1; background: none; color: var(--faint); font: inherit; font-size: var(--s); text-align: left; cursor: pointer; }
+.show li button:hover, .show li [aria-current] { color: var(--fg); }
 
 table { width: 100%; margin-top: 40px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 15px 0 15px 20px; text-align: right; border-bottom: 1px solid var(--rule); font-weight: 400; }
@@ -266,8 +296,10 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .film li::before { right: 0; top: auto; bottom: 0; height: 1px; }
   .parts > li, .two { grid-template-columns: minmax(0, 1fr); }
   .steps.many { columns: 1; }
-  .trio, .trio.big, .examples { grid-template-columns: minmax(0, 1fr); }
-  .examples { gap: 40px; }
+  .trio, .trio.big { grid-template-columns: minmax(0, 1fr); }
+  .texts > div { grid-template-columns: minmax(0, 1fr); }
+  .texts a { grid-area: 3 / 1; justify-self: start; margin-top: 8px; }
+  .show ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   th, td { padding-left: 10px; font-size: var(--s); }
   .changes li { grid-template-columns: 84px 1fr; }
   .pair { gap: 12px; }

@@ -12,7 +12,8 @@ export const text = {
     lead: 'With this skill, your AI agent checks the usability and design of its own screens and corrects them before you see them.',
     install: 'Install', copy: 'Copy', copied: 'Copied', copyFailed: 'Text selected, copy it with the keyboard',
     npxNote: 'Needs Node.js. Asks which agent to install for.', curlNote: 'Saves the file for Claude Code.',
-    mini: { pill: 'AI-powered', slop: ['Unlock your potential', 'Seamless sessions for everyone', 'Get started now'], day: 'Tuesday 12', book: 'Book', nadia: ['One hour.', 'One answer.'], tolga: ['Leave with', 'a course.', 'Tuesday'], pip: ['NO', 'WAFFLE.'] },
+    show: { before: 'Before the skill', after: 'After the skill' }, details: 'See the whole example',
+    mini: { now: n => `After the skill, ${n}`, pill: 'AI-powered', slop: ['Unlock your potential', 'Seamless sessions for everyone', 'Get started now'], day: 'Tuesday 12', book: 'Book', nadia: ['One hour.', 'One answer.'], tolga: ['Leave with', 'a course.', 'Tuesday'], pip: ['NO', 'WAFFLE.'] },
     stepsFilm: { label: 'Steps of the film', play: 'Play', pause: 'Pause', before: 'The page before the skill', after: 'The page after the skill',
       why: ["Terracotta is the colour of the restaurant, but the page only uses it on buttons.", "Every booking has its own box, inside another box.", "Twelve equal squares. Nothing shows which table is round or seats six.", "Zero waiting guests get a box as big as the 42 free seats.", "Kowalski is 20 minutes late, but the name is as small as all the others.", "Every upcoming booking has a filled button too, so the next one does not stand out."],
       list: [['D4', 'Terracotta fills the floor'], [28, 'The boxes around the bookings go'], ['D5', 'The squares become tables with chairs'], [5, 'Four of the six counters go'], ['D3', 'The late party gets the largest type'], [26, 'Only the next party keeps a filled button']] },
@@ -44,7 +45,7 @@ export const text = {
     fullAlt: (mobile, after) => `Full ${mobile ? 'mobile' : 'desktop'} page ${after ? 'after' : 'before'} the skill`,
     desktop: 'Desktop', mobile: 'Mobile', brief: 'The brief', briefNote: '',
     all: 'All examples', next: s => `Next: ${s}`,
-    credit: 'The 30 rules come from "How to unslop your UI", a video series by Gökhan Kurt (@gkurttech). The other steps, the experiment and this site are by <a href="https://ofd.works">Ömer Faruk Demiral</a>. Free to use under the MIT license.',
+    credit: 'The skill, the experiment and this site are by <a href="https://ofd.works">Ömer Faruk Demiral</a>. Free to use under the MIT license.',
     links: ['Skill in English', 'Skill in Turkish', 'Source on GitHub'],
   },
   tr: {
@@ -60,7 +61,8 @@ export const text = {
     install: 'Kurulum', copy: 'Kopyala', copied: 'Kopyalandı', copyFailed: 'Metin seçildi, klavyeyle kopyala',
     npxNote: 'Node.js gerekir. Hangi ajana kurulacağını sorar.', curlNote: 'Türkçe dosyayı Claude Code için kaydeder.',
     // The first screen is slop on purpose.
-    mini: { pill: 'AI destekli', slop: ['Potansiyelini keşfet', 'Herkes için kusursuz seanslar', 'Hemen başla'], day: '12 Ocak Salı', book: 'Ayır', nadia: ['Bir saat.', 'Bir cevap.'], tolga: ['Rotanla', 'ayrıl.', 'Salı'], pip: ['LAFI', 'UZATMA.'] },
+    show: { before: 'Skill öncesi', after: 'Skill sonrası' }, details: 'Örneğin tamamını gör',
+    mini: { now: n => `Skill sonrası, ${n}`, pill: 'AI destekli', slop: ['Potansiyelini keşfet', 'Herkes için kusursuz seanslar', 'Hemen başla'], day: '12 Ocak Salı', book: 'Ayır', nadia: ['Bir saat.', 'Bir cevap.'], tolga: ['Rotanla', 'ayrıl.', 'Salı'], pip: ['LAFI', 'UZATMA.'] },
     stepsFilm: { label: 'Videonun adımları', play: 'Oynat', pause: 'Duraklat', before: 'Skill öncesi sayfa', after: 'Skill sonrası sayfa',
       why: ["Terracotta restoranın rengi, sayfa onu yalnız butonlarda kullanıyor.", "Her rezervasyon ayrı kutuda, o kutular da başka bir kutunun içinde.", "On iki eşit kare. Hangi masa yuvarlak, hangisi altı kişilik belli olmuyor.", "Bekleyen 0 kişi, boş 42 koltukla aynı boyda kutuda duruyor.", "Kowalski 20 dakika gecikmiş, adı diğerleri kadar küçük.", "Bekleyen her rezervasyonda da dolu buton var, sıradaki öne çıkmıyor."],
       list: [['D4', 'Terracotta salonu kaplıyor'], [28, 'Rezervasyonların kutuları siliniyor'], ['D5', 'Kareler sandalyeli masalara dönüşüyor'], [5, 'Altı sayaçtan dördü siliniyor'], ['D3', 'En büyük yazı geciken misafir oluyor'], [26, 'Dolu buton yalnız sıradaki misafirde kalıyor']] },
@@ -92,7 +94,7 @@ export const text = {
     fullAlt: (mobile, after) => `${mobile ? 'Mobil' : 'Masaüstü'} sayfanın tamamı, skill ${after ? 'sonrası' : 'öncesi'}`,
     desktop: 'Masaüstü', mobile: 'Mobil', brief: 'Brief', briefNote: 'Modele İngilizce verildi. Bu metin çevirisidir.',
     all: 'Tüm örnekler', next: s => `Sonraki örnek, ${s}`,
-    credit: '30 kural, Gökhan Kurt\'un (@gkurttech) "How to unslop your UI" video serisinden geliyor. Diğer adımlar, deney ve bu site <a href="https://ofd.works">Ömer Faruk Demiral</a>\'a ait. MIT lisansıyla ücretsiz kullanılır.',
+    credit: 'Skill, deney ve site <a href="https://ofd.works">Ömer Faruk Demiral</a>\'a ait. MIT lisansıyla ücretsiz kullanılır.',
     links: ['İngilizce skill', 'Türkçe skill', "GitHub'da kaynak kod"],
   },
 };

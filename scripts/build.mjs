@@ -86,7 +86,6 @@ const icons = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="c" d="M7
 // lines: [tab, sign, text, note]. One entry shows no tabs.
 const copyBox = (id, label, lines) => `<div class="term" id="${id}">${lines.length > 1 ? `<div class="tabs" role="tablist" aria-label="${label}">${lines.map(([tab], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${tab}</button>`).join('')}</div>` : ''}
 ${lines.map(([, sign, value, note], i) => `<div class="panel"${lines.length > 1 ? ` role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"` : ''}${i ? ' hidden' : ''}><div class="line-in"><code><i aria-hidden="true">${sign}</i><span>${esc(value)}</span></code><button class="copy" type="button" aria-label="${t.copy}" title="${t.copy}">${icons}</button></div>${note ? `<small>${note}</small>` : ''}</div>`).join('')}<span class="said" role="status" data-copied="${t.copied}" data-failed="${t.copyFailed}"></span></div>`;
-// A film opens on the page before the skill, a card rests on the page after it.
 const video = (b, { film, eager } = {}) => `<video src="/media/${b.id}/morph.mp4" poster="/media/${b.id}/${film ? 'before-desktop' : 'morph'}.webp" width="1920" height="1200" muted loop playsinline preload="${eager ? 'auto' : 'none'}"${film ? '' : ' data-start="6.2"'} aria-label="${esc(t.filmLabel(b.screen))}"></video>`;
 const hero = briefs.find(b => b.id === findings.hero);
 // The page named in site/steps.json has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
@@ -125,7 +124,16 @@ const pip = `<rect width="372" height="300" fill="#ff5fa2"/><rect y="196" width=
 <polygon points="${burst(310, 64, 55, 18)}" fill="#ff6b1a" stroke="#1b0b2e" stroke-width="3" stroke-linejoin="round"/><text x="310" y="80" font-size="44" text-anchor="middle" transform="rotate(5 310 64)">£90</text>
 <g transform="rotate(-4 100 236)"><path d="M38 214l12-10h100l12 10v66H38z" fill="#ffe14a" stroke="#1b0b2e" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="216" r="5" fill="#ff5fa2" stroke="#1b0b2e" stroke-width="3"/><text x="100" y="265" font-size="38" text-anchor="middle">10:00</text></g>
 <rect x="236" y="234" width="120" height="46" fill="#00a86b"/><text x="296" y="266" font-size="24" text-anchor="middle">${t.mini.book.toLocaleUpperCase(lang)}</text></g>`;
-const mini = `<div class="mini" aria-hidden="true">${[['s0', slop], ['s1', nadia], ['s2', tolga], ['s3', pip], ['s4', slop.replace(/<defs>.*?<\/defs>/, '')]].map(([c, body]) => `<svg class="s ${c}" viewBox="0 0 372 300">${body}</svg>`).join('')}<svg class="c" viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg></div>`;
+const mini = `<div class="mini" aria-hidden="true">${[['s0', slop], ['s1', nadia], ['s2', tolga], ['s3', pip], ['s4', slop.replace(/<defs>.*?<\/defs>/, '')]].map(([c, body]) => `<svg class="s ${c}" viewBox="0 0 372 300">${body}</svg>`).join('')}<svg class="c" viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p>${[t.show.before, ...['Nadia', 'Tolga', 'Pip'].map(t.mini.now), t.show.before].map((c, i) => `<span class="n${i}">${c}</span>`).join('')}</p></div>`;
+
+// The examples play one after another: the page before the skill, a line that uncovers the page after it, the next example.
+// The order starts with the pages that changed most.
+const order = ['rental', 'hotel', 'freight', 'language', 'gym', 'hiring', 'restaurant', 'banking', 'inventory', 'dental'].map(id => briefs.find(b => b.id === id));
+const still = (b, which, alt) => `<img src="/media/${b.id}/${which}.webp" width="1920" height="1200" loading="lazy" alt="${alt}">`;
+const show = `<div class="show"><p class="sides" aria-hidden="true"><b class="is">${t.show.after}</b><b class="was">${t.show.before}</b></p><div class="stage">${order.map((b, i) => `<a class="slide" href="${t.base}/examples/${b.id}"${i ? ' hidden' : ''} aria-label="${esc(b.screen)}. ${t.details}">${still(b, 'before-desktop', `${esc(b.screen)}, ${t.show.before}`)}<span class="after">${still(b, 'morph', `${esc(b.screen)}, ${t.show.after}`)}</span></a>`).join('')}<i class="edge" aria-hidden="true"></i></div>
+<div class="about"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
+<div class="texts">${order.map((b, i) => `<div${i ? ' hidden' : ''}><h3>${esc(b.screen)}</h3><p>${esc(changes(b.id)[0].change)}</p><a href="${t.base}/examples/${b.id}">${t.details}</a></div>`).join('')}</div></div>
+<ol aria-label="${t.nav.examples}">${order.map((b, i) => `<li><button type="button"${i ? '' : ' aria-current="true"'}>${esc(b.sector)}</button></li>`).join('')}</ol></div>`;
 
 const home = `
 <div class="top"><h1 class="name"><span>${t.name[0]}</span> <span class="line">${t.name[1]}</span></h1>${mini}</div>
@@ -141,7 +149,7 @@ ${rail('identity', t.nav.identity, `<h2>${t.identityTitle}</h2><p>${t.identityNo
 <h3>${t.identityHow}</h3><p>${t.identityHowNote}</p>${copyBox('prompt', t.identityHow, [['', '&gt;', t.identityPrompt]])}`)}
 
 ${rail('examples', t.nav.examples, `<h2>${t.examples}</h2><p>${findings.examplesNote}</p>
-<ul class="examples">${briefs.map(b => `<li class="rise"><a href="${t.base}/examples/${b.id}"><div class="shot">${video(b)}</div><div class="cap"><h3>${esc(b.screen)}</h3><span>${esc(b.sector)}</span></div></a></li>`).join('\n')}</ul>`)}
+${show}`)}
 
 ${rail('results', t.nav.results, `<h2>${t.results}</h2><p>${findings.resultsNote}</p>
 <table><thead><tr><th></th>${findings.columns.map(c => `<th>${c[2]}</th>`).join('')}</tr></thead><tbody>

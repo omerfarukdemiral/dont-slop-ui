@@ -78,9 +78,39 @@ if (film && now) {
   film.addEventListener('play', show); film.addEventListener('seeked', show); show();
 }
 
-// The clicked card grows into the video of its own page.
-for (const a of document.querySelectorAll('.examples a')) a.addEventListener('click', () => { a.querySelector('.shot').style.viewTransitionName = 'film'; });
-addEventListener('pageshow', () => document.querySelectorAll('.examples .shot').forEach(e => { e.style.viewTransitionName = ''; }));
+// Examples: before, a line uncovers the finished page, a rest, then the next example. With a mouse you move the line yourself.
+const show = document.querySelector('.show');
+if (show) {
+  const stage = show.querySelector('.stage'), slides = [...show.querySelectorAll('.slide')], texts = [...show.querySelectorAll('.texts > div')], tabs = [...show.querySelectorAll('ol button')], toggle = show.querySelector('.toggle');
+  const BEFORE = 1.7, WIPE = 1.7, END = 7.2;
+  let at = 0, t = 0, last = 0, visible = false, near = false, held = calm, hand = false;
+  const split = s => { stage.style.setProperty('--cut', s * 100 + '%'); if (s <= 0.001) show.dataset.all = 'before'; else if (s >= 0.999) show.dataset.all = 'after'; else delete show.dataset.all; };
+  const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const go = n => { at = (n + slides.length) % slides.length; t = 0; [slides, texts].forEach(l => l.forEach((e, i) => { e.hidden = i !== at; })); tabs.forEach((b, i) => { b.toggleAttribute('aria-current', i === at); b.style.setProperty('--p', calm && i === at ? 1 : 0); });  split(calm ? .5 : 0); if (near) load(); };
+  const label = () => { show.toggleAttribute('data-playing', !held); toggle.setAttribute('aria-label', held ? toggle.dataset.play : toggle.dataset.pause); };
+  const tick = now => {
+    if (!visible || held) { last = 0; return; }
+    if (last && !hand && slides[at].querySelector('.after img').complete) t += Math.min(.1, (now - last) / 1000);
+    last = now;
+    if (t >= END) go(at + 1);
+    if (!hand) split(ease(Math.min(1, Math.max(0, (t - BEFORE) / WIPE))));
+    tabs[at].style.setProperty('--p', t / END);
+    requestAnimationFrame(tick);
+  };
+  const run = () => { if (visible && !held && !last) { last = performance.now(); requestAnimationFrame(tick); } };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: .4 }).observe(stage);
+  // The covered image is invisible to lazy loading, so this example and the next one are asked for by hand.
+  const load = () => [at, (at + 1) % slides.length].forEach(n => slides[n].querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) load(); }, { rootMargin: '900px 0px' }).observe(stage);
+  toggle.addEventListener('click', () => { held = !held; label(); run(); });
+  tabs.forEach((b, i) => b.addEventListener('click', () => { go(i); run(); }));
+  stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; hand = true; const r = stage.getBoundingClientRect(); split(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))); });
+  stage.addEventListener('pointerleave', () => { if (!hand) return; hand = false; t = Math.max(t, BEFORE + WIPE); if (held) split(.5); });
+  // The clicked example grows into the film of its own page.
+  slides.forEach(a => a.addEventListener('click', () => { stage.style.viewTransitionName = 'film'; }));
+  addEventListener('pageshow', () => { stage.style.viewTransitionName = ''; });
+  go(0); label();
+}
 
 // Marks the section you are in.
 const links = new Map([...document.querySelectorAll('.nav a[href*="#"]')].map(a => [a.hash.slice(1), a]));
