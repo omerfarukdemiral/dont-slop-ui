@@ -7,3 +7,4 @@ dist/
 experiments/.pilot/
 experiments/**/*.png
 experiments/**/*.log.txt
+.vercel
