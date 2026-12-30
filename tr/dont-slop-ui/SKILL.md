@@ -2,12 +2,12 @@
 name: dont-slop-ui
 description: Önce ekranın sahibinin kimliğini öğrenir, sonra o kimliğe de kullanıcının işine de ait olmayan her şeyi siler ya da değiştirir. Kimlik, UX ve tasarım adımları, 50 kural ve teslim öncesi denetim listesi içerir. Bir ekran, panel, grafik, form, liste, landing page ya da bileşen tasarlarken, yeniden düzenlerken, temizlerken veya gözden geçirirken MUTLAKA kullan. "slop", "AI gibi duruyor", "herkesinki gibi", "arayüzü sadeleştir", "UI'ı düzelt", "UX'i iyileştir", "bize benzesin", "unslop", "dont-slop-ui" geçtiğinde de tetiklenir.
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # dont-slop-ui
 
-Sürüm 2.0.1. Son sürüm https://dont-slop-ui.ofd.works/SKILL.tr.md adresinde.
+Sürüm 2.0.2. Son sürüm https://dont-slop-ui.ofd.works/SKILL.tr.md adresinde.
 
 Slop, modelin ekranın kime ait olduğunu bilmediğinde koyduğu şeydir. Bu skill önce ekranın sahibinin kimliğini öğrenir. Sonra ekranı gezer ve her öğeye sorar. Bu kimlikten mi geliyor, kullanıcının işine mi yarıyor? İkisi de değilse öğe silinir ya da yerine sahibine ait bir şey gelir.
 
@@ -15,7 +15,7 @@ Aynı öğe bir ekranda slop, başka bir ekranda doğru olabilir. Numaralı baş
 
 Bölümler şu sırayla çalışır. Kimlik adımları (I1-I4) ekranın kime ait olduğunu ve orada neyin slop sayılacağını belirler. UX adımları (U1-U9) ekranın nasıl çalıştığını belirler. Tasarım adımları (D1-D10) kimliği yerleşime çevirir. 50 kural, modelin otomatik pilotta yaptıklarını listeler. Nereye bakacağını kurallar, ne yapacağını I4 söyler. Yalnız kurallara uyan ekran tel çizime benziyor. Slop silmek işin yarısıdır. Öbür yarısı, silinenin yerine sahibine ait bir şey koymaktır.
 
-50 kuralın kaynağı, Gökhan Kurt'un (@gkurttech) "How to unslop your UI" serisinin beş videosudur. Her bölümde on kural var. Yazarın kendi uyarısı da kuralları körü körüne uygulamamaktır. Kimlik, UX ve tasarım adımlarını bu proje ekledi. Çalışma modları, var olan kod kuralları ve bazı istisnalar Felipe Basurto'nun unslop-ui skill'i (MIT) incelendikten sonra eklendi.
+50 kurala son halini Ömer Faruk Demiral verdi. Kurallar, Gökhan Kurt'un (@gkurttech) "How to unslop your UI" video serisinden çıkan notlarla Ömer'in kendi notlarını birleştirir. Skill gerçek bir projede kullanıldıktan sonra yapılan düzeltmeler de içindedir. Kuralları körü körüne uygulama. Kimlik, UX ve tasarım adımları bu skill için yazıldı. Çalışma modları, var olan kod kuralları ve bazı istisnalar Felipe Basurto'nun unslop-ui skill'i (MIT) incelendikten sonra eklendi.
 
 ## Modu seç
 

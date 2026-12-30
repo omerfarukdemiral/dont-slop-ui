@@ -2,12 +2,12 @@
 name: dont-slop-ui
 description: Learns the identity of the owner first, then removes or replaces everything on the screen that belongs neither to that identity nor to the task of the user. Contains identity, UX and design steps, 50 rules and a pre-delivery checklist. Use it whenever you design, restyle, clean up or review a screen, dashboard, chart, form, list, landing page or component. Also triggers on "slop", "looks like AI", "generic", "unslop", "clean up this UI", "improve the UX", "simplify this screen", "make it look like us", "dont-slop-ui".
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # dont-slop-ui
 
-Version 2.0.1. The latest version is at https://dont-slop-ui.ofd.works/SKILL.md
+Version 2.0.2. The latest version is at https://dont-slop-ui.ofd.works/SKILL.md
 
 Slop is what a model puts on a screen when it does not know whose screen it is. This skill first learns the identity of the owner. Then it goes through the screen and asks of every element: does it come from this identity, or does it help the user with the task? What does neither is deleted, or replaced with something that belongs to the owner.
 
@@ -15,7 +15,7 @@ The same element can be slop on one screen and right on another. Numbered headin
 
 The parts work in this order. The identity steps (I1 to I4) decide whose screen it is and what counts as slop there. The UX steps (U1 to U9) decide how the screen works. The design steps (D1 to D10) turn the identity into a layout. The 50 rules list what models do on autopilot: they tell you where to look, I4 tells you what to do. A screen that only follows the rules ends up looking like a wireframe. Removing slop is half of the job. The other half is putting something of the owner in its place.
 
-The 50 rules come from the five-part video series "How to unslop your UI" by Gökhan Kurt (@gkurttech), ten rules per part. The author's own warning is not to apply them blindly. The identity, UX and design steps are an addition by this project. The work modes, the rules for existing code and several exceptions were added after studying unslop-ui by Felipe Basurto (MIT).
+The 50 rules are the final set Ömer Faruk Demiral decided on. They combine notes from the video series "How to unslop your UI" by Gökhan Kurt (@gkurttech) with Ömer's own notes, including corrections made after using the skill in a real project. Do not apply them blindly. The identity, UX and design steps were written for this skill. The work modes, the rules for existing code and several exceptions were added after studying unslop-ui by Felipe Basurto (MIT).
 
 ## Pick the mode
 

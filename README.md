@@ -115,4 +115,4 @@ node scripts/build.mjs               # writes dist/
 
 ## Credit
 
-The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 50 rules are summarised from "How to unslop your UI", a five-part video series by Gökhan Kurt (@gkurttech). The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
+The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 50 rules are the final set Ömer Faruk Demiral decided on. They combine notes from "How to unslop your UI", a video series by Gökhan Kurt (@gkurttech), with Ömer's own notes, including corrections made after using the skill in a real project. The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
