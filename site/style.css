@@ -48,14 +48,17 @@ main { position: relative; margin-left: var(--x); padding-left: var(--gut); padd
   background: repeating-linear-gradient(var(--rule) 0 1px, transparent 1px 120px) 0 0 / 9px 100% no-repeat, repeating-linear-gradient(var(--rule) 0 1px, transparent 1px 24px) 0 0 / 4px 100% no-repeat; }
 
 .name { padding-top: clamp(104px, 13vh, 150px); font-size: var(--d); font-weight: 800; line-height: .92; letter-spacing: -.05em; margin-left: calc(-1 * var(--gut) * .1); }
-.name span { display: block; white-space: nowrap; animation: name-in .9s var(--ease) both; }
-.name .line { margin-left: .5em; width: fit-content; color: var(--bg); -webkit-text-stroke: 3px var(--fg); paint-order: stroke fill; animation-delay: .12s; }
-@keyframes name-in { from { opacity: 0; transform: translateY(.12em); } }
+.name span { display: block; white-space: nowrap; }
+.name .line { margin-left: .5em; width: fit-content; color: var(--bg); -webkit-text-stroke: 3px var(--fg); paint-order: stroke fill; }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 48px; }
 /* The drawing next to the title, see mini.js. Its background is part of the drawing. */
-.mini { position: relative; justify-self: end; width: min(100%, 28vw, 372px); aspect-ratio: 372 / 300; margin-bottom: calc(var(--d) * .1); animation: name-in .9s .24s var(--ease) both; }
-.mini svg { display: block; width: 100%; height: 100%; }
+.mini { position: relative; justify-self: end; width: min(100%, 28vw, 372px); aspect-ratio: 372 / 300; margin-bottom: calc(var(--d) * .1); }
+.mini .pic { display: block; width: 100%; height: 100%; }
 .mini p { position: absolute; top: calc(100% + 10px); right: 0; left: 0; height: 24px; font-size: var(--s); color: var(--muted); }
+.mini .toggle { position: absolute; z-index: 1; top: 100%; left: -14px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.mini .toggle:hover { color: #fff; }
+.mini .toggle svg { width: 16px; height: 16px; fill: currentColor; }
+.mini:not([data-held]) .go, .mini[data-held] .wait { display: none; }
 .mini span { position: absolute; right: 0; transition: opacity .3s; }
 .mini:not([data-before]) .was, .mini[data-before] .is { opacity: 0; }
 .name.sub { font-size: min(9.4vw, 150px); }
@@ -228,13 +231,11 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   @supports (animation-timeline: view()) {
     main::before { content: ""; position: absolute; left: -1px; top: 0; width: 1px; height: 88px; background: var(--accent); animation: run linear both; animation-timeline: scroll(root); }
     @keyframes run { to { top: calc(100% - 88px); } }
-    .rise { animation: rise var(--ease) both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-    @keyframes rise { from { opacity: 0; transform: translateY(56px); } }
     .word { animation: word linear both; animation-timeline: view(); }
     @keyframes word { from { transform: translateX(6vw); } to { transform: none; } }
   }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mini .toggle { display: none; } html { scroll-behavior: auto; } *, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
 
 @media (max-width: 860px) {
   :root { --gut: 0px; --d: 17.4vw; }

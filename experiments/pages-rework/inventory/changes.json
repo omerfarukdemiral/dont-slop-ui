@@ -1,10 +1,10 @@
 [
-  {"rule": "D4", "change": "The header and first view now sit on solid brand green instead of cream."},
-  {"rule": "U2", "change": "The trial form moved from near the page bottom into the first view."},
-  {"rule": "D3", "change": "The headline is much larger, in a condensed bold face like a shelf label."},
-  {"rule": "D5", "change": "Visitors can scan and sell on an example shelf where each bar is one item."},
-  {"rule": "D2", "change": "The scanning phone moved below the first view and now shows live example counts."},
-  {"rule": 28, "change": "Bordered step cards and feature panels became open layouts separated by space and colour."},
-  {"rule": 14, "change": "All the small uppercase labels above headings are gone."},
-  {"rule": 19, "change": "Unsupported claims about setup and stocktake speed were removed."}
+  {"rule": "D5", "change": "A working example shelf shows stock falling, turning low, being ordered and scanned in."},
+  {"rule": 42, "change": "Green, dark green and ticket yellow sections replace the beige page background."},
+  {"rule": "D3", "change": "A shorter headline in much larger condensed type now dominates the first view."},
+  {"rule": "U7", "change": "The £19 price now sits beside the trial form in one section."},
+  {"rule": 28, "change": "Boxed feature panels became one supplier order form and one shelf with matching counts."},
+  {"rule": 14, "change": "The small uppercase labels above the headings are gone."},
+  {"rule": 2, "change": "Repeated feature lists and trial notes were cut, leaving each explanation shorter."},
+  {"rule": 7, "change": "The email error now takes the hint's place instead of adding a line below."}
 ]

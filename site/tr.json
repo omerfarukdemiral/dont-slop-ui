@@ -83,13 +83,13 @@
    "Gönderilen talep yeniden açılıp hiçbir şey baştan yazılmadan değiştirilebiliyor."
   ],
   "dental": [
-   "Randevu formu sayfanın altından ilk görünüme taşındı.",
-   "Üst bölüm düz petrol yeşili, kapanıştaki saatler bölümü koyu petrol yeşili.",
-   "Etiketli diş şeması, dört tedavinin dişin neresiyle ilgili olduğunu gösteriyor.",
-   "Altı hizmet kartı, satırları tıklanan tek bir fiyat listesi oldu.",
-   "Baş harfli ve rozetli hekim kartları, tıklanabilir üç isim tabelasına dönüştü.",
-   "Tedavi ve hekim açılır listeleri görünür butonlara dönüştü, her tedavinin fiyatı yanında.",
-   "Kutulu saat tablosu, ölçekli çubuklardan oluşan bir haftaya dönüştü.",
+   "Altı tedavi kartı, her tedavinin ne yaptığını gösteren bir diş şemasına dönüştü.",
+   "Bej zeminin yerini geniş petrol yeşili, mercan ve sarı alanlar aldı.",
+   "Başlık sakin bakım sözü vermek yerine sokağı ve açık günleri yazıyor.",
+   "Tedavi, fiyat, gün ve saat, randevu butonunun üstünde özetleniyor.",
+   "Tedaviler, hekimler ve sıradaki altı açık gün artık görünür butonlar.",
+   "Hekim kartları, tıklanınca randevu formunu açan büyük isim satırları oldu.",
+   "Çalışma saatleri çubuklarla çizildi, bugün vurgulu.",
    "Başlıkların üstündeki küçük, büyük harfli etiketler silindi."
   ],
   "hiring": [
@@ -103,14 +103,14 @@
    "Aşama değişikliği ve yeni \"Mark as replied\" butonu geri alınabiliyor."
   ],
   "inventory": [
-   "Üst menü ve ilk görünüm krem yerine düz marka yeşili zeminde.",
-   "Deneme formu sayfanın altından ilk görünüme taşındı.",
-   "Başlık çok daha büyük, raf etiketi gibi dar ve kalın bir yazıyla.",
-   "Ziyaretçi, her çubuğun bir ürün olduğu örnek rafta okutma ve satış deneyebiliyor.",
-   "Barkod okuyan telefon ilk görünümün altına indi, örnek sayıları canlı gösteriyor.",
-   "Çerçeveli adım kartları ve özellik panelleri, boşluk ve renkle ayrılan açık bir düzene geçti.",
-   "Başlıkların üstündeki küçük, büyük harfli etiketlerin hepsi silindi.",
-   "Kurulum ve sayım hızıyla ilgili dayanaksız iddialar silindi."
+   "Örnek rafta stok azalıyor, uyarı veriyor, sipariş ediliyor ve okutularak geri geliyor.",
+   "Bej zeminin yerini yeşil, koyu yeşil ve etiket sarısı bölümler aldı.",
+   "Daha kısa başlık, çok daha büyük ve dar bir yazıyla ilk görünümün en baskın öğesi.",
+   "£19 fiyat, deneme formuyla aynı bölümde yan yana.",
+   "Kutulu özellik panelleri, sayıları tutan bir sipariş formuna ve bir rafa dönüştü.",
+   "Başlıkların üstündeki küçük, büyük harfli etiketler silindi.",
+   "Tekrar eden özellik listeleri ve deneme notları silindi, açıklamalar kısaldı.",
+   "E-posta hatası alta satır eklemiyor, ipucunun yerine geçiyor."
   ],
   "hotel": [
    "Konaklama özeti beyaz karttan çıktı, tam boy petrol mavisi bir panel oldu.",
@@ -143,14 +143,14 @@
    "Yarışan üç ödeme butonunun yerine her adımda tek dolu buton geldi."
   ],
   "language": [
-   "Karo duvarı her kursu haftalık on karo olarak gösteriyor, program ve düzey kartlarının yerini aldı.",
-   "Koyu yeşil üst bölümü ve form panelini, sarı öğretmenler bölümünü kaplıyor.",
-   "Başlık çok daha büyük ve Tib Street'te on akşamı yazıyor.",
-   "Tekrar eden beş sayılık bant silindi, saat ve fiyat ilk görünümün başında.",
-   "Sahte sokak haritası ve baş harfli avatarlar silindi, öğretmen adları büyük yazıldı.",
-   "Seçilen kurs ve £240 fiyat, yer ayırtma butonunun hemen üstünde.",
+   "Krem zemin, tırnaklı yazı ve kiremit renginin yerini kobalt, çini sarısı ve Gill Sans aldı.",
+   "Üç başlangıç tarihi ilk görünümde büyük, boyalı duvar karoları oldu.",
+   "Öğretmenlerin adı baş harfli kartlar yerine boyalı harf karolarıyla yazılıyor.",
+   "Sahte haritanın yerine gerçek adresi taşıyan karo sokak tabelası geldi.",
+   "Bilgi şeridi, ikinci program ve tekrar eden fiyat ve saat kutuları silindi.",
+   "Rozet yalnız başlangıç grubunda, hiçbir şey anlatmayan \"Open\" etiketleri kalktı.",
    "Başlıkların üstündeki küçük, büyük harfli etiketler silindi.",
-   "Rozet yalnız 3 yer kalan başlangıç grubunda var, Open etiketleri kalktı."
+   "Fiyat ve şimdi ödeme alınmadığı bilgisi, yer ayırtma butonunun hemen üstünde."
   ]
  },
  "findings": {
@@ -173,6 +173,10 @@
   },
   "pros": [
    [
+    "Tanıtım sayfaları",
+    "Skill'in 1. sürümü bu sayfaları düz bırakıyordu. 2. sürümde diş kliniği her tedaviyi bir dişin üstünde çiziyor, stok yazılımının rafı satış yaptıkça boşalıyor."
+   ],
+   [
     "İş ekranları",
     "Restoran ekranına salon planı geldi, sevkiyat listesi her kamyonu güzergâhında gösteriyor. Skill olmadan düzenlenen sürümde ikisi de tablo ve kutu olarak kaldı."
    ],
@@ -188,7 +192,7 @@
   "cons": [
    [
     "Güçlü modeller",
-    "Opus 5.6 skill olmadan da iyi tanıtım sayfası yapıyor. Diş kliniği ve stok yazılımı sayfaları skill olmadan daha karakterli çıktı."
+    "Opus 5.6 skill olmadan da iyi tanıtım sayfası yapıyor. İnsanların hangisini tercih ettiğini denemedik."
    ],
    [
     "Kimlik dosyası olmayan sayfalar",
@@ -203,6 +207,6 @@
     "Skill ile bir sayfa yaklaşık 4,5 dakika sürdü, ekran görüntülü denetim 2 dakika ekledi. Skill olmadan 3,5 dakika sürdü."
    ]
   ],
-  "method": "Her brief ve sürüm bir kez denendi. Skill'li sürüm ekran görüntüleriyle bir denetim turu daha yaptı, skill'siz sürüm yapmadı. Farkın bir kısmı bu turdan geliyor olabilir. Sayımı bir betik yaptı, masaüstünde 1440 px, telefonda 390 px genişlikte. Bu sayılar insanların hangi sayfayı tercih ettiğini göstermez. Sayfaları kullanıcılarla denemedik. Örnek sayfalardaki değişiklik listesini modelin kendisi yazdı. Temizlik modu ve skill'in sonraki birkaç adımı (I4, U9, D9) bu sayfalar yapıldıktan sonra eklendi."
+  "method": "Her brief ve sürüm bir kez denendi. Skill'li sürüm ekran görüntüleriyle bir denetim turu daha yaptı, skill'siz sürüm yapmadı. Farkın bir kısmı bu turdan geliyor olabilir. Sayımı bir betik yaptı, masaüstünde 1440 px, telefonda 390 px genişlikte. Bu sayılar insanların hangi sayfayı tercih ettiğini göstermez. Sayfaları kullanıcılarla denemedik. Örnek sayfalardaki değişiklik listesini modelin kendisi yazdı. Diş kliniği, stok yazılımı ve İspanyolca kursu sayfaları skill'in 50 kurallı 2. sürümüyle yapıldı. Öbür yedisi 30 kurallı 1. sürümden. 2. sürümü restoran, sevkiyat ve banka ekranlarında da denedik. Sonuç eskisiyle aynı düzeydeydi, eski ekranlar kaldı."
  }
 }

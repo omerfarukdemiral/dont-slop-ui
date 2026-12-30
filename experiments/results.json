@@ -122,7 +122,7 @@
   },
   "dental": {
    "before": {
-    "words": 566,
+    "words": 547,
     "fontSizes": 14,
     "eyebrows": 6,
     "pills": 3,
@@ -131,17 +131,17 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 15,
-    "height": 4089,
+    "height": 3927,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 45,
+    "controls": 30,
     "smallTargets": 2,
     "noLabel": 0
    },
    "after": {
-    "words": 370,
+    "words": 351,
     "fontSizes": 4,
     "eyebrows": 0,
     "pills": 0,
@@ -150,12 +150,12 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 0,
-    "height": 4009,
+    "height": 3816,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 53,
+    "controls": 38,
     "smallTargets": 5,
     "noLabel": 0
    }
@@ -543,7 +543,7 @@
     "noLabel": 0
    },
    "after": {
-    "words": 388,
+    "words": 390,
     "fontSizes": 4,
     "eyebrows": 0,
     "pills": 0,
@@ -926,7 +926,7 @@
   },
   "dental": {
    "before": {
-    "words": 566,
+    "words": 547,
     "fontSizes": 14,
     "eyebrows": 6,
     "pills": 3,
@@ -935,17 +935,17 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 15,
-    "height": 4089,
+    "height": 3927,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 45,
+    "controls": 30,
     "smallTargets": 2,
     "noLabel": 0
    },
    "after": {
-    "words": 310,
+    "words": 399,
     "fontSizes": 4,
     "eyebrows": 0,
     "pills": 0,
@@ -954,12 +954,12 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 0,
-    "height": 2696,
+    "height": 3126,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 15,
+    "controls": 34,
     "smallTargets": 0,
     "noLabel": 0
    }
@@ -1025,21 +1025,21 @@
     "noLabel": 0
    },
    "after": {
-    "words": 418,
-    "fontSizes": 4,
+    "words": 425,
+    "fontSizes": 6,
     "eyebrows": 0,
-    "pills": 2,
+    "pills": 0,
     "boxes": 0,
     "stripes": 0,
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 0,
-    "height": 3587,
+    "height": 4127,
     "factsMissing": [],
     "facts": 10,
     "factsTotal": 10,
     "lowContrast": 0,
-    "controls": 23,
+    "controls": 22,
     "smallTargets": 0,
     "noLabel": 0
    }
@@ -1185,21 +1185,21 @@
     "noLabel": 0
    },
    "after": {
-    "words": 212,
+    "words": 187,
     "fontSizes": 4,
     "eyebrows": 0,
     "pills": 0,
-    "boxes": 0,
+    "boxes": 1,
     "stripes": 0,
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 0,
-    "height": 2219,
+    "height": 2240,
     "factsMissing": [],
     "facts": 15,
     "factsTotal": 15,
     "lowContrast": 0,
-    "controls": 13,
+    "controls": 14,
     "smallTargets": 0,
     "noLabel": 0
    }
@@ -1328,7 +1328,7 @@
   },
   "dental": {
    "before": {
-    "words": 566,
+    "words": 547,
     "fontSizes": 14,
     "eyebrows": 6,
     "pills": 3,
@@ -1337,17 +1337,17 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 15,
-    "height": 4089,
+    "height": 3927,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 45,
+    "controls": 30,
     "smallTargets": 2,
     "noLabel": 0
    },
    "after": {
-    "words": 326,
+    "words": 333,
     "fontSizes": 11,
     "eyebrows": 0,
     "pills": 0,
@@ -1356,12 +1356,12 @@
     "gradients": 0,
     "emoji": 0,
     "oddCharacters": 8,
-    "height": 3489,
+    "height": 3545,
     "factsMissing": [],
     "facts": 18,
     "factsTotal": 18,
     "lowContrast": 0,
-    "controls": 38,
+    "controls": 45,
     "smallTargets": 5,
     "noLabel": 0
    }

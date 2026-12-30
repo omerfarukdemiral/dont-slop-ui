@@ -1,10 +1,10 @@
 [
-  {"rule": "U2", "change": "The booking form moved from far down the page into the first view."},
-  {"rule": "D4", "change": "The hero is now solid teal, and the closing hours section is dark teal."},
-  {"rule": "D5", "change": "A labelled tooth diagram shows which part four of the treatments refer to."},
-  {"rule": 8, "change": "Six service cards became one price list with fully clickable rows."},
-  {"rule": 6, "change": "Dentist cards with initials and repeated badges became three clickable teal name boards."},
-  {"rule": "U3", "change": "Treatment and dentist dropdowns became visible buttons, with prices on each treatment."},
-  {"rule": 28, "change": "The boxed hours table became a week of bars drawn to scale."},
+  {"rule": "D5", "change": "Six treatment cards became a tooth chart showing what each treatment does."},
+  {"rule": 42, "change": "The beige background gave way to large teal, coral and yellow areas."},
+  {"rule": 4, "change": "The headline now names the street and opening days instead of promising calm care."},
+  {"rule": "U7", "change": "A booking summary shows treatment, price, day and time above the request button."},
+  {"rule": "U3", "change": "Treatments, dentists and the next six open days are now visible buttons."},
+  {"rule": 8, "change": "Dentist cards became large name rows that open the booking form when clicked."},
+  {"rule": "D9", "change": "Opening hours are drawn as bars, with today highlighted."},
   {"rule": 14, "change": "The small uppercase labels above the headings are gone."}
 ]

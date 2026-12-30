@@ -1,44 +1,44 @@
 <!DOCTYPE html>
 <!--
-  Purpose: the visitor picks the evening that fits their Spanish and reserves a place.
-  Main task: 1. read what, when and how much  2. pick a level  3. give name and email  4. reserve.
+  Task: someone in Manchester who wants to learn Spanish after work finds the level and evening that fit, and reserves a place.
+  Steps: 1. pick a level  2. enter name and email  3. reserve.
 
-  Direction
-  World: glazed tile facades, a printed term programme, the street plate on Tib Street.
-  Type: Iowan Old Style / Palatino for display, system sans for text (display face kept from the old page).
-  Colour: tile green #1e4d40 (ground of the hero and form panel), pale glaze #e6eee8,
-          ink #14241e, sun yellow #f1b434 (action, start date, selected). Terracotta #b8452a only for attention.
-  Signature: the term as a tile wall. One row per level, one tile per week, start date on the first tile.
-             Later weeks carry numbers, not dates, because only the start dates are given.
+  Direction (rework, lively)
+  World: glazed tile walls, the ceramic street nameplates of Spain (calle means street), a wall calendar.
+  Type: Gill Sans at two extremes, heavy and large for display, regular for text.
+  Colour: cobalt #1a3a8f, tile yellow #f5be2e, glaze white, with a little green in the painted tiles.
+  Signature: start dates and teachers' names painted on wall tiles, and the address as a street nameplate.
 -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evening Spanish courses in Manchester | Calle School</title>
-<meta name="description" content="10-week evening Spanish courses at Calle School, Manchester. One evening a week, 18:30 to 20:30, groups of up to 12. £240 per course including the book.">
+<title>Evening Spanish Courses in Manchester | Calle School</title>
+<meta name="description" content="10-week evening Spanish courses at Calle School, Manchester. One evening a week, 18:30 to 20:30, groups of up to 12. £240 including the book.">
 <link rel="icon" href="data:,">
 <style>
   :root {
-    --green: #1e4d40;
-    --green-deep: #163b31;
-    --green-tile: #2b6253;
-    --on-green: #eef5f0;
-    --on-green-soft: #cfdfd6;
-    --glaze: #e6eee8;
-    --glaze-tile: #f7faf8;
-    --ink: #14241e;
-    --ink-soft: #435a50;
-    --sun: #f1b434;
-    --sun-light: #ffc95a;
-    --alert: #b8452a;
+    --cobalt: #1a3a8f;
+    --cobalt-deep: #122a6b;
+    --yellow: #f5be2e;
+    --yellow-deep: #e3a90f;
+    --yellow-soft: #fdf1cc;
+    --green: #1f7a5c;
+    --glaze: #ffffff;
+    --pale: #e4ebf7;
+    --ink: #14204a;
+    --muted: #47527a;
+    --field: #7884ab;
+    --red: #b3261e;
 
-    --display: clamp(2.5rem, 13.3vw, 3.25rem);
-    --heading: 2rem;
+    --display: clamp(2.8rem, 5.4vw, 4.75rem);
+    --heading: 1.625rem;
     --body: 1.125rem;
-    --small: .9375rem;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-    --focus: var(--ink);
+    --small: 1rem;
+
+    --radius: 4px;
+    --grout: 6px;
+    --focus: var(--cobalt);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -46,277 +46,248 @@
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--glaze);
+    background: var(--pale);
     color: var(--ink);
-    font: 400 var(--body)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-variant-numeric: tabular-nums lining-nums;
+    font-family: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", Cabin, "Trebuchet MS", sans-serif;
+    font-size: var(--body);
+    line-height: 1.5;
     overflow-wrap: break-word;
   }
-  h1, h2, h3, p, ul, address { margin: 0; padding: 0; }
-  ul { list-style: none; }
-  address { font-style: normal; }
-  h1, h2, h3, .big { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
-  h2, h3, .big { font-size: var(--heading); line-height: 1.15; letter-spacing: -.01em; }
-  .display { font-size: var(--display); line-height: 1.06; letter-spacing: -.025em; }
-  .keep { white-space: nowrap; }
-  small, .small { font-size: var(--small); line-height: 1.4; }
+  h1, h2, h3, p, ul { margin: 0; }
+  h2, h3 { font-size: var(--heading); line-height: 1.2; font-weight: 700; text-wrap: balance; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .big {
+    font-size: var(--display);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .on-green { background: var(--green); color: var(--on-green); --focus: var(--sun); }
-
-  .wrap { width: min(1240px, calc(100% - 40px)); margin-inline: auto; }
+  .wrap { width: min(1280px, calc(100% - 40px)); margin-inline: auto; }
+  section, #reserve { scroll-margin-top: 88px; }
 
   /* Buttons */
   .btn {
-    display: flex;
+    position: relative;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 56px;
+    min-height: 52px;
     padding: 12px 24px;
     border: 0;
-    border-radius: 0;
-    background: var(--sun);
+    border-radius: var(--radius);
+    background: var(--yellow);
     color: var(--ink);
     font: inherit;
     font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background .15s ease;
+    transition: background-color .15s ease;
   }
-  .btn:hover { background: var(--sun-light); }
-  .btn:active { background: #dc9f20; }
-  .btn-quiet { background: var(--green-tile); color: var(--on-green); }
-  .btn-quiet:hover { background: #357462; }
-  .btn-quiet:active { background: var(--green-deep); }
+  .btn:hover { background: var(--yellow-deep); }
+  .btn:active { background: #cf980a; }
+  .btn-soft { background: var(--pale); color: var(--cobalt); padding-inline: 12px; }
+  .btn-soft:hover { background: #cddaf0; }
+  .btn-soft:active { background: #b9caea; }
+  .btn-soft[aria-disabled="true"] { background: #eef0f5; color: var(--muted); cursor: not-allowed; }
+  .btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; min-height: 44px; padding: 8px 16px; }
+  .btn-line:hover { background: #fff; color: var(--cobalt); }
+  .btn-line:active { background: var(--pale); color: var(--cobalt); }
 
-  /* Badge, only for the group that is nearly full */
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    background: var(--alert);
-    color: #fff;
-    font-size: var(--small);
-    font-weight: 600;
-    line-height: 1.4;
-    white-space: nowrap;
+  /* Header */
+  .top { position: sticky; top: 0; z-index: 10; background: var(--cobalt); color: #fff; --focus: var(--yellow); }
+  .top .wrap { display: flex; align-items: center; gap: 24px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-right: auto; color: #fff; font-weight: 700; text-decoration: none; }
+  .brand span {
+    display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: var(--radius); background: #fff; color: var(--cobalt);
   }
+  .top nav { display: none; gap: 24px; }
+  .top nav a { display: flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .brand, .top .btn { white-space: nowrap; }
+  @media (min-width: 760px) { .top nav { display: flex; } }
+  @media (max-width: 759px) {
+    .top .wrap { gap: 12px; min-height: 64px; }
+    .brand { gap: 10px; }
+    .top .btn { padding-inline: 12px; font-size: var(--small); }
+  }
+  @media (max-width: 374px) { .brand span { display: none; } }
 
   /* Hero */
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 72px;
-  }
-  .top a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: inherit;
-    text-decoration: none;
-  }
-  .top a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .brand { font-weight: 700; }
-  .full-address { display: none; }
+  .hero { background: var(--cobalt); color: #fff; --focus: var(--yellow); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; padding-block: 32px 56px; }
+  .hero-text p { margin-top: 24px; max-width: 30em; }
+  .price .big { display: block; color: var(--yellow); }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+  .hero-actions .to-levels { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-underline-offset: 6px; }
 
-  .intro { display: grid; gap: 28px; padding: 24px 0 48px; }
-  .offer { display: grid; gap: 20px; }
-  .offer .big { display: block; margin-bottom: 4px; }
-  .offer p { text-wrap: pretty; }
+  .frieze { display: block; width: 100%; height: 78px; }
+  @media (min-width: 700px) { .frieze { height: 96px; } }
 
-  /* Tile wall */
-  .wall { padding-bottom: 48px; }
-  .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px 12px;
-    color: inherit;
-    text-decoration: none;
-  }
-  a.row { padding: 12px 0; transition: background .15s ease; }
-  .wall li + li { margin-top: 4px; }
-  .who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .who .big { width: 100%; }
-  .go { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-  /* The negative margin puts the drawn chevron, not its empty box, on the right edge. */
-  .go svg { flex: none; margin-right: -6px; transition: transform .15s ease; }
-  .strip {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 120px repeat(9, minmax(0, 1fr));
-    gap: 2px;
-  }
-  .weeks { color: var(--on-green-soft); }
-  .weeks .rest { grid-column: 2 / -1; }
-  .wall-head { display: none; }
-  .tile {
+  /* Wall of start dates */
+  .wall { display: grid; gap: var(--grout); margin-top: 20px; }
+  .course { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--grout); color: var(--ink); --focus: var(--cobalt); }
+  .date, .about { background: var(--glaze); border-radius: var(--radius); }
+  .date {
     position: relative;
+    overflow: hidden;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    padding: 36px 4px;
+    color: var(--cobalt);
+    font-size: var(--small);
+    line-height: 1.2;
+    text-align: center;
+  }
+  .date svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .date span { position: relative; }
+  .date .big { font-variant-numeric: lining-nums; }
+  .about { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+  .about p { font-size: var(--small); line-height: 1.45; }
+  .about .few { align-self: flex-start; margin-top: 4px; }
+  .act { margin-top: auto; padding-top: 8px; }
+  .act .btn { width: 100%; min-height: 48px; }
+  .few { padding: 2px 8px; border-radius: 2px; background: var(--yellow); color: var(--ink); font-size: var(--small); font-weight: 700; white-space: nowrap; }
+
+  @media (min-width: 700px) {
+    .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .course { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .date { aspect-ratio: 1; padding: 8px; }
+  }
+  @media (min-width: 1100px) {
+    .hero-grid { grid-template-columns: 5fr 7fr; gap: 56px; padding-block: 48px 64px; }
+    .hero-actions .to-levels { display: none; }
+    .hero-text { display: flex; flex-direction: column; }
+    .hero-text .price { margin-top: auto; padding-top: 24px; }
+  }
+
+  /* Teachers */
+  .teachers { background: var(--yellow); color: var(--cobalt-deep); padding-block: 56px; }
+  /* 24 tiles: four rows of 6 on a phone, two rows of 12 on a wide screen. */
+  .names { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--grout); margin-top: 20px; }
+  .names > * {
     display: grid;
     place-items: center;
-    height: 72px;
-    background: var(--green-tile);
-    font-size: var(--small);
-    font-weight: 600;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: var(--glaze);
+    color: var(--cobalt);
+    font-size: var(--display);
+    font-weight: 700;
+    line-height: 1;
+    overflow: hidden;
   }
-  .tile::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--green-deep);
-    border-radius: 100% 0 0 0;
-  }
-  .tile:nth-child(odd)::before { border-radius: 0 100% 0 0; }
-  li:nth-child(even) .tile::before { border-radius: 0 0 0 100%; }
-  li:nth-child(even) .tile:nth-child(odd)::before { border-radius: 0 0 100% 0; }
-  .tile b { position: relative; font-weight: inherit; }
-  .first {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 0 8px;
-    background: var(--sun);
-    color: var(--ink);
-    transition: background .15s ease;
-  }
-  .first::before { display: none; }
-  .first .big { line-height: 1; }
-  .first .small { white-space: nowrap; }
-  @media (hover: hover) {
-    a.row:hover { background: #28594b; box-shadow: -16px 0 #28594b, 16px 0 #28594b; }
-    a.row:hover .first { background: var(--sun-light); }
-    a.row:hover .go svg { transform: translateX(4px); }
-  }
+  @media (min-width: 700px) { .names { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .teachers { padding-block: 72px 80px; } }
 
   /* Reserve */
-  .reserve { padding: 56px 0; scroll-margin-top: 0; }
-  .book { display: grid; gap: 40px; }
-  .levels { display: flex; flex-direction: column; min-width: 0; }
-  .error { min-height: 24px; font-size: var(--small); font-weight: 600; line-height: 24px; }
-  .levels .error { color: #9c3518; margin: 4px 0; }
-  .options { display: grid; grid-auto-rows: 1fr; gap: 4px; flex: 1; }
+  .reserve { padding-block: 64px; }
+  .reserve-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 56px; }
+  .reserve-head h2 { color: var(--cobalt); }
+  .reserve-head p { margin-top: 16px; }
+
+  .sign {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    scroll-margin-top: 104px;
+    background: var(--glaze);
+    border: 10px solid var(--cobalt);
+    border-radius: var(--radius);
+    color: var(--cobalt);
+    overflow: hidden;
+  }
+  .sign .frieze { height: auto; aspect-ratio: 8; }
+  .sign address { align-self: center; padding: 40px 8px; font-style: normal; text-align: center; }
+  .sign address > span { display: block; }
+  .sign .street { white-space: nowrap; }
+  .sign .big { margin-block: 12px; }
+  .sign .town { font-size: var(--heading); line-height: 1.2; }
+
+  .panel {
+    background: var(--glaze);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: 0 2px 10px rgba(20, 32, 74, .1);
+  }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend, .field label { padding: 0; font-weight: 700; }
+  .options { display: grid; gap: 8px; margin-top: 8px; }
   .option {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-content: center;
-    gap: 8px 16px;
-    padding: 20px;
-    background: var(--glaze-tile);
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 72px;
+    padding: 10px 16px 10px 12px;
+    border-radius: var(--radius);
+    background: var(--pale);
     cursor: pointer;
-    transition: background .15s ease;
+    transition: background-color .15s ease;
   }
-  .option input { width: 24px; height: 24px; margin: 6px 0 0; accent-color: var(--ink); cursor: inherit; }
-  .option .when { grid-column: 2; font-weight: 600; }
-  .option .when span { display: block; }
-  .option .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .option .desc { color: var(--ink-soft); margin-top: 4px; display: block; text-wrap: balance; }
-  .option:hover { background: #fff; }
-  .option:has(input:checked) { background: var(--sun); }
-  .option:has(input:checked) .desc { color: var(--ink); }
-  .option:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
+  .option:hover { background: #d5e0f3; }
+  .option input { width: 22px; height: 22px; margin: 0; accent-color: var(--cobalt); cursor: inherit; }
+  .option b, .option small { display: block; line-height: 1.35; }
+  .option small { font-size: var(--small); color: var(--ink); }
+  .option:has(input:checked) { background: var(--yellow-soft); box-shadow: inset 0 0 0 3px var(--cobalt); }
+  .option:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 3px; }
   .option input:focus-visible { outline: none; }
-  .option:has(input:disabled) { background: #d8e1db; cursor: not-allowed; }
+  .option:has(input:disabled) { background: #eef0f5; cursor: not-allowed; }
+  .option:has(input:disabled) b, .option:has(input:disabled) small { color: var(--muted); }
 
-  .panel { padding: 28px 20px; min-width: 0; }
-  .field { margin-top: 24px; }
-  .field + .field { margin-top: 4px; }
-  .field label { display: block; margin-bottom: 4px; font-weight: 600; }
-  .field label span { font-weight: 400; color: var(--on-green-soft); }
+  .error { min-height: 28px; padding-top: 4px; color: var(--red); font-size: var(--small); line-height: 1.35; }
+  .fields { display: grid; column-gap: 16px; }
   .field input {
     display: block;
     width: 100%;
     min-height: 52px;
-    padding: 10px 14px;
-    border: 2px solid #fff;
-    border-radius: 0;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid var(--field);
+    border-radius: var(--radius);
     background: #fff;
     color: var(--ink);
     font: inherit;
   }
-  .field input[aria-invalid="true"] { border-color: #ff9d7c; }
-  .panel .error { color: #ffd3c2; }
-  .total {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 12px;
-    margin: 24px 0 16px;
-  }
-  .total #summary { min-height: 68px; display: flex; flex-direction: column; justify-content: flex-end; }
-  .total strong { font-size: var(--body); }
-  .total .cost { text-align: right; }
-  .total .cost .big { display: block; }
-  .note { margin-top: 12px; color: var(--on-green-soft); text-wrap: balance; }
+  .field input:focus { outline: 3px solid var(--cobalt); outline-offset: 0; }
+  .field input[aria-invalid="true"] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .field label span { font-weight: 400; }
+  .cost { margin-top: 28px; }
+  .cost p:first-child { font-size: var(--heading); font-weight: 700; line-height: 1.2; }
+  .done .btn { margin-top: 24px; padding-inline: 24px; }
+  .cost p + p { margin-top: 4px; }
+  .cost .btn { width: 100%; margin-top: 16px; }
 
-  .done { padding: 40px 20px; }
-  .done:focus { outline: none; }
-  .done-grid { display: grid; gap: 28px; margin-top: 28px; }
-  .done-grid p + p { margin-top: 8px; }
-  .done-grid p { overflow-wrap: anywhere; }
+  .done { scroll-margin-top: 104px; }
+  .done h3 { color: var(--cobalt); }
+  .done p { margin-top: 16px; }
 
-  /* Teachers and address */
-  .people { background: var(--sun); padding: 56px 0; }
-  .people .wrap { display: grid; gap: 48px; }
-  .people .display { margin-top: 16px; }
-  .people li + li { margin-top: 12px; }
-  .people address { margin-top: 16px; }
-
-  /* Phone: the action stays in thumb reach between the hero button and the form */
-  .bar {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 5;
-    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-    background: var(--green-deep);
-    --focus: var(--sun);
-    visibility: hidden;
-    transform: translateY(100%);
-    transition: transform .18s ease, visibility .18s;
-  }
-  .bar.show { visibility: visible; transform: none; }
-  @media (max-width: 759px) {
-    html { scroll-padding-bottom: 96px; }
-  }
-
-  @media (min-width: 760px) {
-    :root { --display: clamp(4rem, 8.3vw, 7.5rem); }
-    .offer { grid-template-columns: 1fr 1fr; }
-    .offer .btn { grid-column: 1 / -1; }
-    .bar { display: none; }
-    .full-address { display: inline; }
-    .short-address { display: none; }
-    .option { grid-template-columns: 24px minmax(0, 1fr) 216px; column-gap: 20px; padding: 24px; }
-    .option .when { grid-column: 3; padding-top: 6px; }
+  @media (min-width: 560px) {
     .panel { padding: 32px; }
-    .done { padding: 56px; }
-    .done-grid { grid-template-columns: minmax(0, 1fr) 280px; align-items: end; }
-    .strip { gap: 4px; grid-template-columns: 136px repeat(9, minmax(0, 1fr)); }
+    .fields { grid-template-columns: 1fr 1fr; }
+    .field:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 559px) {
+    .option .few { grid-column: 2; justify-self: start; }
+  }
+  @media (min-width: 1000px) {
+    .reserve { padding-block: 96px; }
+    .reserve-grid { grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; }
+    .reserve-form-cell { grid-column: 2; grid-row: 1 / 3; }
+    .sign { grid-column: 1; grid-row: 2; }
+    .sign .number, .sign .street { display: block; }
+  }
+  @media (max-width: 999px) {
+    .sign { order: 3; margin-top: 24px; }
   }
 
-  @media (min-width: 1040px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr) 352px;
-      align-items: end;
-      gap: 64px;
-      padding: 24px 0 40px;
-    }
-    .offer { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; }
-    .row { grid-template-columns: 232px minmax(0, 1fr) 104px; gap: 0 16px; }
-    a.row { padding: 0; }
-    .strip { grid-column: 2; grid-row: 1; }
-    .wall-head { display: grid; margin-bottom: 8px; }
-    a.row .weeks { display: none; }
-    .tile { height: 84px; font-size: var(--body); }
-    .first { font-size: inherit; padding: 0 16px; }
-    .go { grid-column: 3; justify-self: end; }
-    .wall { padding-bottom: 64px; }
-    .reserve { padding: 96px 0; }
-    .book { grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; }
-    .people { padding: 96px 0; }
-    .people .wrap { grid-template-columns: minmax(0, 1fr) 352px; gap: 64px; align-items: end; }
-  }
+  footer { background: var(--cobalt); color: #fff; padding-block: 32px; font-size: var(--small); }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -326,273 +297,351 @@
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="azulejo" width="96" height="96" patternUnits="userSpaceOnUse">
+      <rect width="96" height="96" fill="#fff"/>
+      <g fill="#1a3a8f"><circle r="36"/><circle cx="96" r="36"/><circle cy="96" r="36"/><circle cx="96" cy="96" r="36"/></g>
+      <g fill="#fff"><circle r="26"/><circle cx="96" r="26"/><circle cy="96" r="26"/><circle cx="96" cy="96" r="26"/></g>
+      <g fill="#f5be2e"><circle r="16"/><circle cx="96" r="16"/><circle cy="96" r="16"/><circle cx="96" cy="96" r="16"/></g>
+      <path d="M48 16 80 48 48 80 16 48z" fill="#1f7a5c"/>
+      <path d="M48 28 68 48 48 68 28 48z" fill="#fff"/>
+      <path d="M48 38 58 48 48 58 38 48z" fill="#1a3a8f"/>
+      <path d="M0 0H96V96H0z" fill="none" stroke="#b9caea" stroke-width="2"/>
+    </pattern>  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Calle School home"><span aria-hidden="true">C</span>Calle School</a>
+    <nav aria-label="Page">
+      <a href="#levels">Levels</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#address">Address</a>
+    </nav>
+    <a class="btn btn-line" href="#reserve">Reserve a place</a>
+  </div>
+</header>
+
 <main id="top">
-<div class="on-green">
-  <header class="wrap top">
-    <a class="brand" href="#top">Calle School</a>
-    <a href="#address"><span class="full-address">22 Tib Street, Manchester M4 1LN</span><span class="short-address">22 Tib Street</span></a>
-  </header>
 
-  <div class="wrap">
-    <div class="intro">
-      <h1 class="display">Ten evenings <span class="keep">of Spanish</span> <span class="keep">on Tib Street</span></h1>
-      <div class="offer">
-        <p><span class="big">18:30 to 20:30</span> One evening a week for 10 weeks, in&nbsp;groups of up to 12</p>
-        <p><span class="big">£240</span> per course, including the book</p>
-        <a class="btn" id="hero-btn" href="#reserve">Reserve a place</a>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1 class="big">Ten evenings of Spanish on Tib Street</h1>
+        <p>Evening courses at Calle School in Manchester. One evening a week for 10 weeks, 18:30 to 20:30, in groups of up to 12.</p>
+        <p class="price"><span class="big">£240</span> per course, including the book</p>
+        <div class="hero-actions">
+          <a class="btn" href="#reserve">Reserve a place</a>
+          <a class="to-levels" href="#levels">See the levels</a>
+        </div>
+      </div>
+
+      <section id="levels" aria-labelledby="levels-title">
+        <h2 id="levels-title">Three levels, starting in January</h2>
+        <div class="wall">
+          <article class="course">
+            <div class="date">
+              <svg aria-hidden="true"><g fill="#1a3a8f"><circle r="30"/><circle cx="100%" r="30"/><circle cy="100%" r="30"/><circle cx="100%" cy="100%" r="30"/></g><g fill="#fff"><circle r="22"/><circle cx="100%" r="22"/><circle cy="100%" r="22"/><circle cx="100%" cy="100%" r="22"/></g><g fill="#f5be2e"><circle r="14"/><circle cx="100%" r="14"/><circle cy="100%" r="14"/><circle cx="100%" cy="100%" r="14"/></g></svg>
+              <span>Mondays</span> <span class="big">18</span> <span>January 2027</span>
+            </div>
+            <div class="about">
+              <h3>Beginner</h3>
+              <p>You are starting from zero, or close to it.</p>
+              <span class="few" data-seats="beginner">3 places left</span>
+              <div class="act">
+                <a class="btn btn-soft" href="#reserve" data-pick="beginner">Reserve<span class="sr"> Beginner</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="course">
+            <div class="date">
+              <svg aria-hidden="true"><g fill="#1a3a8f"><circle r="30"/><circle cx="100%" r="30"/><circle cy="100%" r="30"/><circle cx="100%" cy="100%" r="30"/></g><g fill="#fff"><circle r="22"/><circle cx="100%" r="22"/><circle cy="100%" r="22"/><circle cx="100%" cy="100%" r="22"/></g><g fill="#f5be2e"><circle r="14"/><circle cx="100%" r="14"/><circle cy="100%" r="14"/><circle cx="100%" cy="100%" r="14"/></g></svg>
+              <span>Tuesdays</span> <span class="big">19</span> <span>January 2027</span>
+            </div>
+            <div class="about">
+              <h3>Elementary</h3>
+              <p>You manage simple conversations and want firmer grammar and more confidence.</p>
+              <div class="act">
+                <a class="btn btn-soft" href="#reserve" data-pick="elementary">Reserve<span class="sr"> Elementary</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="course">
+            <div class="date">
+              <svg aria-hidden="true"><g fill="#1a3a8f"><circle r="30"/><circle cx="100%" r="30"/><circle cy="100%" r="30"/><circle cx="100%" cy="100%" r="30"/></g><g fill="#fff"><circle r="22"/><circle cx="100%" r="22"/><circle cy="100%" r="22"/><circle cx="100%" cy="100%" r="22"/></g><g fill="#f5be2e"><circle r="14"/><circle cx="100%" r="14"/><circle cy="100%" r="14"/><circle cx="100%" cy="100%" r="14"/></g></svg>
+              <span>Wednesdays</span> <span class="big">20</span> <span>January 2027</span>
+            </div>
+            <div class="about">
+              <h3>Intermediate</h3>
+              <p>You are comfortable with the basics and want to speak more fluently.</p>
+              <div class="act">
+                <a class="btn btn-soft" href="#reserve" data-pick="intermediate">Reserve<span class="sr"> Intermediate</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <svg class="frieze" viewBox="0 0 2784 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="2784" height="96" fill="url(#azulejo)"/></svg>
+  </div>
+
+  <section class="teachers" id="teachers" aria-labelledby="teachers-title">
+    <div class="wrap">
+      <h2 id="teachers-title">Your teachers</h2>
+      <p class="sr">Lucía Romero and Diego Paz</p>
+      <div class="names" aria-hidden="true">
+        <span>L</span><span>U</span><span>C</span><span>Í</span><span>A</span>
+        <svg viewBox="0 0 96 96"><rect width="96" height="96" fill="url(#azulejo)"/></svg>
+        <span>R</span><span>O</span><span>M</span><span>E</span><span>R</span><span>O</span>
+        <span>D</span><span>I</span><span>E</span><span>G</span><span>O</span>
+        <svg viewBox="0 0 96 96"><rect width="96" height="96" fill="url(#azulejo)"/></svg>
+        <span>P</span><span>A</span><span>Z</span>
+        <svg viewBox="0 0 96 96"><rect width="96" height="96" fill="url(#azulejo)"/></svg>
+        <svg viewBox="0 0 96 96"><rect width="96" height="96" fill="url(#azulejo)"/></svg>
+        <svg viewBox="0 0 96 96"><rect width="96" height="96" fill="url(#azulejo)"/></svg>
       </div>
     </div>
+  </section>
 
-    <section class="wall" aria-label="Courses starting in January 2027">
-      <div class="row wall-head small" aria-hidden="true">
-        <div class="strip weeks"><span>Week 1</span><span class="rest">Weeks 2 to 10</span></div>
-      </div>
-      <ul id="wall"></ul>
-    </section>
-  </div>
-</div>
-
-<section class="reserve" id="reserve" aria-label="Reserve a place">
-  <div class="wrap">
-    <form class="book" id="form" novalidate>
-      <div class="levels">
-        <h2 id="level-title">Choose your level</h2>
-        <div class="error" id="level-error" role="alert"></div>
-        <div class="options" id="options" role="radiogroup" aria-labelledby="level-title" aria-describedby="level-error"></div>
+  <section class="reserve" id="reserve" aria-labelledby="reserve-title">
+    <div class="wrap reserve-grid">
+      <div class="reserve-head">
+        <h2 id="reserve-title" class="big">Reserve a place</h2>
+        <p>We will confirm your place by email.</p>
       </div>
 
-      <div class="panel on-green">
-        <h2>Your details</h2>
-        <div class="field">
-          <label for="name">Full name</label>
-          <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
-          <div class="error" id="name-error" role="alert"></div>
-        </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
-          <div class="error" id="email-error" role="alert"></div>
-        </div>
-        <div class="field">
-          <label for="phone">Phone <span>(optional)</span></label>
-          <input type="tel" id="phone" name="phone" autocomplete="tel">
-        </div>
-        <div class="total">
-          <p class="small" id="summary" aria-live="polite"></p>
-          <p class="cost small"><span class="big">£240</span> book included</p>
-        </div>
-        <button class="btn" type="submit">Reserve a place</button>
-        <p class="note small">No payment is taken today. We will confirm your place by email.</p>
-      </div>
-    </form>
+      <div class="reserve-form-cell">
+        <form class="panel" id="reserve-form" novalidate>
+          <fieldset aria-describedby="level-error">
+            <legend>Level</legend>
+            <div class="options">
+              <label class="option">
+                <input type="radio" name="level" value="beginner" required>
+                <span><b>Beginner</b><small>Mondays from 18 January 2027</small></span>
+                <span class="few" data-seats="beginner">3 places left</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="level" value="elementary">
+                <span><b>Elementary</b><small>Tuesdays from 19 January 2027</small></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="level" value="intermediate">
+                <span><b>Intermediate</b><small>Wednesdays from 20 January 2027</small></span>
+              </label>
+            </div>
+            <div class="error" id="level-error" role="alert"></div>
+          </fieldset>
 
-    <div class="done on-green" id="done" role="status" tabindex="-1" hidden>
-      <h2 class="display">Place reserved</h2>
-      <div class="done-grid">
-        <div>
-          <p class="big" id="done-course"></p>
+          <div class="fields">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+              <div class="error" id="name-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
+              <div class="error" id="email-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="phone">Phone <span>(optional)</span></label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel">
+            </div>
+          </div>
+
+          <div class="cost">
+            <p>£240</p>
+            <p>Including the book. No payment is taken today.</p>
+            <button class="btn" type="submit" id="submit-btn">Reserve my place</button>
+          </div>
+        </form>
+
+        <div class="panel done" id="done" role="status" tabindex="-1" hidden>
+          <h3>Your place is reserved</h3>
           <p id="done-text"></p>
-          <p>22 Tib Street, Manchester M4 1LN</p>
+          <p>Calle School, 22 Tib Street, Manchester M4 1LN</p>
+          <button class="btn btn-soft" type="button" id="again">Reserve another place</button>
         </div>
-        <button class="btn btn-quiet" type="button" id="change">Change reservation</button>
+      </div>
+
+      <div class="sign" id="address">
+        <svg class="frieze" viewBox="0 0 768 96" aria-hidden="true"><rect width="768" height="96" fill="url(#azulejo)"/></svg>
+        <address>
+          <span>Calle School</span>
+          <span class="big"><span class="number">22</span> <span class="street">Tib Street</span></span>
+          <span class="town">Manchester M4 1LN</span>
+        </address>
+        <svg class="frieze" viewBox="0 0 768 96" aria-hidden="true"><rect width="768" height="96" fill="url(#azulejo)"/></svg>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="people" id="people" aria-label="Teachers and address">
-  <div class="wrap">
-    <div>
-      <h2>Teachers</h2>
-      <ul class="big display">
-        <li>Lucía Romero</li>
-        <li>Diego Paz</li>
-      </ul>
-    </div>
-    <div id="address">
-      <h2>Calle School</h2>
-      <address>22 Tib Street<br>Manchester M4 1LN</address>
-    </div>
-  </div>
-</section>
 </main>
 
-<div class="bar" id="bar"><a class="btn" href="#reserve">Reserve a place</a></div>
+<footer>
+  <div class="wrap">© Calle School, Manchester</div>
+</footer>
 
 <script>
 (function () {
   'use strict';
 
-  var TIME = '18:30 to 20:30';
-  // places is null where the number is not known. 0 shows the group as full.
-  var LEVELS = [
-    { key: 'beginner', label: 'Beginner', days: 'Mondays', date: 18, places: 3,
-      desc: 'Starting from zero, or close to it. The basics of speaking, listening and reading.' },
-    { key: 'elementary', label: 'Elementary', days: 'Tuesdays', date: 19, places: null,
-      desc: 'You manage everyday situations and simple conversations, and want stronger grammar and more confidence.' },
-    { key: 'intermediate', label: 'Intermediate', days: 'Wednesdays', date: 20, places: null,
-      desc: 'Comfortable with the basics. You want to speak more fluently and use more complex structures.' }
-  ];
-  var MONTH = 'January 2027';
+  // Seats still available per level. Only Beginner's count is known.
+  var seats = { beginner: 3 };
 
-  function $(id) { return document.getElementById(id); }
-  function start(l) { return l.date + ' ' + MONTH; }
+  var LEVELS = {
+    beginner:     { label: 'Beginner',     day: 'Mondays',    start: '18 January 2027' },
+    elementary:   { label: 'Elementary',   day: 'Tuesdays',   start: '19 January 2027' },
+    intermediate: { label: 'Intermediate', day: 'Wednesdays', start: '20 January 2027' }
+  };
 
-  var form = $('form'), done = $('done'), summary = $('summary');
-  var nameInput = $('name'), emailInput = $('email');
-  var booked = null;
+  var form = document.getElementById('reserve-form');
+  var done = document.getElementById('done');
+  var doneText = document.getElementById('done-text');
+  var nameInput = document.getElementById('name');
+  var emailInput = document.getElementById('email');
+  var levelError = document.getElementById('level-error');
+  var nameError = document.getElementById('name-error');
+  var emailError = document.getElementById('email-error');
 
-  var tiles = '';
-  for (var w = 2; w <= 10; w++) tiles += '<span class="tile" aria-hidden="true"><b>' + w + '</b></span>';
-
-  // On narrow screens the week labels sit directly above the first strip, below the course name.
-  var weeks = '<span class="strip weeks small" aria-hidden="true"><span>Week 1</span><span class="rest">Weeks 2 to 10</span></span>';
-
-  $('wall').innerHTML = LEVELS.map(function (l, i) {
-    return '<li><a class="row" href="#reserve" data-pick="' + l.key + '">' +
-      '<span class="who"><span class="big">' + l.label + '</span> <span>' + l.days + '</span> ' +
-      '<span class="badge" data-places="' + l.key + '"></span></span> ' + (i === 0 ? weeks : '') +
-      '<span class="strip"><span class="tile first"><span class="big">' + l.date + '</span> ' +
-      '<span class="small">' + MONTH + '</span></span>' + tiles + '</span> ' +
-      '<span class="go">Reserve <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>' +
-      '</a></li>';
-  }).join('');
-
-  $('options').innerHTML = LEVELS.map(function (l) {
-    return '<label class="option"><input type="radio" name="level" value="' + l.key + '">' +
-      '<span><span class="name"><span class="big">' + l.label + '</span> ' +
-      '<span class="badge" data-places="' + l.key + '"></span></span> ' +
-      '<span class="desc">' + l.desc + '</span></span> ' +
-      '<span class="when small"><span>' + l.days + ', ' + TIME + '</span> <span>Starts ' + start(l) + '</span></span></label>';
-  }).join('');
-
-  function radio(key) { return form.querySelector('input[value="' + key + '"]'); }
-  function chosen() {
-    var r = form.querySelector('input[name="level"]:checked');
-    return r ? LEVELS.filter(function (l) { return l.key === r.value; })[0] : null;
-  }
-
-  function renderPlaces() {
-    LEVELS.forEach(function (l) {
-      document.querySelectorAll('[data-places="' + l.key + '"]').forEach(function (el) {
-        el.hidden = l.places === null;
-        el.textContent = l.places === 0 ? 'Full' : l.places === 1 ? '1 place left' : l.places + ' places left';
-      });
-      radio(l.key).disabled = l.places === 0;
+  function renderSeats() {
+    var n = seats.beginner;
+    var full = n <= 0;
+    document.querySelectorAll('[data-seats="beginner"]').forEach(function (el) {
+      el.textContent = full ? 'Full' : n === 1 ? '1 place left' : n + ' places left';
     });
+    if (full) {
+      var radio = form.querySelector('input[value="beginner"]');
+      radio.disabled = true;
+      radio.checked = false;
+      var link = document.querySelector('[data-pick="beginner"]');
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+      link.textContent = 'Beginner is full';
+    }
   }
 
-  function renderSummary() {
-    var l = chosen();
-    summary.innerHTML = l
-      ? '<strong>' + l.label + '</strong><span>' + l.days + ', ' + TIME + '</span><span>From ' + start(l) + '</span>'
-      : '<span>No level chosen yet</span>';
+  // The chosen level goes into the address, so a refresh or a shared link keeps it.
+  function rememberLevel(key) {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('level', key);
+      history.replaceState(null, '', url);
+    } catch (err) { /* Some browsers block this for local files. */ }
   }
 
-  function setError(input, msg) {
-    $(input.id + '-error').textContent = msg;
-    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    return !msg;
-  }
-  function checkName() {
-    return setError(nameInput, nameInput.value.trim().length < 2 ? 'Enter your full name.' : '');
-  }
-  function checkEmail() {
-    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailInput.value.trim());
-    return setError(emailInput, ok ? '' : 'Enter an email like ana@example.com.');
+  function pickLevel(key) {
+    if (!Object.prototype.hasOwnProperty.call(LEVELS, key)) return;
+    var radio = form.querySelector('input[value="' + key + '"]');
+    if (radio.disabled) return;
+    radio.checked = true;
+    levelError.textContent = '';
   }
 
-  [[nameInput, checkName], [emailInput, checkEmail]].forEach(function (f) {
-    // Leaving an untouched field is not a mistake, so empty fields wait for the submit.
-    f[0].addEventListener('blur', function () { if (f[0].value.trim()) f[1](); });
-    f[0].addEventListener('input', function () {
-      if (f[0].getAttribute('aria-invalid') === 'true') f[1]();
+  document.querySelectorAll('[data-pick]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var key = a.getAttribute('data-pick');
+      if (!a.hasAttribute('href')) return;
+      reopenForm();
+      pickLevel(key);
+      rememberLevel(key);
     });
   });
 
-  form.addEventListener('change', function (e) {
-    if (e.target.name !== 'level') return;
-    $('level-error').textContent = '';
-    renderSummary();
-  });
-
-  function reopen() {
-    if (!booked) return;
-    if (booked.places !== null) booked.places += 1;
-    booked = null;
-    renderPlaces();
+  // After a reservation, the form comes back empty for the next one.
+  function reopenForm() {
+    if (!form.hidden) return;
+    form.reset();
     done.hidden = true;
     form.hidden = false;
   }
 
-  $('wall').addEventListener('click', function (e) {
-    var a = e.target.closest('[data-pick]');
-    if (!a) return;
-    e.preventDefault();
-    if (booked) { // One reservation per visit: show it, with its change button.
-      $('reserve').scrollIntoView();
-      done.focus({ preventScroll: true });
-      return;
+  document.getElementById('again').addEventListener('click', function () {
+    reopenForm();
+    form.querySelector('input[name="level"]:not(:disabled)').focus();
+  });
+
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'level') {
+      levelError.textContent = '';
+      rememberLevel(e.target.value);
     }
-    var r = radio(a.getAttribute('data-pick'));
-    if (r.disabled) {
-      $('level-error').textContent = 'That group is full. Choose another level.';
-      r = form.querySelector('input[name="level"]:not(:disabled)');
-    } else {
-      r.checked = true;
-      $('level-error').textContent = '';
-      renderSummary();
-    }
-    $('reserve').scrollIntoView();
-    if (r) r.focus({ preventScroll: true });
+  });
+
+  function setError(input, box, msg) {
+    box.textContent = msg;
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    return !msg;
+  }
+
+  function checkName() {
+    return setError(nameInput, nameError,
+      nameInput.value.trim().length < 2 ? 'Enter your full name.' : '');
+  }
+
+  function checkEmail() {
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailInput.value.trim());
+    return setError(emailInput, emailError, ok ? '' : 'Enter an email like ana@example.com.');
+  }
+
+  // Check a field when the visitor leaves it, then clear the error as soon as it is fixed.
+  [[nameInput, checkName], [emailInput, checkEmail]].forEach(function (pair) {
+    pair[0].addEventListener('blur', function () {
+      if (pair[0].value.trim()) pair[1]();
+    });
+    pair[0].addEventListener('input', function () {
+      if (pair[0].getAttribute('aria-invalid') === 'true') pair[1]();
+    });
   });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var l = chosen(), nameOk = checkName(), emailOk = checkEmail();
-    $('level-error').textContent = l ? '' : 'Choose Beginner, Elementary or Intermediate.';
-    if (!l || !nameOk || !emailOk) {
-      (!l ? form.querySelector('input[name="level"]:not(:disabled)') : !nameOk ? nameInput : emailInput).focus();
+
+    var checked = form.querySelector('input[name="level"]:checked');
+    levelError.textContent = checked ? '' : 'Choose a level.';
+    var nameOk = checkName();
+    var emailOk = checkEmail();
+
+    if (!checked || !nameOk || !emailOk) {
+      var firstBad = !checked ? form.querySelector('input[name="level"]:not(:disabled)')
+                   : !nameOk ? nameInput : emailInput;
+      firstBad.focus();
       return;
     }
 
-    // Hook point: send { level: l.key, name, email, phone } to the booking backend here
-    // and show the confirmation only after it answers. This page makes no network requests.
+    var key = checked.value;
+    var info = LEVELS[key];
+    var name = nameInput.value.trim();
+    var email = emailInput.value.trim();
+    var phone = document.getElementById('phone').value.trim();
 
-    booked = l;
-    if (l.places !== null) l.places -= 1;
-    renderPlaces();
-    $('done-course').textContent = l.label + ', ' + l.days + ' from ' + start(l);
-    $('done-text').textContent = TIME + '. We will confirm by email to ' + emailInput.value.trim() + '.';
+    if (key === 'beginner') {
+      if (seats.beginner <= 0) {
+        renderSeats();
+        levelError.textContent = 'The Beginner group is now full. Choose another level.';
+        return;
+      }
+      seats.beginner -= 1;
+      renderSeats();
+    }
+
+    // Hook point: send { level: key, name: name, email: email, phone: phone }
+    // to your booking backend here. This page makes no network requests.
+
+    doneText.textContent = 'Thanks, ' + name.split(/\s+/)[0] + '. Your place on the ' +
+      info.label + ' course (' + info.day + ', 18:30 to 20:30, starting ' + info.start +
+      ') is reserved. We will confirm by email to ' + email + '.';
+
     form.hidden = true;
     done.hidden = false;
-    $('reserve').scrollIntoView();
-    done.focus({ preventScroll: true });
+    done.focus();
   });
 
-  $('change').addEventListener('click', function () {
-    var key = booked.key;
-    reopen();
-    radio(key).checked = true;
-    renderSummary();
-    $('reserve').scrollIntoView();
-    radio(key).focus({ preventScroll: true });
-  });
-
-  // Phone bar: visible only between the hero button and the form, so it never covers the address.
-  if ('IntersectionObserver' in window) {
-    var seen = { 'hero-btn': true, reserve: false, people: false };
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { seen[en.target.id] = en.isIntersecting; });
-      $('bar').classList.toggle('show', !seen['hero-btn'] && !seen.reserve && !seen.people && !booked);
-    });
-    io.observe($('people'));
-    io.observe($('hero-btn'));
-    io.observe($('reserve'));
-  }
-
-  renderPlaces();
-  renderSummary();
+  renderSeats();
+  pickLevel(new URLSearchParams(window.location.search).get('level'));
 })();
 </script>
 

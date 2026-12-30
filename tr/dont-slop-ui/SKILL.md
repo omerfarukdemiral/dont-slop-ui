@@ -1,17 +1,21 @@
 ---
 name: dont-slop-ui
-description: Önce ekranın sahibinin kimliğini öğrenir, sonra o kimliğe de kullanıcının işine de ait olmayan her şeyi siler ya da değiştirir. Kimlik, UX ve tasarım adımları, 30 kural ve teslim öncesi denetim listesi içerir. Bir ekran, panel, grafik, form, liste, landing page ya da bileşen tasarlarken, yeniden düzenlerken, temizlerken veya gözden geçirirken MUTLAKA kullan. "slop", "AI gibi duruyor", "herkesinki gibi", "arayüzü sadeleştir", "UI'ı düzelt", "UX'i iyileştir", "bize benzesin", "unslop", "dont-slop-ui" geçtiğinde de tetiklenir.
+description: Önce ekranın sahibinin kimliğini öğrenir, sonra o kimliğe de kullanıcının işine de ait olmayan her şeyi siler ya da değiştirir. Kimlik, UX ve tasarım adımları, 50 kural ve teslim öncesi denetim listesi içerir. Bir ekran, panel, grafik, form, liste, landing page ya da bileşen tasarlarken, yeniden düzenlerken, temizlerken veya gözden geçirirken MUTLAKA kullan. "slop", "AI gibi duruyor", "herkesinki gibi", "arayüzü sadeleştir", "UI'ı düzelt", "UX'i iyileştir", "bize benzesin", "unslop", "dont-slop-ui" geçtiğinde de tetiklenir.
+metadata:
+  version: "2.0.0"
 ---
 
 # dont-slop-ui
+
+Sürüm 2.0.0. Son sürüm https://dont-slop-ui.ofd.works/SKILL.tr.md adresinde.
 
 Slop, modelin ekranın kime ait olduğunu bilmediğinde koyduğu şeydir. Bu skill önce ekranın sahibinin kimliğini öğrenir. Sonra ekranı gezer ve her öğeye sorar. Bu kimlikten mi geliyor, kullanıcının işine mi yarıyor? İkisi de değilse öğe silinir ya da yerine sahibine ait bir şey gelir.
 
 Aynı öğe bir ekranda slop, başka bir ekranda doğru olabilir. Numaralı başlık bordro uygulamasında dolgudur. Bölümlerini basılı sayıda da numaralayan bir derginin sitesinde yerindedir.
 
-Bölümler şu sırayla çalışır. Kimlik adımları (I1-I4) ekranın kime ait olduğunu ve orada neyin slop sayılacağını belirler. UX adımları (U1-U9) ekranın nasıl çalıştığını belirler. Tasarım adımları (D1-D9) kimliği yerleşime çevirir. 30 kural, modelin otomatik pilotta eklediklerini listeler. Nereye bakacağını kurallar, ne yapacağını I4 söyler. Yalnız 30 kurala uyan ekran tel çizime benziyor.
+Bölümler şu sırayla çalışır. Kimlik adımları (I1-I4) ekranın kime ait olduğunu ve orada neyin slop sayılacağını belirler. UX adımları (U1-U9) ekranın nasıl çalıştığını belirler. Tasarım adımları (D1-D10) kimliği yerleşime çevirir. 50 kural, modelin otomatik pilotta yaptıklarını listeler. Nereye bakacağını kurallar, ne yapacağını I4 söyler. Yalnız kurallara uyan ekran tel çizime benziyor. Slop silmek işin yarısıdır. Öbür yarısı, silinenin yerine sahibine ait bir şey koymaktır.
 
-30 kuralın kaynağı, Gökhan Kurt'un (@gkurttech) "How to unslop your UI" serisinin üç videosudur. Bölüm 1, 2 ve 3'te onar kural var. Yazarın kendi uyarısı da kuralları körü körüne uygulamamaktır. Kimlik, UX ve tasarım adımlarını bu proje ekledi. Çalışma modları, var olan kod kuralları ve bazı istisnalar Felipe Basurto'nun unslop-ui skill'i (MIT) incelendikten sonra eklendi.
+50 kuralın kaynağı, Gökhan Kurt'un (@gkurttech) "How to unslop your UI" serisinin beş videosudur. Her bölümde on kural var. Yazarın kendi uyarısı da kuralları körü körüne uygulamamaktır. Kimlik, UX ve tasarım adımlarını bu proje ekledi. Çalışma modları, var olan kod kuralları ve bazı istisnalar Felipe Basurto'nun unslop-ui skill'i (MIT) incelendikten sonra eklendi.
 
 ## Modu seç
 
@@ -19,7 +23,16 @@ Hangi modda çalıştığını tek satırda söyle. İstek iki moda da uyuyorsa 
 
 - Kur: henüz ekran yok. Bütün bölümleri kullan.
 - Yeniden tasarla: kullanıcı daha iyi bir tasarım ya da yeni bir görünüm istiyor. Bütün bölümleri kullan. İnsanların kullandığı bir ürünün yapısı değişecekse önce planı birkaç satırla göster ve onay bekle.
-- Temizle: kullanıcı temizle, toparla, sadeleştir, gözden geçir diyor ya da işi sınırlıyor ("yalnız metinler"). Yerleşim, renkler ve yazı tipi aynı kalır. Kimliği altı soruyu sormadan üründen oku (I1), sonra 30 kuralı, U3-U9'u ve D9'u I4'ten geçirerek uygula. D1-D7'yi atla ve yalnız bir kuralın adını koyduğu şeyi değiştir. Temizlik siler, yeniden adlandırır ve düzeltir. Yeni ekran durumu, bölüm ya da özellik eklemez, eksikleri raporda listeler. Düzeltecek bir şey yoksa bunu söyle ve hiçbir şeyi değiştirme. Sorun yerleşimin kendisindeyse bunu raporda yaz ve yeniden tasarlamayı öner.
+- Temizle: kullanıcı temizle, toparla, sadeleştir, gözden geçir diyor ya da işi sınırlıyor ("yalnız metinler"). Yerleşim, renkler ve yazı tipi aynı kalır. Kimliği soru sormadan üründen oku (I1), sonra 50 kuralı, U3-U9'u ve D9'u I4'ten geçirerek uygula. Enerji seçimini, D1-D7'yi ve D10'u atla, yalnız bir kuralın adını koyduğu şeyi değiştir. 41, 42, 45, 46 ve 49 tasarımı değiştirir. Bunlara takılan öğeye dokunma, raporda yaz. Temizlik siler, yeniden adlandırır ve düzeltir. Yeni ekran durumu, bölüm ya da özellik eklemez, eksikleri raporda listeler. Düzeltecek bir şey yoksa bunu söyle ve hiçbir şeyi değiştirme. Sorun yerleşimin kendisindeyse bunu raporda yaz ve yeniden tasarlamayı öner.
+
+## Enerjiyi seç (kurma ve yeniden tasarlama)
+
+Bunu da tek satırda söyle. D3, D4, D10 ile 24 ve 41 numaralı kuralların nasıl uygulanacağını bu seçim belirler.
+
+- Canlı: ana sayfa, tanıtım sayfası, etkinlik, portfolyo gibi birini kazanması gereken sayfa. Tek büyük görsel, geniş alanlarda sahibinin iki ya da üç rengi ve ürünü anlatıyorsa bir hareket ister.
+- Sakin: liste, form, panel, ödeme, ayarlar, hesap gibi insanların içinde iş yaptığı ekran. Hareket yalnız geri bildirimdir, zemin sessiz kalır. Sakin ekran çekingen olmaz. Şu an ilgi isteyen tek şey büyüktür (D3), tek güçlü renk büyük bir alanı kaplar (D4). İlk bakışta hiçbir şey öne çıkmıyorsa ekran düz kalmıştır.
+
+Aynı üründe ikisi de olabilir. Canlı ana sayfa ile sakin hesap sayfası aynı kimliği paylaşır. Canlı demek gradyan, parıltı ya da belirerek açılan bölüm demek değildir. Canlılık sahibinin renginden, yazısından, çiziminden, sözünden ve hareketinden gelir.
 
 ## Nasıl kullanılır (kurma ve yeniden tasarlama)
 
@@ -28,8 +41,10 @@ Hangi modda çalıştığını tek satırda söyle. İstek iki moda da uyuyorsa 
 3. U1 ve U2'yi yap. Ana görevi ve adımlarını dosyanın başına yorum olarak yaz.
 4. D1'i yap ve yönü aynı yoruma ekle. Var olan bir ekranı yeniden düzenliyorsan önce D2'yi yap.
 5. Ekranı U3-U9 ve D3-D9 ile kur. Her kontrol çalışsın.
-6. Masaüstü ve mobil genişlikte ekran görüntüsü al. Ana görevi tık tık baştan sona yürü, bir kez de yalnız klavyeyle dene. Sonra 30 kuralı sırayla gez ve takılan her öğeye I4 ile karar ver.
-7. Ekran görüntüsüne bir kez de tasarımcı gözüyle bak. Tel çizime, ayarlar sayfasına ya da belgeye benziyorsa yön kaybolmuştur, D3-D6'ya dön. En son kural 5'i uygula.
+6. Masaüstü ve mobil genişlikte ekran görüntüsü al. Ana görevi tık tık baştan sona yürü, bir kez de yalnız klavyeyle dene. Sonra 50 kuralı sırayla gez ve takılan her öğeye I4 ile karar ver.
+7. Ekran görüntüsüne bir kez de tasarımcı gözüyle bak. Tel çizime, ayarlar sayfasına ya da belgeye benziyorsa yön kaybolmuştur, D3-D6'ya dön. Sonra kural 5'i uygula.
+8. Geri koy. Eski ve yeni ekran görüntüsünü yan yana getir, ekran yeniyse seninkini kimlikle karşılaştır. Eski sayfaya yüzünü veren ve artık olmayan her şeyi listele. Renk, çizim, hareket ya da bir söz olabilir. Her birinin karşısına şimdi o işi neyin gördüğünü yaz. Cevap "hiçbir şey" ise D5'e dön. İşi silerek bitirme.
+9. Kendi beğenin yetmez, çünkü ekranı sen yaptın. Yeniden tasarladığında iki görüntüyü sahibine göster ve "Düz mü, fazla mı?" diye sor. Cevap verecek kimse yoksa raporda bu sorunun açık kaldığını yaz.
 
 Silmek süs ve tekrar içindir. Kullanıcının ihtiyaç duyduğu bilgi, kontrol ve uyarı kalır. Sildiğin her şey bir boşluk bırakır. Düzeni yeniden kur, boşluk bilerek bırakılmış dursun.
 
@@ -53,14 +68,14 @@ Projede `IDENTITY.md` dosyasını ara. Yoksa markayı başka yerlerde ara. Tasar
 
 Seçimi varsayılandan ayır. Markanın adını taşıyan renk, lisanslı ya da az görülen yazı tipi, bu ürün için çizilmiş şekil, birkaç ekranda tekrar eden biçim ya da söz bir seçimdir. Çatının hazır verdiği ya da her modelin seçtiği şey varsayılandır. İndigo ve mor buton, Inter, yumuşak gölgeli iri köşeli kart, kıvılcım ikonu, "Tekrar hoş geldin" böyledir. Varsayılan her ekranda dursa da kimlik sayılmaz. İki kaynak çelişiyorsa tek kısa soru sor.
 
-### I2. Yoksa sor
-Bu altı soruyu tek mesajda, her birine kısa bir örnek cevapla sor. Kişi istediğini atlayabilir.
-1. Bunun arkasında kim var ve burada kim kendini evinde hissetmeli? Tek cümle.
-2. Görünüşünü sevdiğin üç şey söyle. Yalnız site olmasın, nesne, yer, kapak, dükkân da olur.
-3. Hangi renkler ve yazı tipi zaten senin? Logo ya da bağlantı yeter.
-4. Müşterinle nasıl konuşuyorsun? Kendi yazdığın iki cümleyi yapıştır.
-5. Asla neye benzememeli?
-6. İnsanlar yarın neyi hatırlasın?
+### I2. Projenin söyleyemediğini sor
+Palet ve logo kimliğin tamamı değildir. İlk üç sorunun cevabı kodda yazmaz. Marka bulsan da bu üçünü sor, yalnız `IDENTITY.md` zaten cevaplıyorsa atla. Marka bulamadıysan altısını da sor. Hepsi tek mesajda, her birinin yanında kısa bir örnek cevapla. Kişi istediğini atlayabilir.
+1. İnsanlar yarın neyi hatırlasın?
+2. Asla neye benzememeli?
+3. Görünüşünü sevdiğin üç şey söyle. Yalnız site olmasın, nesne, yer, kapak, dükkân da olur.
+4. Bunun arkasında kim var ve burada kim kendini evinde hissetmeli? Tek cümle.
+5. Hangi renkler ve yazı tipi zaten senin? Logo ya da bağlantı yeter.
+6. Müşterinle nasıl konuşuyorsun? Kendi yazdığın iki cümleyi yapıştır.
 
 Cevap verecek kimse yoksa onun yerine seç ve seçimlerini yanıtının sonunda varsayım olarak listele.
 
@@ -71,6 +86,7 @@ Cevapları tek sayfalık `IDENTITY.md` dosyasına kaydet. İki ayrı kişi bu do
 - Yazı: başlık ve metin için tam aile adları, ağırlıklar, başlığın ne kadar büyüdüğü.
 - Biçim: köşeler, çizgiler, ızgara, boşluk, görsel kullanımı.
 - İmza: tekrar eden tek öğe ve farklı verilere nasıl uyduğu.
+- Hareket: burada şeyler nasıl hareket eder, ya da "yok".
 - Ses: üç özellik ve iki örnek cümle.
 - Asla: bu markanın yapmadığı üç şey.
 - Kalsın: olduğu gibi duracak şeyler, örneğin bir rozet ya da yasal metin.
@@ -84,7 +100,7 @@ Bir kurala takılan her öğeyi ve herhangi bir sitede durabilecek gibi görüne
 2. Kullanıcının işine yarıyor ya da gerçek bir durumu gösteriyor mu? Gördüğü işi koru, ona kimliğin biçimini ver.
 3. İkisi de değilse slop'tur, sil. Gördüğü iş hâlâ gerekliyse yerine sahibine ait bir şey koy. Hazır gradyan yerine yüzey olarak marka rengi, kalıp slogan yerine sahibinin sesiyle bir cümle, ikon kutuları yerine imza öğe gelir.
 
-Kimlik, stil kurallarının önüne geçebilir. Bunlar 1, 4, 11, 12, 14, 17, 18, 21, 22, 24, 27 ve 28'dir. Doğru bilginin (13, 19), kullanılabilirliğin (U1-U9, 3, 7, 8, 16) ve var olan kod kurallarının önüne geçemez. Bir kuralın önüne geçtiğinde kimliğin hangi satırına dayandığını yaz.
+Kimlik, stil kurallarının önüne geçebilir. Bunlar 1, 4, 11, 12, 14, 17, 18, 21, 22, 24, 27, 28, 35, 37, 39, 42, 44, 47, 49 ve 50'dir. Doğru bilginin (13, 19), kullanılabilirliğin (U1-U9 ve öbür kurallar) ve var olan kod kurallarının önüne geçemez. Bir kuralın önüne geçtiğinde kimliğin hangi satırına dayandığını yaz.
 
 ## UX adımları
 
@@ -113,7 +129,7 @@ Ne kadar, ne zaman, neler dahil, nasıl iptal edilir. Bunlar dipnotta değil but
 Anlamlı HTML öğeleri, gerçek etiketler, görünür odak, mantıklı sekme sırası. Escape kapatır. Metin kontrastı en az 4,5'e 1. Dokunma alanı en az 44 px. Renk tek başına işaret olmaz. Telefonda ana eylem başparmağın eriştiği yerdedir. Sabit çubuk içeriği örtmez.
 
 ### U9. Kaldığı yeri koru
-Sayfa yenilenince, geri tuşuna basılınca ya da bağlantı paylaşılınca aynı sekme, filtre, sıralama ve sayfa açılır. Bunları URL'de tut, gizli veri koyma. Uzun liste on kadar kayıt ve çalışan bir "Daha fazla göster" ile ya da sayfalarla gelir. Eylemden sonra odak ve kaydırma yerinde kalır.
+Sayfa yenilenince, geri tuşuna basılınca ya da bağlantı paylaşılınca kullanıcı aynı yere döner (kural 43). Uzun liste on kadar kayıt ve çalışan bir "Daha fazla göster" ile ya da sayfalarla gelir. Eylemden sonra odak ve kaydırma yerinde kalır.
 
 ## Tasarım adımları
 
@@ -121,19 +137,19 @@ Sayfa yenilenince, geri tuşuna basılınca ya da bağlantı paylaşılınca ayn
 Koddan önce dört satır yaz.
 - Dünya: konunun dünyasından üç somut şey (malzeme, yer, nesne, basılı iş). Karayolu taşımacılığında güzergâh panosu, irsaliye ve otoyol tabelası vardır. Akşam İspanyolca kursunda çinili cepheler, bir kafe masası ve basılı program vardır.
 - Yazı: başlık için karakterli bir aile ve metin için sakin bir aile, ya da iki uçta kullanılan tek aile. Font sırasını tam yaz.
-- Renk: zemin, mürekkep, marka rengi ve bir destek tonu. Hepsi bu dünyadan alınmış hex değerleri.
+- Renk: zemin, mürekkep, marka rengi ve bir destek tonu, canlı sayfada iki destek tonu. Hepsi bu dünyadan alınmış hex değerleri.
 - İmza: insanların hatırlayacağı tek öğe (D5).
 
-Değiştirme testi: sayfaya başka sektörden bir şirket koy. Hâlâ uyuyorsa yön fazla geneldir. Modellerin sığındığı görünümlerden uzak dur. Bunlar krem zeminle tırnaklı yazı ve kiremit rengi, beyaz zeminle Inter ve mavi, siyaha yakın zeminle tek neon renktir. Yalnız konu gerektiriyorsa kullan.
+Değiştirme testi: sayfaya başka sektörden bir şirket koy. Hâlâ uyuyorsa yön fazla geneldir. Modellerin sığındığı görünümlerden uzak dur. Bunlar krem zeminle tırnaklı yazı ve kiremit rengi (kural 42), beyaz zeminle Inter ve mavi, siyaha yakın zeminle tek neon renktir. Yalnız konu gerektiriyorsa kullan.
 
 ### D2. Karakteri olanı koru
 Ekranı yeniden düzenlemeden önce ona yüzünü veren şeyleri listele. Yazı tipi, palet, biçim dili, bilgi taşıyan özel çizim. Bunları koru ve keskinleştir. Eski sürüm seninkinden daha akılda kalıcıysa yanlış şeyleri silmişsindir.
 
 ### D3. Tek şeyi büyüt
-Her ekranda tek bir baskın öğe olur. Başlık, bakiye, sıradaki kalkış ya da toplam. Tanıtım sayfasında gövdenin en az üç katı, iş ekranında en az iki katı büyük olsun. Büyük yazıda satır aralığı sıkı, harf aralığı biraz negatif. Geri kalan her şey sakin durur.
+Her ekranda tek bir baskın öğe olur. Başlık, bakiye, sıradaki kalkış ya da toplam. Tanıtım sayfasında gövdenin en az üç katı, iş ekranında en az iki katı büyük olsun. Büyük yazıda satır aralığı sıkı, harf aralığı biraz negatif. Geri kalan her şey daha sakin durur. Sakin olması renksiz olması demek değildir.
 
 ### D4. Rengi yüzey olarak kullan
-Beyaz üstüne gri yazı ve tek renkli buton sonucuna varma. Zemini ve nötrleri marka rengine doğru tonla. Marka rengine ya da koyu mürekkebe tek bir büyük alan ver, örneğin üst bölüm, yan panel, özet ya da tam genişlik bant. Durum renklerini (kırmızı, sarı, yeşil) marka renginden ayrı tut.
+Beyaz üstüne gri yazı ve tek renkli buton sonucuna varma. Zemini ve nötrleri marka rengine doğru tonla. Sakin ekranda marka rengine ya da koyu mürekkebe tek bir büyük alan ver, örneğin üst bölüm, yan panel ya da özet. Canlı sayfada sahibinin iki ya da üç renginin her biri büyük bir alan alır, örneğin her biri bir bölümü kaplar. Tek renkli canlı sayfa düz durur. Durum renklerini (kırmızı, sarı, yeşil) marka renginden ayrı tut.
 
 ### D5. Gerçek veriden bir imza öğe kur
 Ekrandaki bir bilgiyi yalnız bu konunun sahip olabileceği bir biçime çevir. Yuvarlak ve kare masalarıyla salon planı. Derslerin blok olduğu zaman ekseni. Kamyonun yerini gösteren güzergâh çizgisi. Basılı takvim gibi kurs tarihleri. Bilgi verir, yalnız eldeki verileri kullanır, düz bir listenin yanına süs olarak eklenmez, onun yerine geçer.
@@ -145,10 +161,15 @@ Eşit olmayan sütunları olan gerçek bir ızgara kullan, öğeler sütunları 
 Alanları önce tonla, sonra boşlukla, sonra ince çizgiyle ayır. Kullanıcının işlem yaptığı tek yüzeyde küçük ve yumuşak gölge olabilir. Tek bir köşe fikri seç (keskin, yumuşak ya da yuvarlak) ve her yerde kullan. Form alanları en az 44 px yüksek, dolgusu ya da kenarlığı görünür, odak durumu nettir.
 
 ### D8. Ayrıntıları bitir
-Saat, tutar ve sayılarda eş genişlikli rakam. Tutarlar sağa hizalı. Başlıklar dengeli, son satırda tek kelime kalmaz. İkonlar tek setten, tek çizgi kalınlığında. Üzerine gelme, odak, basılı ve kapalı durumları tasarlanmış. Durum değişiminde yalnız değişen özelliklere 120-200 ms geçiş, hareketi azalt tercihine saygı. Sayarak artan rakam, üzerine gelince büyüyen kart ve animasyon çalışana kadar gizli kalan içerik olmaz. Seçili ve şu anki durum bir bakışta belli.
+Başlıklar dengeli, son satırda tek kelime kalmaz. İkonlar tek setten, tek çizgi kalınlığında. Üzerine gelme, odak, basılı ve kapalı durumları tasarlanmış. Durum değişiminde yalnız değişen özelliklere 120-200 ms geçiş, hareketi azalt tercihine saygı. Sayarak artan rakam ve üzerine gelince büyüyen kart olmaz. Seçili ve şu anki durum bir bakışta belli.
 
 ### D9. Grafik kendini anlatsın
 Başlık ölçülen şeyin adıdır, "Haftalık aktif kullanıcı" gibi. Grafiğin türünü yazmaz. Dört çizgiye kadar her çizginin adını gösterge kutusuna değil ucuna yaz. Her değeri bir kez göster, ya eksende ya noktada. Kılavuz çizgileri çok ince olur, çerçeve ve 3B olmaz. Noktalar düz çizgiyle bağlanır, yumuşatılmış eğri olmayan değerler uydurur. Grafiğin nasıl okunacağını anlatan cümle silinir. Yan yana duran sayılarda ekranın asıl sayısı en büyüktür.
+
+### D10. Ürünü tek hareketle anlat
+Canlı sayfalar içindir. Ürünün neyi değiştirdiğini sor ve tam onu göster. Stok uyarısı çıkana kadar boşalan bir raf, üstünde gidilen bir güzergâh, dağınıkken düzenini bulan bir sayfa olabilir. Sayfada böyle tek bir hareket olur, sahibinin biçimlerinden ve renklerinden yapılır. Hiçbir hareket bir şey anlatmıyorsa hareket koyma.
+
+Hareket eksiksiz bir görüntüden başlar ve içeriği gizlemez. Beş saniyeden uzun sürüyorsa görünür bir duraklat butonu olur, ekrandan çıkınca durur. Hareketi azaltmayı seçen kişi bitmiş görüntüyü sabit görür ve aynı bilgiyi alır.
 
 ## Bölüm 1
 
@@ -194,7 +215,7 @@ Menüde, listede ya da başlıkta emoji ikon yerine kullanılmaz. Tek renkli, ay
 Yanıp sönen yeşil nokta yalnız gerçekten canlı olan şeyde durur. Toplantı listesinde yalnız şu an süren toplantının noktası kaldı. Başlıktaki "Canlı" rozeti ve gelecek toplantıların noktaları silindi. "Eşitlendi" ve "az önce güncellendi" yazısı gerçek bir değerden gelir.
 
 ### 14. Eyebrow etiketi yok
-Başlığın üstündeki küçük, büyük harfli, harf aralığı açılmış "• YENİDEN TASARLANDI" etiketi silinir. Başlık tek başına durur. Sayfanın üstündeki "MARKA · BÖLÜM" satırı da buna girer. Süs numaraları ("01", "02") da silinir, gerçek adımların numarası kalır.
+Başlığın üstündeki küçük, büyük harfli, harf aralığı açılmış "• YENİDEN TASARLANDI" etiketi silinir. Başlık tek başına durur. Sayfanın üstündeki "MARKA · BÖLÜM" satırı da buna girer. Etikette sayı numarası ya da tarih gibi gerçek bir bilgi varsa bilgi düz metin olarak kalır. Büyük harf, harf aralığı ve renk yine silinir (`uppercase`, `tracking-widest`).
 
 ### 15. Kaydırma çubuğunu düzelt
 İşletim sisteminin kalın gri kaydırma çubuğu ve ok tuşları kart içinde görünmez. İnce ve zemine yakın renkli bir çubuk kullan ya da yalnız kaydırma sırasında göster. Sayfa kaydırması varken iç içe kaydırma alanı açma.
@@ -206,7 +227,7 @@ Başlığın üstündeki küçük, büyük harfli, harf aralığı açılmış "
 Videodaki randevu kartında yedi farklı punto vardı ve ikiye indirildi. İş ekranında başlık, gövde ve küçük yazı olmak üzere en çok üç boyut olur, bir de baskın öğenin büyük boyutu (D3). Tanıtım sayfasında en çok dört boyut olur. Az sayıda ve birbirinden uzak boyut seç.
 
 ### 18. Alışılmadık karakter kullanma
-Başlıkta ¶, §, uzun tire, akıllı tırnak, ok işareti ve benzeri süs karakterleri olmaz. "§ 1 Nasıl geri gönderilir" yerine "Nasıl geri gönderilir". Klavyede olmayan karakter metne girmez. Bağlantı ve buton adının sonuna ok konmaz. Bilgiler nokta ya da çizgiyle yan yana dizilmez ("12 kayıt · Eşitlendi"), kullanıcının işine yarayan kalır. Yalnız ikondan oluşan buton ve tıklanabilir satırın oku kalır.
+Başlıkta ¶, §, uzun tire, akıllı tırnak, ok işareti ve benzeri süs karakterleri olmaz. "§ 1 Nasıl geri gönderilir" yerine "Nasıl geri gönderilir". Klavyede olmayan karakter metne girmez.
 
 ### 19. Sayı uydurma
 "10.000+ mutlu müşteri", "%99,9 çalışma süresi", "10 kat daha hızlı" gibi gerçek olmayan sayılar yazılmaz. Gerçek veri yoksa sayı kutusu da yoktur. Stok uygulaması örneğinde istatistikler yerine gerçek ürün listesi kondu. Uydurma sayı bazen kendini ele verir, %62,3 çalışma süresi günde dokuz saat kesinti demektir.
@@ -226,7 +247,7 @@ Gerçek fotoğraf gereken yere gradyanlı güneş-dağ çizimi, SVG manzara ya d
 Aynı tabloda "4 Oca 2027", "01/05/27", "2027-01-06", "7 Ocak" ve "Cuma" bir arada olmaz. Tutarlar da aynı para birimi gösterimi ve aynı ondalıkla yazılır. Projede tek bir tarih ve sayı biçimlendirici olur, her yer onu kullanır.
 
 ### 24. Rengi yalnız anlam için kullan
-Her satıra farklı renkli ikon kutusu, her etikete farklı renk verilmez. Bitki listesinde yalnız "Bugün sula" kırmızı kaldı, geri kalan her şey griydi. Her durum renginin tek anlamı vardır. Marka rengi yüzeylerde, birincil eylemde ve seçili durumda kullanılabilir.
+Her satıra farklı renkli ikon kutusu, her etikete farklı renk verilmez. Bitki listesinde yalnız "Bugün sula" kırmızı kaldı, geri kalan her şey griydi. Her durum renginin tek anlamı vardır. Marka rengi yüzeylerde, birincil eylemde ve seçili durumda kullanılabilir. Canlı sayfada sahibinin öbür renkleri de bölümlerin tamamını kaplayabilir. Bu, kimlikten gelen renktir. Her etikete ayrı renk yine olmaz.
 
 ### 25. Satırı üzerine gelince vurgula
 Tıklanabilir satır, fare üzerine geldiğinde hafif bir zemin rengi alır. Vurgu satırın tamamını kaplar ve imleç el olur. Tıklanamayan satırda vurgu olmaz.
@@ -246,13 +267,78 @@ Sekmeler ya da sayfalar arasında geçince içerik kolonu daralıp genişlemez. 
 ### 30. Her şeyi tam hizala
 Etiketler, alanlar, butonlar ve başlıklar aynı sol çizgiden başlar. Videodaki formda başlık, iki etiket ve buton birkaç piksel farklı yerden başlıyordu. Ortak bir boşluk ölçeği (4 ya da 8 px katları) kullan, rastgele değer yazma.
 
+## Bölüm 4
+
+### 31. Tek uygulama gibi hissettir
+Başlığın yeri, satır yüksekliği, saat biçimi, buton şekli ve yazım ekrandan ekrana değişmez. Yeni ekran eklemeden önce var olan iki ekranı aç ve bunları oradan al.
+
+### 32. Belli olanı bildirimle söyleme
+Anahtar açıldıysa ya da satır gittiyse üstüne "Başarılı!" kutusu çıkmaz. Bildirim, kullanıcının bulunduğu yerden göremediği sonuç ya da geri alma içindir.
+
+### 33. Neyin ters gittiğini söyle
+"Bir şeyler ters gitti, tekrar dene" yerine "Kartının süresi kasımda doldu" yazılır. Buton çözümü sunar, "Kartı değiştir" gibi. Kod nedeni bilmiyorsa neyin olmadığını ve neyin güvende olduğunu söyle, neden uydurma.
+
+### 34. Sayıları hizala
+Sütundaki tutarlar sağa yaslanır, eşit genişlikte rakam (`font-variant-numeric: tabular-nums`) ve aynı sayıda ondalık kullanır. Basamaklar alt alta gelir.
+
+### 35. Butonlarda ok yok
+"Teklif al →" değil "Teklif al". Metin bağlantısında da ok olmaz. Tıklanabilir satırın oku, dış bağlantı işareti ve yalnız ikondan oluşan buton kalır.
+
+### 36. Müşterinin bildiği kelimeleri kullan
+"Dahili batarya 04:58" yerine "Pil: 5 dakika kaldı", "Geri alımı başlat" yerine "Eve gönder" yazılır. Müşterinin telefonda kullanacağı kelimeyi seç. Uzmanların kullandığı araçta bu, mesleğin kendi kelimesidir.
+
+### 37. Izgara arka plan yok
+Başlığın arkasındaki kare, nokta ve çizgi deseni silinir, düz zemin yeter. Ölçek ya da haritada yer gösteren çizgi kalır.
+
+### 38. Her şeyi belirerek açma
+Kullanıcı kaydırdığında içerik yerinde durur. Hiçbir bölüm animasyon beklemez, tam sayfa ekran görüntüsünde boş yer olmaz.
+
+### 39. Yalnız gerçek adımları numarala
+Avantaj listesindeki 01, 02, 03 süstür. Numara, sırayla olan ya da insanların numarasıyla andığı şeyde durur.
+
+### 40. İç içe köşeleri eşleştir
+Kartın içindeki görsel ve buton, kartın köşesine uyar. İç yarıçap, dış yarıçaptan aradaki boşluk çıkarılarak bulunur ve 0'ın altına inmez.
+
+## Bölüm 5
+
+### 41. Tek güçlü görsel odak
+Canlı sayfa alt alta dizilmiş metin olmaz. Tek büyük görsel konuyu anlatır. Gerçek bir fotoğraf, ürünün gerçek ekranı ya da gerçek veriden çizilmiş imza öğe (D5) olabilir. Kural 21 geçerlidir, fotoğraf uydurma. Sakin ekranda odak, baskın öğenin kendisidir (D3).
+
+### 42. Bej, yeni yapay zekâ slop'u
+Krem zemini, tırnaklı başlığı ve kiremit rengi butonu her işe giydirme. Üçünden ikisi bir aradaysa dur ve bak. Renk ve yazı tipi markanın sahibinden gelir.
+
+### 43. Filtreleri URL'de tut
+Sekme, filtre, sıralama ve sayfa adrese yazılır, `?dogs=yes&max=10km` gibi. Görünüm böylece paylaşılır ve yenilenince bozulmaz. Adrese gizli veri yazılmaz.
+
+### 44. Ayırıcı karakter yok
+Bilgiler nokta ya da dik çizgiyle dizilmez ("Leith · 71 m² | 3. kat"). Sütun, boşluk ve hizayla ayrılır. Satır fazla doluyorsa bilgilerden biri gereksizdir.
+
+### 45. Metni sıkıştırma
+Geniş kontrol metni dar bir sütuna itiyorsa kontrolü küçült. Yan yana üç buton açılır menüye döner. Listedeki metne satır başına en az 20 karakter kadar yer kalsın.
+
+### 46. Kontrolü değiştirdiği şeyin yanına koy
+Nesnesinden uzakta duran "Hızlı işlemler" kutusu olmaz. Her satır kendi butonunu, her bölüm kendi ayarını taşır.
+
+### 47. Selamlamayı atla
+"Günaydın Dave!" yerine "Bugün 5 tamir var" yazılır. İlk satır ekranın en değerli yeridir, orada bilgi durur.
+
+### 48. İlgili şeyleri grupla
+Her yerde eşit boşluk, hiçbir şeyin birbirine ait olmadığını söyler. Etiketle alan arası 8, alanlar arası 24, bölümler arası 80 px iyi bir başlangıçtır. Grubun içindeki boşluk, çevresindekinden her zaman belirgin biçimde küçüktür.
+
+### 49. Varsayılan yazı tipini ve ikonları değiştir
+Çatıyla gelen yazı tipi ve ikon seti herkesindir. İkisini de ürüne ve birbirine uyacak biçimde seç. İnce yazıya ince, kalın yazıya kalın ikon yakışır. Yazı tipinde Türkçe harflerin tamamı olsun. Font dosyası ekleyemiyorsan karakterli bir sistem ailesi seç.
+
+### 50. Logoyu göster, adı atla
+Tanınmış uygulama ve iş ortağı logosundan bilinir, logo ızgarasında altına ad yazılmaz. Adı erişilebilir etiket olarak bırak. Yalnız projede olan ya da sahibinin gönderdiği logo dosyasını kullan. Logoyu ezberden çizme, dosya yoksa adını yaz.
+
 ## Rapor
 
 İşi kullanıcının dilinde kısa bir raporla bitir.
 
 - Çalıştığın kimlik, en çok beş satır, her satırı nerede bulduğunla birlikte. Varsaydıklarını işaretle.
-- Mod ve temizlikte karar. Karar yoğun, hafif ya da düzeltecek bir şey yok olur.
+- Skill'in sürümü, mod ve enerji. Temizlikte bir de karar. Karar yoğun, hafif ya da düzeltecek bir şey yok olur.
 - Yeniden yazdığın her metin, eski ve yeni haliyle. Ürün sahibinin kontrol etmesi gereken yer burasıdır.
+- Yeniden tasarımda eski sayfaya yüzünü verenler ve şimdi o işi görenler (8. adım).
 - Artık farklı çalışan her etkileşim.
 - Bir kurala takıldığı halde bilerek bıraktıkların ve nedeni.
 - Ürün sahibinin karar vereceği şeyler. Doğrulayamadığın iddialar, brief'te olmayan bilgiler, temadaki sorunlar.
@@ -287,25 +373,32 @@ Tasarım:
 - Yön yorumu dosyada var ve ekran görüntüsünde görünüyor.
 - Sayfa başka sektörden bir şirkete uymuyor.
 - Tek bir öğe baskın ve küçük resimde bile seçiliyor.
-- Marka rengi ya da mürekkep tek bir büyük yüzeyi kaplıyor.
+- Sakin ekranda marka rengi ya da mürekkep tek bir büyük yüzeyi, canlı sayfada sahibinin iki ya da üç rengi büyük yüzeyleri kaplıyor.
+- Canlı sayfada tek büyük görsel var. Hareket varsa ürünü anlatıyor, duraklatılabiliyor ve dururken eksiksiz.
 - İmza öğe gerçek bilgi gösteriyor.
 - Boş yarım ekran, esnemiş boşluk, erken biten sütun yok.
-- Yeniden düzenlenen ekran eskisinin karakterini koruyor ve yan yana konunca daha iyi görünüyor.
+- Silinen her karakterli öğenin yerine bir şey geldi. Sahibi iki görüntüyü gördü ya da raporda sorunun açık kaldığı yazıyor.
 
 Kurallar:
 
 - Ekranın tek cümlelik amacı var ve her öğe ona hizmet ediyor.
 - Renkli sol şerit, gradyan, parıltı, emoji ikon, kıvılcım ikonu, çizilmiş fotoğraf yok.
-- Eyebrow etiketi ve süs karakteri yok.
+- Eyebrow etiketi, süs ya da ayırıcı karakter, butonda ok ve gerçek sırası olmayan numara yok.
+- Selamlama, ızgara arka plan, belirerek açılan bölüm ve varsayılan olarak seçilmiş krem, tırnaklı yazı, kiremit üçlüsü yok.
 - Her rozet bir istisnayı gösteriyor, her canlı nokta gerçekten canlı.
-- Uydurma sayı yok. Tarihler ve sayılar tek biçimde.
+- Uydurma sayı yok. Tarihler ve sayılar tek biçimde, tutarlar sütununda hizalı.
 - Durum renkleri yalnız anlam taşıyan yerde.
-- Ekranda tek dolu buton var ve her buton eylemin adını taşıyor.
+- Ekranda tek dolu buton var. Her buton eylemin adını taşıyor ve değiştirdiği şeyin yanında duruyor.
+- Hata metni neyin ters gittiğini söylüyor ve çözümü sunuyor. Ekranda görünen sonucu tekrar eden bildirim yok.
 - Başlık ve metin düz, pazarlama dili ve yapay zekâ kelimesi yok.
 - En çok üç yazı boyutu ve bir büyük boyut var.
-- Kart içinde kart, modal içinde modal yok. Kenarlık az, gruplama boşlukla.
+- Kart içinde kart, modal içinde modal yok. Kenarlık az, gruplama boşlukla, grubun içi dışından sıkı.
+- İç içe köşeler uyumlu, dar sütuna sıkışmış metin yok.
 - Liste satırlarının tamamı tıklanıyor ve üzerine gelince vurgulanıyor.
 - Yükleme iskeleti içeriğin şeklinde, yükleme bitince hiçbir şey zıplamıyor.
+- Filtre, sekme ve sayfa URL'de duruyor.
 - Sayfalar aynı genişlikte, öğeler aynı sol çizgide.
 - Kaydırma çubuğu ince ve tek kaydırma alanı var.
-- Aynı iş için hep aynı bileşen kullanılmış.
+- Aynı iş için hep aynı bileşen kullanılmış. Başlığın yeri, satır yüksekliği ve yazım ekranlar arasında aynı.
+- Yazı tipi ve ikonlar bu ürün için seçilmiş.
+- Kullanıcının ihtiyaç duyduğu hiçbir bilgi, kontrol ya da uyarı kaybolmadı.

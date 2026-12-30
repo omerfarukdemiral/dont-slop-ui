@@ -1,17 +1,21 @@
 ---
 name: dont-slop-ui
-description: Learns the identity of the owner first, then removes or replaces everything on the screen that belongs neither to that identity nor to the task of the user. Contains identity, UX and design steps, 30 rules and a pre-delivery checklist. Use it whenever you design, restyle, clean up or review a screen, dashboard, chart, form, list, landing page or component. Also triggers on "slop", "looks like AI", "generic", "unslop", "clean up this UI", "improve the UX", "simplify this screen", "make it look like us", "dont-slop-ui".
+description: Learns the identity of the owner first, then removes or replaces everything on the screen that belongs neither to that identity nor to the task of the user. Contains identity, UX and design steps, 50 rules and a pre-delivery checklist. Use it whenever you design, restyle, clean up or review a screen, dashboard, chart, form, list, landing page or component. Also triggers on "slop", "looks like AI", "generic", "unslop", "clean up this UI", "improve the UX", "simplify this screen", "make it look like us", "dont-slop-ui".
+metadata:
+  version: "2.0.0"
 ---
 
 # dont-slop-ui
+
+Version 2.0.0. The latest version is at https://dont-slop-ui.ofd.works/SKILL.md
 
 Slop is what a model puts on a screen when it does not know whose screen it is. This skill first learns the identity of the owner. Then it goes through the screen and asks of every element: does it come from this identity, or does it help the user with the task? What does neither is deleted, or replaced with something that belongs to the owner.
 
 The same element can be slop on one screen and right on another. Numbered headings are filler in a payroll app. They belong on the site of a magazine that numbers its chapters in print.
 
-The parts work in this order. The identity steps (I1 to I4) decide whose screen it is and what counts as slop there. The UX steps (U1 to U9) decide how the screen works. The design steps (D1 to D9) turn the identity into a layout. The 30 rules list what models add on autopilot: they tell you where to look, I4 tells you what to do. A screen that only follows the 30 rules ends up looking like a wireframe.
+The parts work in this order. The identity steps (I1 to I4) decide whose screen it is and what counts as slop there. The UX steps (U1 to U9) decide how the screen works. The design steps (D1 to D10) turn the identity into a layout. The 50 rules list what models do on autopilot: they tell you where to look, I4 tells you what to do. A screen that only follows the rules ends up looking like a wireframe. Removing slop is half of the job. The other half is putting something of the owner in its place.
 
-The 30 rules come from the three-part video series "How to unslop your UI" by Gökhan Kurt (@gkurttech), ten rules per part. The author's own warning is not to apply them blindly. The identity, UX and design steps are an addition by this project. The work modes, the rules for existing code and several exceptions were added after studying unslop-ui by Felipe Basurto (MIT).
+The 50 rules come from the five-part video series "How to unslop your UI" by Gökhan Kurt (@gkurttech), ten rules per part. The author's own warning is not to apply them blindly. The identity, UX and design steps are an addition by this project. The work modes, the rules for existing code and several exceptions were added after studying unslop-ui by Felipe Basurto (MIT).
 
 ## Pick the mode
 
@@ -19,7 +23,16 @@ Say in one line which mode you are in. When the request fits two modes, take the
 
 - Build: there is no screen yet. Use every part.
 - Rework: the user wants a better design or a new look. Use every part. If a product people already use gets a new structure, show the plan in a few lines first and wait for a yes.
-- Clean: the user says clean up, tidy, unslop, polish or review, or limits the job ("only the text"). Layout, colours and typeface stay. Read the identity from the product (I1) without asking the six questions, then apply the 30 rules, U3 to U9 and D9 through I4. Skip D1 to D7 and change only what a rule names. Cleaning removes, renames and corrects. It adds no new screen state, section or feature: list what is missing in the report. If the screen has nothing to fix, say so and change nothing. If the layout itself is the problem, say that in the report and offer a rework.
+- Clean: the user says clean up, tidy, unslop, polish or review, or limits the job ("only the text"). Layout, colours and typeface stay. Read the identity from the product (I1) without asking questions, then apply the 50 rules, U3 to U9 and D9 through I4. Skip the energy, D1 to D7 and D10, and change only what a rule names. Rules 41, 42, 45, 46 and 49 would change the design: report those hits, do not act on them. Cleaning removes, renames and corrects. It adds no new screen state, section or feature: list what is missing in the report. If the screen has nothing to fix, say so and change nothing. If the layout itself is the problem, say that in the report and offer a rework.
+
+## Pick the energy (build and rework)
+
+Say this in one line too. It decides how to read D3, D4, D10 and rules 24 and 41.
+
+- Lively: a page that has to win someone over, such as a home page, a landing page, an event or a portfolio. It needs presence: one large visual, two or three of the owner's colours on large areas, and a movement if it explains the product.
+- Calm: a screen people work in, such as a list, a form, a dashboard, a checkout, settings or an account. Movement is only feedback and the ground stays quiet. Calm does not mean timid: the one thing that needs attention now is big (D3) and one strong colour owns a large area (D4). If nothing stands out at first glance, the screen is not calm but flat.
+
+One product can have both: a lively home page and a calm account page share the identity. Lively never means gradients, glows or things that fade in. It comes from the owner's colours, type, drawings, words and movement.
 
 ## How to use it (build and rework)
 
@@ -28,8 +41,10 @@ Say in one line which mode you are in. When the request fits two modes, take the
 3. Do U1 and U2. Write the main task and its steps as a comment at the top of the file.
 4. Do D1 and add the direction to that comment. When you rework an existing screen, do D2 first.
 5. Build the screen with U3 to U9 and D3 to D9. Every control works.
-6. Take a screenshot at desktop and mobile widths. Walk through the main task click by click, once with the keyboard only. Then go through the 30 rules and judge every hit with I4.
-7. Look at the screenshot again as a designer. If it looks like a wireframe, a settings page or a document, the direction was lost: go back to D3 to D6. Finish with rule 5.
+6. Take a screenshot at desktop and mobile widths. Walk through the main task click by click, once with the keyboard only. Then go through the 50 rules and judge every hit with I4.
+7. Look at the screenshot again as a designer. If it looks like a wireframe, a settings page or a document, the direction was lost: go back to D3 to D6. Then apply rule 5.
+8. Put back. Set the old and the new screenshot side by side; for a new screen, set yours next to the identity. List everything that gave the old page its face and is gone now: a colour, a drawing, a movement, a phrase. Next to each, write what does that job now. Where the answer is "nothing", go back to D5. Never finish on a deletion.
+9. Your own verdict does not count, you made it. In a rework, show the owner both pictures and ask: too flat, or too much? If nobody can answer, say in the report that this question is open.
 
 Deleting is for decoration and repetition. Facts, controls and warnings the user needs stay. Whatever you delete leaves a hole: recompose the layout so that the space looks intended.
 
@@ -53,14 +68,14 @@ Look for `IDENTITY.md` in the project. If it is missing, look for the brand else
 
 Separate choices from defaults. A choice is a colour named after the brand, a licensed or unusual typeface, a drawing made for this product, a shape or a phrase that returns on several screens. A default is what the framework ships or what every model picks: indigo or purple buttons, Inter, large rounded cards with a soft shadow, a sparkle, "Welcome back". A default is not identity, even if it is on every screen. If two sources disagree, ask one short question.
 
-### I2. Ask when there is none
-Ask these six questions in one message, with a short example answer each. The person may skip any of them.
-1. Who is behind this, in one sentence, and who should feel at home here?
-2. Name three things you love the look of. Objects, places, covers, shops, not only websites.
-3. Which colours and typeface are already yours? A logo or a link is enough.
-4. How do you talk to customers? Paste two sentences you wrote yourself.
-5. What must it never look like?
-6. What should people still remember tomorrow?
+### I2. Ask what the project cannot tell you
+A palette and a logo are not the whole identity. No code answers the first three questions, so ask them even when you found a brand, unless `IDENTITY.md` already answers them. If you found no brand, ask all six. One message, a short example answer each, and the person may skip any of them.
+1. What should people still remember tomorrow?
+2. What must it never look like?
+3. Name three things you love the look of. Objects, places, covers, shops, not only websites.
+4. Who is behind this, in one sentence, and who should feel at home here?
+5. Which colours and typeface are already yours? A logo or a link is enough.
+6. How do you talk to customers? Paste two sentences you wrote yourself.
 
 If nobody can answer, choose for them, and list your choices as assumptions at the end of your reply.
 
@@ -71,6 +86,7 @@ Save the answers as `IDENTITY.md`, one page, concrete enough that two people wou
 - Type: exact families and weights for display and text, and how large display gets.
 - Shape: corners, lines, grid, spacing, image treatment.
 - Signature: the one recurring element, and how it adapts to different data.
+- Movement: how things move here, or "none".
 - Voice: three traits and two sample sentences.
 - Never: three things this brand does not do.
 - Keep: things that must stay as they are, such as a badge or legal text.
@@ -84,7 +100,7 @@ Take each element that a rule names, and each one that looks like it could be on
 2. Does it help the user with the task, or show a real state? Keep the job it does and give it the form of the identity.
 3. Neither? It is slop. Delete it. If its job is still needed, replace it with something of the owner: a generic gradient becomes the brand colour as a surface, a stock slogan becomes a sentence in the owner's voice, a row of icon tiles becomes the signature.
 
-The identity can overrule the rules about style: 1, 4, 11, 12, 14, 17, 18, 21, 22, 24, 27 and 28. It cannot overrule facts (13, 19), usability (U1 to U9, 3, 7, 8, 16) or the rules for existing code. When it overrules a rule, name the line of the identity that says so.
+The identity can overrule the rules about style: 1, 4, 11, 12, 14, 17, 18, 21, 22, 24, 27, 28, 35, 37, 39, 42, 44, 47, 49 and 50. It cannot overrule facts (13, 19), usability (U1 to U9 and all other rules) or the rules for existing code. When it overrules a rule, name the line of the identity that says so.
 
 ## UX steps
 
@@ -113,7 +129,7 @@ What it costs, when it happens, what is included, how to cancel. Put it next to 
 Semantic elements, real labels, visible focus, logical tab order, Escape closes. Text contrast at least 4.5 to 1. Touch targets at least 44 px. Colour is never the only signal. On a phone the main action stays within thumb reach. A pinned bar never covers content.
 
 ### U9. Keep their place
-A refresh, the back button or a shared link brings people back to the same tab, filter, sort order and page: keep them in the URL, without private data. A long list shows about ten items and a "Show more" that works, or pages. After an action, focus and scroll stay where they were.
+A refresh, the back button or a shared link brings people back to the same place (rule 43). A long list shows about ten items and a "Show more" that works, or pages. After an action, focus and scroll stay where they were.
 
 ## Design steps
 
@@ -121,19 +137,19 @@ A refresh, the back button or a shared link brings people back to the same tab, 
 Write four lines before any code.
 - World: three concrete things from this subject's world (materials, places, objects, printed matter). A road freight desk has route boards, waybills and motorway signs. A Spanish evening class has tiled facades, a cafe table and a printed programme.
 - Type: one family with character for display, one quiet family for text, or one family used at two extremes. Name the exact font stack.
-- Colour: background, ink, brand colour and one supporting tone, as hex values taken from that world.
+- Colour: background, ink, brand colour and one supporting tone, on a lively page two, as hex values taken from that world.
 - Signature: the one element people would remember (D5).
 
-Swap test: put a company from another sector on the page. If it still fits, the direction is too generic. Avoid the looks models fall back to: cream with a serif and terracotta, white with Inter and blue, near-black with one neon accent. Use one of them only if the subject asks for it.
+Swap test: put a company from another sector on the page. If it still fits, the direction is too generic. Avoid the looks models fall back to: cream with a serif and terracotta (rule 42), white with Inter and blue, near-black with one neon accent. Use one of them only if the subject asks for it.
 
 ### D2. Keep what has character
 Before reworking a screen, list what gives it a face: its typeface, palette, shape language, a custom drawing that carries information. Keep those and sharpen them. If the old version is more memorable than yours, you deleted the wrong things.
 
 ### D3. Make one thing big
-Each screen has one dominant element: the headline, the balance, the next departure, the total. Give it at least three times the body size on landing pages and at least twice on work screens. Tight line height and slightly negative letter spacing for large type. Everything else stays quiet, so the contrast is visible from two metres away.
+Each screen has one dominant element: the headline, the balance, the next departure, the total. Give it at least three times the body size on landing pages and at least twice on work screens. Tight line height and slightly negative letter spacing for large type. Everything else is quieter, so the contrast is visible from two metres away. Quieter does not mean colourless.
 
 ### D4. Use colour as a surface
-Do not end up with grey text on white and one coloured button. Tint the background and the neutrals toward the brand colour. Give the brand colour or the dark ink one large area: a header, a side panel, the summary, a full-width band. Keep status colours (red, amber, green) apart from the brand colour. Text contrast is at least 4.5 to 1.
+Do not end up with grey text on white and one coloured button. Tint the background and the neutrals toward the brand colour. On a calm screen the brand colour or the dark ink gets one large area: a header, a side panel, the summary. On a lively page two or three of the owner's colours each get a large area, for example one section each. A lively page in one colour looks flat. Keep status colours (red, amber, green) apart from the brand colour. Text contrast is at least 4.5 to 1.
 
 ### D5. Build one signature element from real data
 Turn a fact of this screen into a form only this subject would have. A floor plan with round and square tables in their places. A day drawn as a time axis with classes as blocks. A route line with the truck at its position. Course dates as a printed calendar. It must inform, use only given facts, and replace a plain list or table column, not sit beside it as decoration.
@@ -145,10 +161,15 @@ Use a real grid with unequal columns, and let elements span it. No empty half, n
 Separate areas with tone first, then space, then a hairline. One raised surface with a small soft shadow is fine for the thing the user acts on. Pick one radius idea (sharp, soft or round) and use it everywhere. Form fields are at least 44 px high and have a visible fill or border and a clear focus state.
 
 ### D8. Finish the details
-Tabular figures for times, amounts and counts. Amounts right-aligned. Headlines balanced, no single word on the last line. Icons from one set at one stroke. Hover, focus, pressed and disabled states designed. Short transitions of 120 to 200 ms on state changes, only on the properties that change, and respect reduced motion. No numbers that count up, no cards that grow on hover, and no content that stays hidden until an animation runs. Selected and current states are unmistakable.
+Headlines balanced, no single word on the last line. Icons from one set at one stroke. Hover, focus, pressed and disabled states designed. Short transitions of 120 to 200 ms on state changes, only on the properties that change, and respect reduced motion. No numbers that count up and no cards that grow on hover. Selected and current states are unmistakable.
 
 ### D9. Let charts speak for themselves
 The title names the measure, "Weekly active users", not the chart type. Write the name of each line at its end instead of in a legend, up to four lines. Show each value once: on the axis or on the points. Hairline gridlines, no frame, no 3D. Straight segments between points, because smoothing invents values. No sentence that explains how to read the chart. In a row of figures, the one the screen exists for is the largest.
+
+### D10. Let one movement explain the product
+For lively pages. Ask what the product changes, and show exactly that: a shelf that empties until the low-stock warning appears, a route that gets driven, a messy page that finds its order. One such movement per page, made from the shapes and colours of the owner. If no movement would explain anything, use none.
+
+It starts from a complete picture and never hides content. It has a visible pause button when it runs longer than five seconds, and it stops off screen. With reduced motion the finished picture stands still and still tells everything.
 
 ## Part 1
 
@@ -194,7 +215,7 @@ Do not use emoji in place of icons. Pick from one single-colour set with one str
 A pulsing dot belongs only on something that is live right now. "Synced" or "Updated just now" must come from a real value.
 
 ### 14. No eyebrow labels
-Delete the small, uppercase, letter-spaced label above a heading. The heading stands alone. Decorative numbers ("01", "02") go too. Numbers of real steps stay.
+Delete the small, uppercase, letter-spaced label above a heading. The heading stands alone. If the label holds a real fact, such as an issue number or a date, keep the fact as plain text and drop the capitals, the letter spacing and the colour (`uppercase`, `tracking-widest`).
 
 ### 15. Fix the scrollbar
 No thick grey system scrollbar inside a card. Use a thin one close to the background colour. Do not open a scroll area inside a page that already scrolls.
@@ -206,7 +227,7 @@ No thick grey system scrollbar inside a card. Use a thin one close to the backgr
 Work screens use at most three sizes: heading, body, small, plus one large size for the dominant element (D3). Landing pages use at most four: display, heading, body, small. Few sizes, far apart. Not many sizes close together.
 
 ### 18. No unusual characters
-No section signs, em dashes, curly quotes, arrows or other ornamental characters in interface text. No arrow after a link or button, and no facts strung together with dots or bars ("12 items · Synced"): keep the one people act on. An icon-only button and the chevron of a clickable row stay. If it is not on the keyboard, it does not go in the text. Currency signs and letters of the language are fine.
+No section signs, em dashes, curly quotes, arrows or other ornamental characters in interface text. If it is not on the keyboard, it does not go in the text. Currency signs and letters of the language are fine.
 
 ### 19. Do not invent numbers
 No "10,000+ happy customers", "99.9% uptime" or "10x faster" unless it is true. No real data means no stat box.
@@ -226,7 +247,7 @@ Remove the sparkle next to "Summarise" or "Improve". AI features carry their nam
 Do not mix "4 Jan 2027", "01/05/27" and "Friday" in one table. Use one date formatter and one number formatter.
 
 ### 24. Colour only carries meaning
-No differently coloured icon box per row, no differently coloured tag per label. Status colours have one meaning each. The brand colour may own surfaces, the primary action and the selected state.
+No differently coloured icon box per row, no differently coloured tag per label. Status colours have one meaning each. The brand colour may own surfaces, the primary action and the selected state. On a lively page the owner's other colours may own whole sections. That is identity, a rainbow of tags is not.
 
 ### 25. Highlight the row on hover
 A clickable row gets a light background across its full width and a pointer cursor. A row that is not clickable gets no highlight.
@@ -246,13 +267,78 @@ Content does not get narrower or wider between tabs and pages. One maximum width
 ### 30. Align everything
 Labels, fields, buttons and headings start on the same left line. Use one spacing scale in multiples of 4 or 8 px.
 
+## Part 4
+
+### 31. Make it feel like one app
+Place of the title, row height, time format, button shape and spelling stay the same from screen to screen. Before you add a screen, open two existing ones and copy these from them.
+
+### 32. No toast for the obvious
+When the switch has moved or the row is gone, no "Success!" box on top. A message is for a result the user cannot see from here, or for an undo.
+
+### 33. Say what went wrong
+"Your card expired in November", not "Something went wrong, try again". The button offers the way out: "Change card". If the code does not know the reason, say what did not happen and what is still safe. Do not guess a cause.
+
+### 34. Line up your numbers
+In a column, amounts are right-aligned and use figures of equal width (`font-variant-numeric: tabular-nums`), with the same number of decimals, so that digits stand under digits.
+
+### 35. No arrows on buttons
+"Get a quote", not "Get a quote →". The same goes for text links. The chevron of a clickable row, the mark of an external link and an icon-only button stay.
+
+### 36. Use words customers know
+"Battery: 5 minutes left", not "Internal battery 04:58". "Send it home", not "Initiate retrieval". Take the word a customer would use on the phone. On a tool for specialists, that is the word of the trade.
+
+### 37. No grid backgrounds
+Remove the squares, dots and lines behind a heading. A flat surface is enough. Lines that carry a scale or a position on a map stay.
+
+### 38. Stop fading everything in
+Content is there when the user scrolls to it. No section waits for an animation, and a screenshot of the full page has no empty parts.
+
+### 39. Number only real steps
+01, 02, 03 on a list of benefits is decoration. Numbers belong to things that happen in order, or that people call by number.
+
+### 40. Match nested corners
+A picture or button inside a card follows the corner of the card: inner radius = outer radius minus the gap between them, never below 0.
+
+## Part 5
+
+### 41. One strong visual anchor
+A lively page is not a stack of text. One large visual shows what it is about: a real photo, the real product screen, or the signature drawn from real data (D5). Rule 21 still holds, so do not invent a photo. On a calm screen the dominant element (D3) is the anchor.
+
+### 42. Beige is the new AI slop
+Do not put a cream ground, a serif headline and a terracotta button on every job. Two of the three together are already a warning. Colour and type come from this owner.
+
+### 43. Keep filters in the URL
+Tab, filter, sort order and page go into the address: `?dogs=yes&max=10km`. The view can then be shared and survives a refresh. No private data in the address.
+
+### 44. No separator characters
+Do not string facts together with dots or bars ("Leith · 71 m² | 3rd floor"). Separate them with columns, space and alignment. If the line gets too full, one of the facts is not needed.
+
+### 45. Don't squeeze text
+When a wide control pushes text into a narrow column, make the control smaller: three buttons in a row become a menu. Text in a list gets room for at least about 20 characters per line.
+
+### 46. Put controls next to what they change
+No "Quick actions" box far away from its objects. Each row carries its own button, each section its own setting.
+
+### 47. Skip the greeting
+"5 repairs today", not "Good morning, Dave!". The first line of a screen is its most expensive place, so it carries information.
+
+### 48. Group related things
+Equal gaps everywhere say that nothing belongs together. Label to field 8 px, field to field 24, section to section 80 is a good start. The gap inside a group is always clearly smaller than the gap around it.
+
+### 49. Change the default font and icons
+The font and the icon set that came with the framework belong to everybody. Pick both to suit the product and each other: thin icons with a light face, heavy ones with a heavy face. Check that the font has all letters of the language. If you may not add a font file, choose a system family with character.
+
+### 50. Show logos, skip the names
+Well-known apps and partners are recognised by their logo, so a grid of logos needs no names below. Keep each name as the accessible label. Use only logo files the project has or the owner sends. Never draw a logo from memory; without the file, write the name.
+
 ## Report
 
 End with a short report in the language of the user.
 
 - The identity you worked from, in at most five lines, and where you found each one. Mark what you assumed.
-- The mode, and for a clean-up the verdict: heavy, light or nothing to fix.
+- The version of this skill, the mode and the energy. For a clean-up, the verdict: heavy, light or nothing to fix.
 - Every text you rewrote, old and new. This is the part the owner has to check.
+- In a rework, what gave the old page its character and what does that job now (step 8).
 - Every interaction that now works differently.
 - What you kept on purpose although a rule names it, with the reason.
 - What the owner has to decide: claims you could not check, facts that are not in the brief, problems in the theme.
@@ -287,26 +373,32 @@ Design:
 - The direction comment is there and the screenshot shows it.
 - The page would look wrong for a company from another sector.
 - One element dominates, and it is visible in a thumbnail.
-- The brand colour or the ink owns one large surface.
+- Calm: the brand colour or the ink owns one large surface. Lively: two or three of the owner's colours do.
+- Lively: there is one large visual, and any movement explains the product, can be paused and is complete when it stands still.
 - The signature element shows real information.
 - No empty half, no stretched gaps, no column that stops short.
-- A reworked screen kept the character of the old one and looks better beside it, not only emptier.
+- Everything with character that was removed has a successor. The owner has seen both pictures, or the report says the question is open.
 
 Rules:
 
 - The screen has a one-sentence purpose and every element serves it.
 - No coloured stripe, gradient, glow, emoji icon, sparkle icon or drawn photo.
-- No eyebrow label and no ornamental characters.
+- No eyebrow label, no ornamental or separator characters, no arrow on a button, no number without a real order.
+- No greeting, no grid background, no section that fades in, no cream with serif and terracotta by default.
 - Every badge marks an exception and every live dot is live.
-- No invented numbers. Dates and numbers use one format.
+- No invented numbers. Dates and numbers use one format, and amounts line up in their column.
 - Status colours appear only where they mean something.
-- One filled button, and every button names its action.
+- One filled button, every button names its action and sits next to what it changes.
+- Errors say what went wrong and offer the way out. No message repeats what the screen already shows.
 - Headings and copy are plain. No empty marketing, no AI words.
 - Three font sizes plus one large one, far apart.
-- No card in a card, no modal in a modal. Space does the grouping.
+- No card in a card, no modal in a modal. Space does the grouping, with smaller gaps inside a group than around it.
+- Nested corners match. No text is squeezed into a narrow column.
 - List rows are fully clickable and highlight on hover.
 - Skeletons match the content and nothing jumps after loading.
+- Filters, tab and page are in the URL.
 - Pages share one width and one left line.
 - Scrollbars are thin and there is one scroll area.
-- The same job always uses the same component.
+- The same job always uses the same component, and screens share title place, row height and spelling.
+- Font and icons are chosen for this product.
 - No fact, control or warning the user needs was lost along the way.

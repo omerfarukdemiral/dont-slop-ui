@@ -17,12 +17,12 @@ const results = json('experiments/results.json');
 const enFindings = json('site/findings.json');
 const sizes = json('site/media/sizes.json');
 const tr = json('site/tr.json');
-// Reads the steps (I1, U1, D1...) and the 30 rules out of the skill, so the site cannot drift from it.
+// Reads the steps (I1, U1, D1...) and the 50 rules out of the skill, so the site cannot drift from it.
 const partsOf = file => {
   const md = read(file), steps = [...md.matchAll(/^### ([IUD]?\d+)\. (.+)$/gm)].map(m => ({ n: m[1], name: m[2] }));
   const parts = { I: [], U: [], D: [], R: [] };
   for (const s of steps) parts[/^[IUD]/.test(s.n) ? s.n[0] : 'R'].push(s);
-  if (parts.I.length !== 4 || parts.U.length !== 9 || parts.D.length !== 9 || parts.R.length !== 30) throw new Error('unexpected step count in ' + file);
+  if (parts.I.length !== 4 || parts.U.length !== 9 || parts.D.length !== 10 || parts.R.length !== 50) throw new Error('unexpected step count in ' + file);
   return parts;
 };
 const enChanges = id => json(`experiments/pages-rework/${id}/changes.json`);
@@ -104,14 +104,14 @@ const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumF
 const avg = (arm, which, key) => decimal.format(total(arm, which, key) / briefs.length);
 const cells = f => findings.columns.map(([arm, which]) => `<td>${f(arm, which)}</td>`).join('');
 const points = list => `<ul>${list.map(([h, p]) => `<li><h3>${esc(h)}</h3>${esc(p)}</li>`).join('')}</ul>`;
-const shot = (name, title, note) => `<figure class="rise"><div class="shot"><img src="/media/identity/${name}.webp" width="1440" height="900" loading="lazy" alt="${esc(note ? `${title}. ${note}` : title)}"></div><figcaption><b>${title}</b>${note || ''}</figcaption></figure>`;
+const shot = (name, title, note) => `<figure><div class="shot"><img src="/media/identity/${name}.webp" width="1440" height="900" loading="lazy" alt="${esc(note ? `${title}. ${note}` : title)}"></div><figcaption><b>${title}</b>${note || ''}</figcaption></figure>`;
 
 // Next to the title: a template screen that takes on three owners. site/mini.js draws it, this is its still first frame.
-const mini = `<div class="mini" aria-hidden="true"><svg viewBox="0 0 372 300"><defs><linearGradient id="sg" x2="1" y2="1"><stop stop-color="#6d3bf5"/><stop offset="1" stop-color="#ec4fa4"/></linearGradient></defs><g class="art">${frame(0)}</g></svg><p><span class="was">${t.show.before}</span><span class="is">${t.show.after}</span></p></div>`;
+const mini = `<div class="mini"><svg class="pic" viewBox="0 0 372 300" aria-hidden="true"><defs><linearGradient id="sg" x2="1" y2="1"><stop stop-color="#6d3bf5"/><stop offset="1" stop-color="#ec4fa4"/></linearGradient></defs><g class="art">${frame(0)}</g></svg><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.pause}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button><p aria-hidden="true"><span class="was">${t.show.before}</span><span class="is">${t.show.after}</span></p></div>`;
 
 // The examples play one after another: the page before the skill, a line that uncovers the page after it, the next example.
 // The order starts with the pages that changed most.
-const order = ['rental', 'hotel', 'freight', 'language', 'gym', 'hiring', 'restaurant', 'banking', 'inventory', 'dental'].map(id => briefs.find(b => b.id === id));
+const order = ['language', 'dental', 'freight', 'inventory', 'rental', 'restaurant', 'hotel', 'gym', 'banking', 'hiring'].map(id => briefs.find(b => b.id === id));
 const still = (b, which, alt) => `<img src="/media/${b.id}/${which}.webp" width="1920" height="1200" loading="lazy" alt="${alt}">`;
 const show = `<div class="show"><p class="sides" aria-hidden="true"><b class="is">${t.show.after}</b><b class="was">${t.show.before}</b></p><div class="stage">${order.map((b, i) => `<a class="slide" href="${t.base}/examples/${b.id}"${i ? ' hidden' : ''} aria-label="${esc(b.screen)}. ${t.details}">${still(b, 'before-desktop', `${esc(b.screen)}, ${t.show.before}`)}<span class="after">${still(b, 'morph', `${esc(b.screen)}, ${t.show.after}`)}</span></a>`).join('')}<i class="edge" aria-hidden="true"></i></div>
 <div class="about"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
@@ -124,7 +124,7 @@ const home = `
 <section class="film cut">${film(hero)}</section>
 
 ${rail('skill', t.nav.skill, `<h2>${t.skillTitle}</h2>
-<ul class="parts">${Object.entries(t.parts).map(([k, [name, note]]) => `<li class="rise"><div><h2>${name}</h2><p>${note}</p></div><ol class="steps${k === 'R' ? ' many' : ''}">${parts[k].map(s => `<li><span>${s.n}</span>${esc(s.name)}</li>`).join('')}</ol></li>`).join('')}</ul>`)}
+<ul class="parts">${Object.entries(t.parts).map(([k, [name, note]]) => `<li><div><h2>${name}</h2><p>${note}</p></div><ol class="steps${k === 'R' ? ' many' : ''}">${parts[k].map(s => `<li><span>${s.n}</span>${esc(s.name)}</li>`).join('')}</ol></li>`).join('')}</ul>`)}
 
 ${rail('identity', t.nav.identity, `<h2>${t.identityTitle}</h2><p>${t.identityNote}</p>
 <h3>${t.without}</h3><div class="trio">${[1, 2, 3].map(n => shot(`none-${n}`, t.run(n))).join('')}</div>

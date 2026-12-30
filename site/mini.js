@@ -96,6 +96,6 @@ if (mini && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   };
   const go = () => { before = undefined; asked ||= requestAnimationFrame(step); };
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(mini);
-  mini.addEventListener('pointerenter', () => { held = true; });
-  mini.addEventListener('pointerleave', () => { held = false; go(); });
+  const toggle = mini.querySelector('.toggle');
+  toggle.addEventListener('click', () => { held = !held; mini.toggleAttribute('data-held', held); toggle.setAttribute('aria-label', held ? toggle.dataset.play : toggle.dataset.pause); go(); });
 }

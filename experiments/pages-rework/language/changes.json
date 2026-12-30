@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "A tile wall shows each course as ten weekly tiles, replacing schedule and level cards."},
-  {"rule": "D4", "change": "Dark green now fills the hero and form panel, and yellow fills the teachers section."},
-  {"rule": "D3", "change": "The headline is much larger and names ten evenings on Tib Street."},
-  {"rule": 5, "change": "The band of five repeated figures is gone; time and price lead the first view."},
-  {"rule": 21, "change": "The fake street map and initial avatars are gone; teachers' names are set large instead."},
-  {"rule": "U7", "change": "The chosen course and £240 price now sit directly above the reserve button."},
+  {"rule": 42, "change": "Cobalt, tile yellow and Gill Sans replace the cream, serif and terracotta look."},
+  {"rule": "D5", "change": "The three start dates are now large painted wall tiles in the first view."},
+  {"rule": 41, "change": "The teachers' names are spelled in painted letter tiles instead of cards with initials."},
+  {"rule": 21, "change": "A tiled street nameplate with the real address replaces the fake map."},
+  {"rule": 2, "change": "The facts strip, second schedule and repeated price and time boxes are gone."},
   {"rule": 14, "change": "The small uppercase labels above the headings are gone."},
-  {"rule": 6, "change": "Only Beginner has a badge, because three places are left; the Open tags are gone."}
+  {"rule": 6, "change": "Only Beginner carries a badge, because the \"Open\" tags said nothing."},
+  {"rule": "U7", "change": "The price and the no-payment note now sit directly above the reserve button."}
 ]

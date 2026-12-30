@@ -2,7 +2,7 @@
 
 A skill for AI agents that build or clean up interfaces. The agent learns your identity first. Then it asks of every element on the screen: does it come from this identity, or does it help the user with the task? What does neither is slop. It is deleted, or replaced with something of yours.
 
-The same element can be slop on one screen and right on another, so the 30 rules in the skill tell the agent where to look, and the identity tells it what to do.
+The same element can be slop on one screen and right on another, so the 50 rules in the skill tell the agent where to look, and the identity tells it what to do.
 
 Films and before/after examples from ten sectors: https://dont-slop-ui.ofd.works (Turkish: https://dont-slop-ui.ofd.works/tr)
 
@@ -23,6 +23,8 @@ curl -fsSL https://raw.githubusercontent.com/omerfarukdemiral/dont-slop-ui/main/
 Then follow it on the user's project. If the user names no screen, work on the interface files of this conversation, or find the main screens in the project.
 
 ## Install
+
+Installed copies do not update themselves. The version is in the first lines of `SKILL.md`; run the same command again to get the latest one.
 
 ```bash
 npx skills add omerfarukdemiral/dont-slop-ui
@@ -56,11 +58,13 @@ Then ask for it by name. The words you use pick the mode:
 
 | Part | Content |
 | --- | --- |
-| Identity, I1 to I4 | Finds your brand and separates your choices from framework defaults. If there is nothing to find, asks six questions and writes `IDENTITY.md`. Judges every rule hit by it. |
+| Identity, I1 to I4 | Finds your brand and separates your choices from framework defaults. Asks what no file can tell it, such as what people should remember, and writes `IDENTITY.md`. Judges every rule hit by it. |
 | UX, U1 to U9 | Main task, form fields, feedback, undo, error and empty states, access, keeping your place |
-| Design, D1 to D9 | Type, colour, layout, charts, and one element made from the real data of the subject |
+| Energy | Lively for pages that have to win someone over, calm for screens people work in |
+| Design, D1 to D10 | Type, colour, layout, charts, one element made from the real data of the subject, one movement that explains the product |
+| Put back | After deleting, lists what gave the old page its face and what does that job now. The owner decides if the result is too flat or too much |
 | Existing code | Handlers, permissions, analytics, links, accessible names and translations keep working |
-| 30 rules | What models add on autopilot. The final check, done on a screenshot |
+| 50 rules | What models do on autopilot. The final check, done on a screenshot |
 | Report | The identity used, every rewritten text, changed interactions, open questions |
 
 Without an identity file, pages from the same model look alike. `experiments/identity` has three example files, and `experiments/pages-identity` has the pages they led to.
@@ -72,18 +76,17 @@ Ten briefs, one per sector, in `experiments/briefs.json`. Haiku 5.5 wrote each f
 | Average per page | First page | Reworked with the skill | Reworked without it |
 | --- | --- | --- | --- |
 | Touch targets under 44 px, phone | 3.2 | 0.0 | 2.4 |
-| Font sizes | 10.7 | 4.0 | 10.0 |
+| Font sizes | 10.7 | 4.2 | 10.0 |
 | Arrows, dashes and dots in text | 11.4 | 0.0 | 2.7 |
 | Low-contrast texts, phone | 0.9 | 0.0 | 0.0 |
 | Small uppercase labels | 5.5 | 0.0 | 0.0 |
-| Bordered boxes | 7.5 | 1.2 | 0.5 |
-| Visible words | 321.8 | 235.7 | 223.3 |
+| Bordered boxes | 7.5 | 1.3 | 0.5 |
+| Visible words | 319.9 | 242.8 | 224.0 |
 
-The skill helps most on work screens. Opus 5.6 designs good landing pages without it, and its dental and inventory pages have more character than the versions with the skill. Limits:
+The dental, inventory and Spanish course pages were made with version 2 of the skill (50 rules, energy, put-back step). The other seven come from version 1 (30 rules), which left landing pages flat. Version 2 was also run on the restaurant, freight and banking screens. They came out about as good as before, so the old pages stayed. Opus 5.6 also designs good landing pages without the skill. Limits:
 
 - One run per brief and version, no reruns.
 - The version with the skill got a review round with screenshots. The version without it did not.
-- The identity steps were added after the first pass over the ten examples. The clean mode, the rules for existing code, I4, U9 and D9 came after all ten were finished.
 - Counts do not show which page people prefer. The pages were not tested with users.
 
 `experiments/pages` (Haiku 5.5 reworking its own pages) and `experiments/pages-opus` (Opus 5.6 doing the same) are extra runs. Their counts are in `experiments/results.json`.
@@ -112,4 +115,4 @@ node scripts/build.mjs               # writes dist/
 
 ## Credit
 
-The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 30 rules are summarised from "How to unslop your UI", a three-part video series by Gökhan Kurt (@gkurttech). The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
+The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 50 rules are summarised from "How to unslop your UI", a five-part video series by Gökhan Kurt (@gkurttech). The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
