@@ -67,7 +67,7 @@ Then ask for it by name. The words you use pick the mode:
 | 40 rules | What models do on autopilot, ordered by weight. The final check, done on a screenshot |
 | Report | The identity used, every rewritten text, changed interactions, open questions |
 
-Version 3 merged 14 of the earlier 50 rules into others or into the working steps and added four: rows of equal cards, invented people, fake product screens and the stock page order. In a trial on the same three landing pages, version 3 came out about as lively as version 2, before any review round. The pages on the site are still the earlier ones. The order rests on a count over 20 first pages without the skill (18 had more than five font sizes, 12 a default typeface, 8 separator characters, 7 uppercase labels) and on what the reworks fixed most, which was borders. Where we had no count, it is a judgement. An `IDENTITY.md` that switches off rules by number needs a look, because the numbers changed.
+Version 3 merged 14 of the earlier 50 rules into others or into the working steps and added four: rows of equal cards, invented people, fake product screens and the stock page order. The order rests on a count over 20 first pages without the skill (18 had more than five font sizes, 12 a default typeface, 8 separator characters, 7 uppercase labels) and on what the reworks fixed most, which was borders. Where we had no count, it is a judgement. An `IDENTITY.md` that switches off rules by number needs a look, because the numbers changed.
 
 Without an identity file, pages from the same model look alike. `experiments/identity` has three example files, and `experiments/pages-identity` has the pages they led to.
 
@@ -78,16 +78,16 @@ Ten briefs, one per sector, in `experiments/briefs.json`. Haiku 5.5 wrote each f
 | Average per page | First page | Reworked with the skill | Reworked without it |
 | --- | --- | --- | --- |
 | Touch targets under 44 px, phone | 3.2 | 0.0 | 2.4 |
-| Font sizes | 10.7 | 4.2 | 10.0 |
+| Font sizes | 10.7 | 4.1 | 10.0 |
 | Arrows, dashes and dots in text | 11.4 | 0.0 | 2.7 |
 | Low-contrast texts, phone | 0.9 | 0.0 | 0.0 |
 | Small uppercase labels | 5.5 | 0.0 | 0.0 |
-| Bordered boxes | 7.5 | 1.3 | 0.5 |
-| Visible words | 319.9 | 242.8 | 224.0 |
+| Bordered boxes | 7.5 | 1.2 | 0.5 |
+| Visible words | 321.4 | 222.9 | 223.5 |
 
-The dental, inventory and Spanish course pages were made with version 2 of the skill (50 rules, energy, put-back step). The other seven come from version 1 (30 rules), which left landing pages flat. Version 2 was also run on the restaurant, freight and banking screens. They came out about as good as before, so the old pages stayed. Opus 5.6 also designs good landing pages without the skill. The rule numbers in every `changes.json` were translated to version 3. Limits:
+All ten pages were made with version 3.0.1. An earlier set made with 3.0.0 was thrown away: nine of its ten pages were dark green or blue with yellow. Version 3.0.1 names that habit in step D1. The yellow is gone, but five of the new pages share a pink. Opus 5.6 also designs good landing pages without the skill. The rule numbers in `experiments/pages` and `experiments/pages-opus`, made with version 1, were translated to version 3. Limits:
 
-- One run per brief and version, no reruns.
+- One run per brief and version is shown. Apart from the discarded set, nothing was rerun.
 - The version with the skill got a review round with screenshots. The version without it did not.
 - Counts do not show which page people prefer. The pages were not tested with users.
 

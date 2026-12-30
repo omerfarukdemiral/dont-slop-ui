@@ -2,12 +2,12 @@
 name: dont-slop-ui
 description: Learns the identity of the owner first, then removes or replaces everything on the screen that belongs neither to that identity nor to the task of the user. Contains identity, UX and design steps, 40 rules and a pre-delivery checklist. Use it whenever you design, restyle, clean up or review a screen, dashboard, chart, form, list, landing page or component. Also triggers on "slop", "looks like AI", "generic", "unslop", "clean up this UI", "improve the UX", "simplify this screen", "make it look like us", "dont-slop-ui".
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # dont-slop-ui
 
-Version 3.0.0. The latest version is at https://dont-slop-ui.ofd.works/SKILL.md
+Version 3.0.1. The latest version is at https://dont-slop-ui.ofd.works/SKILL.md
 
 Slop is what a model puts on a screen when it does not know whose screen it is. This skill first learns the identity of the owner. Then it goes through the screen and asks of every element: does it come from this identity, or does it help the user with the task? What does neither is deleted, or replaced with something that belongs to the owner.
 
@@ -141,13 +141,13 @@ Write four lines before any code.
 - Colour: background, ink, brand colour and one supporting tone, on a lively page two, as hex values taken from that world.
 - Signature: the one element people would remember (D5).
 
-Swap test: put a company from another sector on the page. If it still fits, the direction is too generic. Avoid the looks models fall back to: cream with a serif and terracotta (rule 15), white with Inter and blue, near-black with one neon accent. Use one of them only if the subject asks for it.
+Swap test: put a company from another sector on the page. If it still fits, the direction is too generic. Avoid the looks models fall back to: cream with a serif and terracotta (rule 15), white with Inter and blue, near-black with one neon accent, and dark green, teal or navy with its pale tint and one golden yellow. The last one is where this skill itself drifts: nine of our own ten test pages came out that way, each with a story about why. A story is not a reason. Use one of these only if the owner's colours or the old page already have it. If the owner's colour is green or blue, keep it and take the second colour from somewhere other than yellow.
 
 ### D2. Keep what has character
-Before reworking a screen, list what gives it a face: its typeface, palette, shape language, a custom drawing that carries information. Keep those and sharpen them. If the old version is more memorable than yours, you deleted the wrong things.
+Before reworking a screen, list what gives it a face: its typeface, palette, shape language, a custom drawing that carries information. Keep those and sharpen them. If the old version is more memorable than yours, you deleted the wrong things. The old page's own colour is part of its face. Give it more room before you think of replacing it.
 
 ### D3. Make one thing big
-Each screen has one dominant element: the headline, the balance, the next departure, the total. Give it at least three times the body size on landing pages and at least twice on work screens. Tight line height and slightly negative letter spacing for large type. Everything else is quieter, so the contrast is visible from two metres away. Quieter does not mean colourless.
+Each screen has one dominant element: the headline, the balance, the next departure, the total. Give it at least three times the body size on landing pages and at least twice on work screens. Tight line height and slightly negative letter spacing for large type. Everything else is quieter, so the contrast is visible from two metres away. Quieter does not mean colourless. It is big on the desktop as well as on the phone.
 
 ### D4. Use colour as a surface
 Do not end up with grey text on white and one coloured button. Tint the background and the neutrals toward the brand colour. On a calm screen the brand colour or the dark ink gets one large area: a header, a side panel, the summary. On a lively page two or three of the owner's colours each get a large area, for example one section each. A lively page in one colour looks flat. Keep status colours (red, amber, green) apart from the brand colour. Text contrast is at least 4.5 to 1.
@@ -341,6 +341,7 @@ Design:
 
 - The direction comment is there and the screenshot shows it.
 - The page would look wrong for a company from another sector.
+- The palette comes from the owner, the old page or the subject, and it is none of the looks listed in D1.
 - One element dominates, and it is visible in a thumbnail.
 - Calm: the brand colour or the ink owns one large surface. Lively: two or three of the owner's colours do.
 - Lively: there is one large visual, and any movement explains the product, can be paused and is complete when it stands still.

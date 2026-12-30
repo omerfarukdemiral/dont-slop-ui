@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "A building section now shows the flat lit on the 3rd floor beside its lift."},
-  {"rule": 19, "change": "The striped photo placeholder became one plain line saying no photos are available yet."},
-  {"rule": "D4", "change": "The old green accent now fills the whole first view, with brass as support."},
-  {"rule": "D3", "change": "The headline now dominates the page at up to 84 pixels."},
-  {"rule": "U2", "change": "Rent, deposit, key facts and the booking form now share the first desktop view."},
-  {"rule": 1, "change": "The bordered details table became a 12-month strip and two band scales."},
-  {"rule": "U4", "change": "The button names the chosen time, and confirmation shows that time in large type."},
-  {"rule": "U5", "change": "A submitted request can be reopened and changed without retyping anything."}
+  {"rule": "D5", "change": "A building diagram shows the 3rd floor as 71 one-square-metre tiles, with the lift."},
+  {"rule": "D4", "change": "The old button green now fills the flat panel, and pink fills the booking panel."},
+  {"rule": "D3", "change": "The monthly rent is now by far the largest text on the page."},
+  {"rule": 19, "change": "The striped photo placeholder is gone; a short note says there are no photos yet."},
+  {"rule": 9, "change": "Four equal fact boxes became one plain list beside the building diagram."},
+  {"rule": 7, "change": "The description, details table and footer no longer repeat the same facts."},
+  {"rule": 1, "change": "Council tax band and EPC rating are marked on letter scales instead of table rows."},
+  {"rule": 3, "change": "Rockwell headings and Avenir Next text replace the default system font."}
 ]

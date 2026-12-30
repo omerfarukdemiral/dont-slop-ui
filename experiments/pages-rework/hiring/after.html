@@ -1,264 +1,212 @@
 <!DOCTYPE html>
 <!--
-  Purpose: the recruiter opens a candidate and moves them to the next stage.
-  Task: 1. see who needs action  2. open that folder  3. press "Move to ...".
+  Task: a recruiter sees who needs attention, opens that candidate and moves them to the next stage.
+  Steps: 1. pick a row (urgent ones come first)  2. read the panel  3. press "Move to ...".
 
-  World: a blue filing drawer, manila applicant folders, quarter-cut index tabs.
-  Type: Avenir Next Condensed (Bahnschrift, Roboto Condensed, Arial Narrow) for display,
-        Avenir Next (Segoe UI, system-ui) for text.
-  Colour: drawer #2448b0, ink #14203f, manila #f4d58d (only the open folder), paper #ffffff.
-          Status: red = waiting too long, green = interview today.
-  Signature: the index tab. Its position, one of four, is the candidate's stage.
-             Inside the folder, a calendar shades the days since the candidate applied.
-  Kept from the old page: the cobalt blue, the navy ink, red and green status colours.
+  World: the hiring pipeline on a wall planner, interview slips, a candidate folder left open on the desk.
+  Type: Avenir Next, one family at two extremes (40 px name, 13 to 16 px text).
+  Colour: ground #f5f7fd, ink #17213a, brand blue #2c5bd1 (from the old page) owning the candidate panel,
+          pale blue #dbe5fb as support. Red and green only mean "waiting too long" and "interview today".
+  Signature: the stage lanes. The stage filters are the column heads, and each candidate stands in their lane.
+             In the open candidate the same four stages stand as a ladder, right above the move button.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Senior Backend Engineer, candidates</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Candidates for Senior Backend Engineer</title>
 <style>
   :root {
-    --drawer: #2448b0;
-    --drawer-dark: #1a3787;
-    --ink: #14203f;
-    --soft: #46506a;
-    --paper: #ffffff;
-    --hover: #edf2fd;
-    --line: #dbe2f1;
-    --tab: #dce5fa;
-    --manila: #f4d58d;
-    --manila-line: #d9b765;
-    --manila-dark: #e5bd62;
-    --red: #96190f;
-    --red-bg: #ffd9d4;
-    --green: #0b5535;
-    --green-bg: #c9f0da;
-    --focus: #ffffff;
-    --small: 14px;
-    --body: 16px;
-    --head: 22px;
-    --big: 40px;
-    --display: "Avenir Next Condensed", "Bahnschrift SemiCondensed", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif;
-    --text: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --ground: #f5f7fd;
+    --ink: #17213a;
+    --muted: #4c5976;
+    --line: #d9e1f3;
+    --brand: #2c5bd1;
+    --brand-dark: #1d3f9a;
+    --tint: #dbe5fb;
+    --today-ink: #0b5d3b;
+    --today-bg: #d3f2e1;
+    --wait-ink: #9b1c1c;
+    --wait-bg: #fde0e0;
+    --pad: 32px;
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0; background: var(--drawer); color: var(--ink);
-    font: var(--body)/1.4 var(--text); font-variant-numeric: tabular-nums;
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.45 "Avenir Next", Avenir, "Nunito Sans", Corbel, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
   }
-  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
-  ul, ol { list-style: none; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
   button, input { font: inherit; color: inherit; }
-  button { border: 0; background: none; cursor: pointer; text-align: left; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button { cursor: pointer; border: 0; background: none; border-radius: 6px; transition: background-color .15s, color .15s; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   [hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .page { max-width: 1440px; margin: 0 auto; padding: 24px 16px 32px; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 100vh; }
+  main { padding: 28px var(--pad) 40px; min-width: 0; }
+  h1 { font-size: 22px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+  .job { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-  .top { color: #fff; display: grid; gap: 16px; margin-bottom: 16px; }
-  .top h1 { font: 700 var(--big)/1 var(--display); letter-spacing: -.01em; text-wrap: balance; }
-  .top p { font-size: var(--small); margin-top: 8px; }
-  .search {
-    width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 8px;
-    background: var(--paper); color: var(--ink); -webkit-appearance: none; appearance: none;
+  /* List: "wide" puts the lanes beside the person, "narrow" puts them below */
+  .board { container-type: inline-size; margin-top: 16px; }
+  .heads, .row { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .heads { gap: 8px; margin: 0 calc(var(--pad) * -1); padding: 8px var(--pad) 12px; background: var(--ground); }
+  .find { display: flex; gap: 8px; min-width: 0; }
+  .find input {
+    flex: 1; min-width: 0; height: 44px; padding: 0 12px;
+    background: #fff; border: 1px solid #8493b8; border-radius: 6px;
   }
-  .search::placeholder { color: var(--soft); opacity: 1; }
-  .search:focus-visible { outline-color: var(--manila); }
+  .find input::placeholder { color: var(--muted); opacity: 1; }
+  .applied-head { display: none; font-size: 13px; color: var(--muted); }
+  .lanes, .track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lanes { background: var(--tint); border-radius: 6px; }
+  .filter { min-height: 44px; background: var(--tint); padding: 4px 2px; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--brand-dark); }
+  .filter span { display: block; font-weight: 500; }
+  .filter.all { flex: none; padding: 4px 14px; }
+  .filter.all span { display: inline; }
+  .filter:hover { background: #c6d6f9; }
+  .filter[aria-pressed="true"] { background: var(--brand); color: #fff; }
 
-  /* Stage filters. On wide screens they are also the column headings. */
-  .filters {
-    display: grid; grid-template-columns: 44px repeat(4, minmax(0, 1fr)); gap: 0 2px;
-    background: var(--drawer-dark); border-radius: 8px; color: #fff;
-  }
-  .filter {
-    min-width: 0; min-height: 56px; padding: 8px; display: flex; flex-direction: column;
-    font-size: var(--small); line-height: 1.15; border-radius: 8px; transition: background-color .15s;
-  }
-  .filter b { font: 700 var(--head)/1.1 var(--display); }
-  .filter:hover { background: var(--drawer); }
-  .filter[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-  .col-applied { display: none; }
-
-  /* One folder per candidate. The tab sits at the stage position. */
+  .list { list-style: none; margin: 0 calc(var(--pad) * -1); }
+  .list li + li { border-top: 1px solid var(--line); }
   .row {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%;
-    padding: 0; margin-top: 12px; isolation: isolate; --bg: var(--paper);
+    width: 100%; text-align: left; gap: 8px; border-radius: 0;
+    padding: 16px var(--pad); scroll-margin-top: 72px;
   }
-  .row::before {
-    content: ""; grid-area: 2 / 1 / 4 / -1; z-index: -1; background: var(--bg);
-    border-radius: 8px; transition: background-color .15s;
-  }
-  .row:hover { --bg: var(--hover); }
-  .row:active { --bg: var(--tab); }
-  .tab {
-    grid-row: 1; grid-column: var(--pos) / -1; justify-self: start; min-width: 84px; margin-bottom: -8px;
-    padding: 5px 8px 11px; border-radius: 8px 8px 0 0; background: var(--bg);
-    font-size: var(--small); line-height: 1.2; white-space: nowrap;
-    z-index: -2; /* tucked behind the folder, so a coloured tab does not cut into it */
-  }
-  .tab.wait { background: var(--red-bg); color: var(--red); font-weight: 700; }
-  .tab.today { background: var(--green-bg); color: var(--green); font-weight: 700; }
-  .who { grid-row: 2; grid-column: 1 / 4; padding: 12px 0 0 12px; min-width: 0; }
-  .who b, .who span { display: block; overflow-wrap: anywhere; }
-  .who b { font-weight: 700; }
-  .who span, .applied { font-size: var(--small); color: var(--soft); }
-  .applied { grid-row: 2; grid-column: 4; padding: 13px 12px 0 0; text-align: right; }
-  .applied i { display: block; font-style: normal; }
-  .sum { grid-row: 3; grid-column: 1 / -1; padding: 6px 12px 12px; font-size: var(--small); overflow-wrap: anywhere; text-wrap: pretty; }
+  .row:hover { background: #e9effc; }
+  .row[aria-current="true"] { background: #dde7fd; }
+  .row:focus-visible { outline-offset: -3px; }
+  .who, .who > span { display: block; min-width: 0; overflow-wrap: anywhere; }
+  .who > .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .name { font-weight: 700; }
+  .flag { border-radius: 6px; padding: 2px 8px; font-size: 13px; font-weight: 600; color: #fff; }
+  .flag.is-today { background: var(--today-ink); }
+  .flag.is-wait { background: var(--wait-ink); }
+  .notice.is-today { background: var(--today-bg); color: var(--today-ink); }
+  .notice.is-wait { background: var(--wait-bg); color: var(--wait-ink); }
+  .meta, .applied { color: var(--muted); font-size: 13px; }
+  .top > .meta { order: 1; flex-basis: 100%; }
+  .who > .sum { margin-top: 4px; text-wrap: pretty; }
 
-  .empty { background: var(--paper); border-radius: 8px; margin-top: 12px; padding: 32px 16px; min-height: 240px; --focus: var(--ink); }
-  .empty p { font: 700 var(--head)/1.2 var(--display); margin-bottom: 16px; overflow-wrap: anywhere; }
-
-  .btn {
-    min-height: 44px; padding: 0 16px; border-radius: 8px; font-weight: 600;
-    background: transparent; box-shadow: inset 0 0 0 1px var(--ink); transition: background-color .15s;
+  /* Stage lanes: a line up to the current stage, then the stage itself */
+  .track { align-items: center; }
+  .track > span { height: 2px; background: #c3cfea; }
+  .row[aria-current="true"] .track > span:not(.past, .now) { background: #a9bce8; }
+  .track > .past { height: 4px; background: #8fabeb; }
+  .track > .now {
+    display: grid; place-items: center; height: auto; min-height: 32px; padding: 2px;
+    background: var(--tint); color: var(--brand-dark); border-radius: 6px;
+    font-size: 13px; line-height: 1.2; font-weight: 600; text-align: center;
   }
-  .btn:hover { background: rgba(20, 32, 63, .1); }
-  .btn:active { background: rgba(20, 32, 63, .2); }
-  .btn.main { width: 100%; min-height: 52px; background: var(--drawer); color: #fff; box-shadow: none; text-align: center; }
-  .btn.main:hover { background: var(--drawer-dark); }
-  .btn.main:active { background: var(--ink); }
+  .row[aria-current="true"] .now { background: var(--brand); color: #fff; }
 
-  /* The open folder */
-  .folder { min-width: 0; }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); color: #fff; flex: none; }
-  .steps li {
-    height: 40px; display: flex; align-items: center; justify-content: center;
-    font-size: var(--small); white-space: nowrap; border-radius: 8px 8px 0 0; background: var(--drawer-dark);
-    box-shadow: inset 1px 0 0 var(--drawer);
+  @container (min-width: 780px) {
+    .heads, .row { grid-template-columns: minmax(0, 1fr) 56px 352px; column-gap: 20px; align-items: center; }
+    .top > .meta { order: 0; flex-basis: auto; }
+    .heads { position: sticky; top: 0; z-index: 2; }
+    .applied-head { display: block; }
+    .applied .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  .steps li[aria-current] { background: var(--manila); color: var(--ink); font-weight: 700; box-shadow: none; }
-  .steps li.moved { animation: rise .18s ease-out; }
-  @keyframes rise { from { transform: translateY(16px); } }
-  .f-body { background: var(--manila); padding: 24px 24px 0; --focus: var(--ink); }
-  .f-body h2 { font: 700 var(--big)/1 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
-  .job { margin-top: 8px; }
-  .facts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-top: 24px; }
-  .facts dt, .note { font-size: var(--small); color: var(--soft); }
+
+  .empty { padding: 32px 0; }
+  .empty button {
+    margin-top: 12px; min-height: 44px; padding: 0 16px; background: var(--tint); color: var(--brand-dark); font-weight: 600;
+  }
+
+  /* Candidate panel: the blue runs the full page height, its content stays in view */
+  .panel { background: var(--brand); color: #fff; }
+  .stick {
+    position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 28px;
+    scrollbar-width: thin; scrollbar-color: #7f9fe6 var(--brand);
+  }
+  .panel :focus-visible, .panel:focus-visible { outline-color: #fff; }
+  .panel h2 { font-size: 40px; line-height: 1.05; letter-spacing: -.02em; font-weight: 600; overflow-wrap: anywhere; text-wrap: balance; }
+  .panel h2:focus { outline: none; }
+  .panel .post { margin-top: 8px; }
+  .notice { margin-top: 24px; padding: 12px 16px; border-radius: 6px; }
+  .notice strong { display: block; font-size: 22px; line-height: 1.25; font-weight: 600; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .facts .full { grid-column: 1 / -1; }
+  .facts dt, .panel h3, .check { font-size: 13px; font-weight: 500; color: #e3ebff; }
   .facts dd { font-weight: 600; }
-  .facts .more { display: block; font-weight: 400; font-size: var(--small); }
-  .reply { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 16px; font-weight: 600; }
-  .reply.late span { color: var(--red); }
-  .reply .btn { flex: none; }
-  .f-act { background: var(--manila); padding: 20px 24px 0; --focus: var(--ink); }
-  .last { min-height: 52px; display: flex; align-items: center; font-weight: 600; }
-  .done { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 4px; font-weight: 600; }
-  .done p:focus { outline: 0; }
-  .f-more { background: var(--manila); padding: 4px 24px 20px; display: flex; flex-direction: column; flex: 1 0 auto; }
-  .f-more h3 { font-size: var(--small); font-weight: 400; color: var(--soft); }
-  .big-sum { font: 500 var(--head)/1.25 var(--display); margin: 4px 0 8px; overflow-wrap: anywhere; text-wrap: pretty; }
-
-  /* Calendar: shaded from the day of applying to today */
-  .f-more .cal-h { margin: 24px 0 4px; }
-  .cal {
-    flex: 1 0 auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-template-rows: 24px; grid-auto-rows: minmax(26px, 1fr); gap: 4px 0;
-    font-size: var(--small); color: var(--soft); text-align: center;
+  .panel h3 { margin-top: 24px; }
+  .check { margin-top: 8px; text-wrap: pretty; }
+  .read p { text-wrap: pretty; }
+  /* Stage ladder: filled dots are done, the dark bar is now, hollow dots are ahead */
+  .ladder { list-style: none; margin: 8px 0 0; padding: 0; }
+  .ladder li { position: relative; padding: 8px 16px 8px 44px; color: #e3ebff; }
+  .ladder li::before {
+    content: ""; position: absolute; z-index: 1; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    border: 2px solid #fff; border-radius: 50%; background: var(--brand);
   }
-  .cal span { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
-  .cal .in { background: var(--manila-dark); color: var(--ink); }
-  .cal.late .in { background: var(--red-bg); color: var(--red); }
-  .cal .from { border-radius: 8px 0 0 8px; }
-  .cal .now, .cal.late .now { background: var(--ink); color: #fff; font-weight: 700; border-radius: 0 8px 8px 0; }
-  .cal .meet { background: var(--paper); color: var(--ink); font-weight: 700; border-radius: 8px; }
-  .cal .meet.now { background: var(--green-bg); color: var(--green); border-radius: 0 8px 8px 0; }
+  .ladder li + li::after {
+    content: ""; position: absolute; z-index: 1; left: 21px; top: calc(-50% + 6px); width: 2px; height: calc(100% - 12px); background: #8fabeb;
+  }
+  .ladder .past::before, .ladder .now::before { background: #fff; }
+  .ladder .past + li::after { background: #fff; }
+  .ladder .now { background: #14307c; color: #fff; border-radius: 6px; font-weight: 600; }
+  .action { margin-top: 8px; }
+  .move, .last { width: 100%; min-height: 52px; margin-top: 16px; font-weight: 600; }
+  .move { background: #fff; color: var(--brand-dark); }
+  .move:hover { background: #e3ebff; }
+  .move:active { background: #c9d8fb; }
+  .last { display: grid; place-items: center; }
+  .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 8px; font-size: 13px; }
+  .undo { min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .undo:hover { background: #2049ae; }
+  .close { display: none; }
 
-  /* Below 1240 px the folder opens over the list; the action stays at the thumb */
-  @media (max-width: 1239px) {
-    .folder {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 520px; z-index: 10;
-      display: none; flex-direction: column; background: var(--drawer);
-      box-shadow: 0 0 0 100vmax rgba(20, 32, 63, .6);
-      overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--manila-line) transparent;
-    }
-    /* Offer sits flush with the right edge and grows to the left */
-    .tab.p4 { grid-column: 1 / -1; justify-self: end; min-width: 25%; }
-    .folder.open { display: flex; }
+  @media (max-width: 999px) {
+    .page { display: block; }
+    /* The candidate becomes a full screen with the action pinned below its own scroll area */
+    .panel { display: none; position: fixed; inset: 0; z-index: 20; }
+    .panel.open { display: block; }
+    .stick { position: static; display: flex; flex-direction: column; height: 100%; max-height: none; padding: 0; overflow: hidden; }
+    .read { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 24px; }
+    .action { flex: none; margin: 0; padding: 16px 16px calc(8px + env(safe-area-inset-bottom)); background: #2550bd; }
+    .move, .last { margin-top: 0; }
+    .result { margin-top: 4px; }
+    .close { display: block; min-height: 44px; margin: 0 0 12px -12px; padding: 0 12px; font-weight: 600; }
+    .close:hover { background: #2049ae; }
     body.locked { overflow: hidden; }
-    .f-top { flex: none; position: sticky; top: 0; z-index: 2; background: var(--drawer); padding: 8px 16px; text-align: right; }
-    .f-top .btn { color: #fff; box-shadow: inset 0 0 0 1px #fff; }
-    .f-body { flex: none; padding: 24px 16px 0; }
-    .f-more { padding: 24px 16px; }
-    /* Pinned at the thumb. The message opens above the button, so the button stays put. */
-    .f-act {
-      order: 1; flex: none; position: sticky; bottom: 0; z-index: 1; display: flex; flex-direction: column-reverse;
-      border-top: 1px solid var(--manila-line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    }
-    .done { margin: 0 0 8px; }
-    .done.none { display: none; }
   }
-  /* On phones an interview time fills its tab up to the folder's edge */
-  @media (max-width: 519px) { .tab.p3.timed { justify-self: stretch; } }
-
-  @media (min-width: 1240px) {
-    :root { --big: 48px; }
-    .page { padding: 24px 32px 32px; }
-    .top { grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; align-items: center; }
-    .top h1 { font-size: var(--head); }
-    .top p { margin-top: 4px; }
-    .split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; }
-
-    .filters, .row { grid-template-columns: minmax(0, 1fr) 64px repeat(4, 104px); gap: 0 4px; padding: 0 16px; }
-    .filters { border-radius: 8px 8px 0 0; padding-top: 4px; }
-    .filter { border-radius: 8px 8px 0 0; padding: 8px; }
-    .filter:first-child { justify-self: start; min-width: 64px; margin-left: -8px; }
-    .col-applied { display: block; align-self: end; padding-bottom: 8px; font-size: var(--small); line-height: 1.15; }
-
-    #candidates { display: flex; flex-direction: column; }
-    #list, .empty { flex: 1 0 auto; }
-    #list { background: var(--paper); border-radius: 0 0 8px 8px; overflow: hidden; --focus: var(--ink); }
-    #list li + li { border-top: 1px solid var(--line); }
-    .row { margin: 0; padding: 10px 16px; background: var(--bg); transition: background-color .15s; }
-    .row:focus-visible { outline-offset: -3px; }
-    .row::before { display: none; }
-    .row[aria-current] { --bg: var(--manila); }
-    .who, .applied, .sum { padding: 0; }
-    .applied { grid-column: 2; grid-row: 1; text-align: left; line-height: 24px; }
-    .applied i { display: none; }
-    .who { grid-row: 1; grid-column: 1; }
-    .sum { grid-row: 2; padding-top: 4px; }
-    .tab { grid-column: calc(var(--pos) + 2); justify-self: stretch; align-self: start; min-width: 0; margin: 0; padding: 4px 8px; border-radius: 8px; z-index: auto; }
-    .tab:not(.wait):not(.today) { background: var(--tab); }
-    .tab span { display: block; }
-    .empty { margin-top: 0; border-radius: 0 0 8px 8px; }
-
-    /* The folder is as tall as the list; the calendar takes up the slack */
-    .folder { display: flex; flex-direction: column; }
-    .f-top { display: none; }
-    .f-more { border-radius: 0 0 8px 8px; }
-    .steps li { height: 60px; }
+  @media (max-width: 600px) {
+    :root { --pad: 16px; }
+    main { padding-top: 20px; }
+    h1 { font-size: 28px; letter-spacing: -.01em; }
   }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="page">
-  <div id="main">
-    <header class="top">
-      <div>
-        <h1>Senior Backend Engineer</h1>
-        <p>Engineering, remote-friendly (EU/US overlap). Summaries are written by AI.</p>
+  <main id="main">
+    <h1>Senior Backend Engineer</h1>
+    <p class="job">Engineering, remote-friendly with EU/US overlap</p>
+
+    <section class="board" aria-label="Candidates">
+      <div class="heads" id="heads">
+        <div class="find">
+          <input id="q" type="search" placeholder="Search name, role, city" aria-label="Search candidates" autocomplete="off">
+          <button class="filter all" data-filter="All" data-key="f-All">All <span></span></button>
+        </div>
+        <div class="applied-head" aria-hidden="true">Applied</div>
+        <div class="lanes" id="lanes" role="group" aria-label="Filter by stage"></div>
       </div>
-      <input class="search" id="q" type="search" placeholder="Search name, role, city" aria-label="Search candidates by name, role, city or company" autocomplete="off">
-    </header>
-  </div>
-  <div class="split">
-    <main id="candidates" aria-label="Candidates">
-      <div class="filters" id="filters" role="group" aria-label="Filter by stage"></div>
-      <ul id="list"></ul>
+      <ul class="list" id="list"></ul>
       <div class="empty" id="empty" hidden>
-        <p id="empty-text"></p>
-        <button class="btn" id="reset" type="button">Show all candidates</button>
+        <p id="emptyText"></p>
+        <button id="reset" type="button"></button>
       </div>
-    </main>
-    <aside class="folder" id="folder" aria-label="Open candidate"></aside>
-  </div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Candidate details"></aside>
 </div>
-<div class="sr" id="live" role="status"></div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -267,7 +215,7 @@
   var STAGES = ["New", "Phone screen", "Interview", "Offer"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var TODAY_ISO = "2026-12-28";
-  var LATE_DAYS = 7;
+  var TODAY = new Date(2026, 11, 28);
 
   // Sample data. Dates are local calendar dates (YYYY-MM-DD).
   var candidates = [
@@ -300,222 +248,273 @@
       summary: "Eight years building order-management systems in C# and .NET; comfortable with legacy migrations and SQL tuning." }
   ];
 
+  var DEFAULT_ID = "priya";
+  var state = { filter: "All", query: "", selectedId: DEFAULT_ID, sheetOpen: false, lastMove: null };
+  var narrow = window.matchMedia("(max-width: 999px)");
   function $(id) { return document.getElementById(id); }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function parseISO(iso) { var p = iso.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-  function fmtDate(iso) { var d = parseISO(iso); return MON[d.getMonth()] + " " + d.getDate(); }
-  function daysSince(iso) { return Math.round((parseISO(TODAY_ISO) - parseISO(iso)) / 86400000); }
-  function interviewToday(c) { return !!c.interview && c.interview.date === TODAY_ISO; }
-  function isLate(c) { return !!c.waitingSince && daysSince(c.waitingSince) >= LATE_DAYS; }
-  function find(id) { return candidates.filter(function (c) { return c.id === id; })[0]; }
+  function parseISO(iso) {
+    var p = iso.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function fmtDate(iso) {
+    var d = parseISO(iso);
+    return MON[d.getMonth()] + " " + d.getDate();
+  }
+  function daysSince(iso) { return Math.round((TODAY - parseISO(iso)) / 86400000); }
+  function findById(id) {
+    return candidates.filter(function (c) { return c.id === id; })[0] || null;
+  }
+  function isInterviewToday(c) { return !!c.interview && c.interview.date === TODAY_ISO; }
+  function isWaiting(c) { return !!c.waitingSince && daysSince(c.waitingSince) >= 7; }
+  function urgency(c) { return isInterviewToday(c) ? 0 : isWaiting(c) ? 1 : 2; }
 
-  // Needs action first, then longest in process. Sorted once, so rows never jump after an action.
-  function rank(c) { return interviewToday(c) ? 0 : isLate(c) ? 1 : 2; }
-  candidates.sort(function (a, b) { return rank(a) - rank(b) || a.applied.localeCompare(b.applied); });
-  candidates.forEach(function (c) { c.history = []; c.message = ""; });
+  // The address keeps the stage and the candidate's number, never a name or a search text.
+  function writeURL(push) {
+    var p = new URLSearchParams();
+    if (state.filter !== "All") p.set("stage", state.filter.toLowerCase().replace(" ", "-"));
+    if (state.sheetOpen) p.set("candidate", candidates.indexOf(findById(state.selectedId)) + 1);
+    var s = p.toString();
+    try { history[push ? "pushState" : "replaceState"](null, "", s ? "?" + s : location.pathname); } catch (e) { /* previews without an address */ }
+  }
+  function readURL() {
+    var p = new URLSearchParams(location.search);
+    state.filter = STAGES.filter(function (s) { return s.toLowerCase().replace(" ", "-") === p.get("stage"); })[0] || "All";
+    var c = candidates[Number(p.get("candidate")) - 1];
+    // Beside the list, an address without a candidate means the default one. On a phone it means the list.
+    if (c) state.selectedId = c.id;
+    else if (!narrow.matches) state.selectedId = DEFAULT_ID;
+    state.sheetOpen = !!c;
+  }
 
-  var state = { filter: "All", query: "", id: candidates[0].id, open: false, moved: false };
-  var wide = window.matchMedia("(min-width: 1240px)");
+  function track(stage) {
+    var idx = STAGES.indexOf(stage);
+    return '<span class="track">' + STAGES.map(function (s, i) {
+      if (i === idx) return '<span class="now"><span><span class="sr">Stage: </span>' + esc(s) + '</span></span>';
+      return '<span' + (i < idx ? ' class="past"' : '') + '></span>';
+    }).join("") + '</span>';
+  }
 
-  // One calendar for all candidates: whole weeks from the first application to the last date.
-  function dayNo(iso) { return -daysSince(iso); } // today is 0
-  var dates = [TODAY_ISO];
-  candidates.forEach(function (c) { dates.push(c.applied); if (c.interview) dates.push(c.interview.date); });
-  dates.sort();
-  var calFrom = dayNo(dates[0]) - (parseISO(dates[0]).getDay() + 6) % 7;
-  var calTo = dayNo(dates[dates.length - 1]) + (7 - parseISO(dates[dates.length - 1]).getDay()) % 7;
-
-  function calendarHTML(c) {
-    var n = daysSince(c.applied), from = dayNo(c.applied), meet = c.interview ? dayNo(c.interview.date) : null;
-    var title = n + (n === 1 ? " day" : " days") + " since applying" +
-      (c.interview ? ", interview " + (interviewToday(c) ? "today" : fmtDate(c.interview.date)) : "");
-    var cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (d) { return "<span>" + d + "</span>"; });
-    var t = parseISO(TODAY_ISO);
-    for (var i = calFrom; i <= calTo; i++) {
-      var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), cls = [];
-      if (i >= from && i <= 0) cls.push("in");
-      if (i === from) cls.push("from");
-      if (i === 0) cls.push("now");
-      if (i === meet) cls.push("meet");
-      cells.push('<span class="' + cls.join(" ") + '">' +
-        (i === calFrom || d.getDate() === 1 ? MON[d.getMonth()] + " " : "") + d.getDate() + '</span>');
-    }
-    return '<h3 class="cal-h">' + title + '</h3>' +
-      '<div class="cal' + (isLate(c) ? ' late' : '') + '" aria-hidden="true">' + cells.join("") + '</div>';
+  function ladder(stage) {
+    var idx = STAGES.indexOf(stage);
+    return '<ol class="ladder">' + STAGES.map(function (s, i) {
+      return '<li' + (i < idx ? ' class="past"' : i === idx ? ' class="now" aria-current="step"' : '') + '>' +
+        esc(s) + (i < idx ? '<span class="sr">, done</span>' : '') + '</li>';
+    }).join("") + '</ol>';
   }
 
   function renderFilters() {
-    $("filters").innerHTML = ["All"].concat(STAGES).map(function (s, i) {
-      var n = s === "All" ? candidates.length : candidates.filter(function (c) { return c.stage === s; }).length;
-      return '<button type="button" class="filter" data-key="f-' + i + '" data-filter="' + s + '" aria-pressed="' + (state.filter === s) + '">' +
-        '<b>' + n + '</b> <span>' + s + '</span></button>' +
-        (i === 0 ? '<span class="col-applied">Applied</span>' : '');
+    var all = document.querySelector(".filter.all");
+    all.setAttribute("aria-pressed", String(state.filter === "All"));
+    all.querySelector("span").textContent = candidates.length;
+    $("lanes").innerHTML = STAGES.map(function (s) {
+      var n = candidates.filter(function (c) { return c.stage === s; }).length;
+      return '<button class="filter" data-filter="' + esc(s) + '" data-key="f-' + esc(s) + '" aria-pressed="' +
+        (state.filter === s) + '">' + esc(s) + ' <span>' + n + '</span></button>';
     }).join("");
   }
 
-  function tabHTML(c) {
-    var cls = "", extra = "";
-    if (isLate(c)) {
-      cls = " wait"; extra = daysSince(c.waitingSince) + "-day wait";
-    } else if (c.stage === "Interview" && c.interview) {
-      if (interviewToday(c)) cls = " today";
-      extra = (interviewToday(c) ? "today" : fmtDate(c.interview.date)) + " " + c.interview.time;
-    }
-    var pos = STAGES.indexOf(c.stage) + 1;
-    return '<span class="tab p' + pos + (extra ? ' timed' : '') + cls + '" style="--pos:' + pos + '"><span>' + c.stage + '</span>' +
-      (extra ? ' <span>' + esc(extra) + '</span>' : '') + '</span>';
+  function visibleCandidates() {
+    var q = state.query.trim().toLowerCase();
+    return candidates.filter(function (c) {
+      if (state.filter !== "All" && c.stage !== state.filter) return false;
+      return !q || (c.name + " " + c.role + " " + c.city + " " + c.company).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      return urgency(a) - urgency(b) || a.applied.localeCompare(b.applied);
+    });
   }
 
   function renderList() {
-    var q = state.query.trim().toLowerCase();
-    var rows = candidates.filter(function (c) {
-      return (state.filter === "All" || c.stage === state.filter) &&
-        (c.name + " " + c.role + " " + c.city + " " + c.company).toLowerCase().indexOf(q) !== -1;
-    });
-    $("list").hidden = !rows.length;
-    $("empty").hidden = !!rows.length;
-    $("empty-text").textContent = q
-      ? 'No match for "' + state.query.trim() + '"' + (state.filter === "All" ? "" : " in " + state.filter)
-      : "No candidates in " + state.filter;
+    var rows = visibleCandidates();
+    var q = state.query.trim();
+    $("empty").hidden = rows.length > 0;
+    $("emptyText").textContent = q
+      ? 'No candidate matches "' + q + '"' + (state.filter === "All" ? "." : " in " + state.filter + ".")
+      : "No candidates in " + state.filter + ".";
+    $("reset").textContent = "Show all " + candidates.length + " candidates";
+
     $("list").innerHTML = rows.map(function (c) {
-      return '<li><button type="button" class="row" data-key="r-' + c.id + '" data-id="' + c.id + '"' + (c.id === state.id ? ' aria-current="true"' : '') + '>' +
-        '<span class="who"><b>' + esc(c.name) + '</b><span>' + esc(c.role) + ', ' + esc(c.city) + '</span></span> ' +
-        '<span class="applied"><i>Applied </i>' + fmtDate(c.applied) + '</span> ' +
-        tabHTML(c) +
-        ' <span class="sum">' + esc(c.summary) + '</span></button></li>';
+      var flags = "";
+      if (isInterviewToday(c)) flags += '<span class="flag is-today">Interview today at ' + esc(c.interview.time) + '</span>';
+      if (isWaiting(c)) flags += '<span class="flag is-wait">Waiting ' + daysSince(c.waitingSince) + ' days for a reply</span>';
+      return '<li><button class="row" data-id="' + c.id + '" data-key="r-' + c.id + '"' +
+        (c.id === state.selectedId ? ' aria-current="true"' : '') + '>' +
+        '<span class="who">' +
+          '<span class="top"><span class="name">' + esc(c.name) + '</span>' +
+            '<span class="meta">' + esc(c.role) + ', ' + esc(c.city) + '</span>' + flags + '</span>' +
+          '<span class="sum">' + esc(c.summary) + '</span>' +
+        '</span>' +
+        '<span class="applied"><span class="word">Applied </span>' + fmtDate(c.applied) + '</span>' +
+        track(c.stage) +
+      '</button></li>';
     }).join("");
   }
 
-  function renderFolder() {
-    var c = find(state.id), idx = STAGES.indexOf(c.stage), next = STAGES[idx + 1];
-    var reply = "";
-    if (c.waitingSince) {
-      reply = '<div class="reply late"><span>Waiting ' + daysSince(c.waitingSince) + ' days for a reply, since ' + fmtDate(c.waitingSince) + '</span>' +
-        '<button type="button" class="btn" data-key="replied" data-replied>Mark as replied</button></div>';
-    } else if (c.repliedOn) {
-      reply = '<div class="reply"><span>Replied ' + fmtDate(c.repliedOn) + '</span></div>';
+  function renderPanel() {
+    var panel = $("panel");
+    var c = findById(state.selectedId);
+    var next = STAGES[STAGES.indexOf(c.stage) + 1];
+    var moved = state.lastMove && state.lastMove.id === c.id ? state.lastMove : null;
+
+    var notice = "";
+    if (isInterviewToday(c)) {
+      notice += '<p class="notice is-today"><strong>Interview today at ' + esc(c.interview.time) + '</strong>' + esc(c.interview.format) + '</p>';
     }
-    $("folder").innerHTML =
-      '<div class="f-top"><button type="button" class="btn" data-key="close" data-close>Close</button></div>' +
-      '<ol class="steps" aria-label="Stage">' + STAGES.map(function (s, i) {
-        return '<li' + (i === idx ? ' aria-current="step"' + (state.moved ? ' class="moved"' : '') : '') + '>' + s + '</li>';
-      }).join("") + '</ol>' +
-      '<div class="f-body">' +
-        '<h2>' + esc(c.name) + '</h2>' +
-        '<p class="job">' + esc(c.role) + ' at ' + esc(c.company) + ', ' + esc(c.city) + '</p>' +
+    if (isWaiting(c)) {
+      notice += '<p class="notice is-wait"><strong>Waiting ' + daysSince(c.waitingSince) + ' days for a reply</strong>Since ' + fmtDate(c.waitingSince) + '</p>';
+    }
+    var interview = isInterviewToday(c) ? "" :
+      '<div class="full"><dt>Interview</dt><dd>' +
+      (c.interview ? fmtDate(c.interview.date) + ' at ' + esc(c.interview.time) + ', ' + esc(c.interview.format) : 'Not scheduled') +
+      '</dd></div>';
+
+    // Keep the reading position when the same candidate is drawn again, for example after a move
+    var same = panel.getAttribute("data-shown") === c.id;
+    var kept = same ? [".stick", ".read"].map(function (s) { return panel.querySelector(s).scrollTop; }) : [0, 0];
+    panel.setAttribute("data-shown", c.id);
+
+    panel.innerHTML =
+      '<div class="stick"><div class="read">' +
+        '<button class="close" data-close data-key="close">Back to candidates</button>' +
+        '<h2 tabindex="-1">' + esc(c.name) + '</h2>' +
+        '<p class="post">' + esc(c.role) + ' at ' + esc(c.company) + '</p>' +
+        notice +
         '<dl class="facts">' +
-          '<div><dt>Interview</dt><dd>' + (c.interview
-            ? (interviewToday(c) ? "Today" : fmtDate(c.interview.date)) + ' at ' + esc(c.interview.time) + '<span class="more">' + esc(c.interview.format) + '</span>'
-            : 'Not scheduled') + '</dd></div>' +
+          '<div><dt>City</dt><dd>' + esc(c.city) + '</dd></div>' +
           '<div><dt>Applied</dt><dd>' + fmtDate(c.applied) + '</dd></div>' +
-        '</dl>' + reply +
+          interview +
+        '</dl>' +
+        '<h3>AI summary</h3>' +
+        '<p>' + esc(c.summary) + '</p>' +
+        '<p class="check">Written from the application. Check the resume before deciding.</p>' +
+        '<h3>Stage</h3>' +
+        ladder(c.stage) +
       '</div>' +
-      '<div class="f-act">' +
+      '<div class="action">' +
         (next
-          ? '<button type="button" class="btn main" data-key="move" data-move>Move to ' + next + '</button>'
-          : '<p class="last">Offer is the last stage.</p>') +
-        '<div class="done' + (c.message ? '' : ' none') + '"><p id="message" tabindex="-1">' + esc(c.message) + '</p>' +
-          (c.history.length ? '<button type="button" class="btn" data-key="undo" data-undo>Undo</button>' : '') +
+          ? '<button class="move" data-move="' + c.id + '" data-key="move">Move to ' + esc(next) + '</button>'
+          : '<p class="last">Offer is the last stage</p>') +
+        '<div class="result">' +
+          (moved ? '<span>Moved from ' + esc(moved.from) + ' to ' + esc(c.stage) + '</span>' +
+            '<button class="undo" data-undo data-key="undo">Undo move</button>' : '') +
         '</div>' +
-      '</div>' +
-      '<div class="f-more">' +
-        '<h3>AI summary, written from the application</h3>' +
-        '<p class="big-sum">' + esc(c.summary) + '</p>' +
-        '<p class="note">Check the resume before deciding.</p>' +
-        calendarHTML(c) +
-      '</div>';
-    state.moved = false;
+      '</div></div>';
+    panel.querySelector(".stick").scrollTop = kept[0];
+    panel.querySelector(".read").scrollTop = kept[1];
   }
 
-  // Below 1240 px the open folder is modal: the page behind it is inert.
-  function syncSheet() {
-    var modal = state.open && !wide.matches;
-    $("folder").classList.toggle("open", state.open);
-    document.body.classList.toggle("locked", modal);
-    $("main").inert = modal;
-    $("candidates").inert = modal;
-    if (modal) { $("folder").setAttribute("role", "dialog"); $("folder").setAttribute("aria-modal", "true"); }
-    else { $("folder").removeAttribute("role"); $("folder").removeAttribute("aria-modal"); }
+  function applySheet() {
+    var open = narrow.matches && state.sheetOpen;
+    var panel = $("panel");
+    panel.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    $("main").inert = open;
+    if (open) { panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); }
+    else { panel.removeAttribute("role"); panel.removeAttribute("aria-modal"); }
   }
 
   function focusKey(key) {
-    var el = document.querySelector('[data-key="' + key + '"]');
+    var el = key && document.querySelector('[data-key="' + key + '"]');
     if (el) el.focus({ preventScroll: true });
     return !!el;
   }
 
-  function render() {
+  function renderAll() {
     var key = document.activeElement && document.activeElement.getAttribute("data-key");
-    renderFilters(); renderList(); renderFolder(); syncSheet();
-    if (key) focusKey(key);
+    renderFilters();
+    renderList();
+    renderPanel();
+    applySheet();
+    focusKey(key);
   }
 
-  function announce(c, text) {
-    c.message = text;
-    render();
-    $("live").textContent = c.name + ": " + text;
-    $("message").focus({ preventScroll: true });
+  function select(id) {
+    var changed = !state.sheetOpen || state.selectedId !== id;
+    state.selectedId = id;
+    state.sheetOpen = true;
+    if (changed) writeURL(true);
+    renderAll();
+    if (changed) $("panel").querySelector(".read").scrollTop = 0;
+    if (narrow.matches) $("panel").querySelector("h2").focus();
+    else $("live").textContent = findById(id).name + " opened";
   }
 
-  function remember(c) {
-    c.history.push({ stage: c.stage, waitingSince: c.waitingSince, repliedOn: c.repliedOn });
+  function closeSheet() {
+    state.sheetOpen = false;
+    writeURL(false);
+    applySheet();
+    if (!focusKey("r-" + state.selectedId)) $("q").focus({ preventScroll: true });
   }
 
-  function closeFolder() {
-    state.open = false;
-    syncSheet();
-    // After a move the row may have left the filtered list: go to the active filter instead.
-    if (!focusKey("r-" + state.id)) focusKey("f-" + (STAGES.indexOf(state.filter) + 1));
+  function setFilter(f) {
+    state.filter = f;
+    writeURL(false);
+    renderAll();
   }
 
-  $("filters").addEventListener("click", function (e) {
+  // Events
+  $("heads").addEventListener("click", function (e) {
     var b = e.target.closest("[data-filter]");
-    if (b) { state.filter = b.getAttribute("data-filter"); render(); }
+    if (b) setFilter(b.getAttribute("data-filter"));
   });
-  $("q").addEventListener("input", function (e) { state.query = e.target.value; renderList(); });
+
+  $("q").addEventListener("input", function (e) {
+    state.query = e.target.value;
+    renderList();
+  });
+
   $("reset").addEventListener("click", function () {
-    state.filter = "All"; state.query = ""; $("q").value = "";
-    render(); focusKey("f-0");
+    state.query = "";
+    $("q").value = "";
+    setFilter("All");
+    $("q").focus();
   });
+
   $("list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-id]");
-    if (!b) return;
-    state.id = b.getAttribute("data-id");
-    state.open = true;
-    render();
-    $("folder").scrollTop = 0;
-    if (!wide.matches) focusKey("close");
+    if (b) select(b.getAttribute("data-id"));
   });
-  $("folder").addEventListener("click", function (e) {
-    var c = find(state.id), t = e.target;
-    if (t.closest("[data-close]")) { closeFolder(); return; }
-    if (e.detail > 1) return; // a double click must not skip a stage
-    if (t.closest("[data-move]")) {
-      remember(c);
-      c.stage = STAGES[STAGES.indexOf(c.stage) + 1];
-      state.moved = true;
-      announce(c, "Moved to " + c.stage);
-    } else if (t.closest("[data-replied]")) {
-      remember(c);
-      c.waitingSince = null; c.repliedOn = TODAY_ISO;
-      announce(c, "Marked as replied");
-    } else if (t.closest("[data-undo]")) {
-      var old = c.history.pop(), stageChanged = old.stage !== c.stage;
-      c.stage = old.stage; c.waitingSince = old.waitingSince; c.repliedOn = old.repliedOn;
-      state.moved = stageChanged;
-      announce(c, stageChanged ? "Back in " + c.stage : "Waiting for a reply again");
+
+  $("panel").addEventListener("click", function (e) {
+    var c = findById(state.selectedId);
+    if (e.target.closest("[data-close]")) {
+      closeSheet();
+    } else if (e.target.closest("[data-move]")) {
+      var next = STAGES[STAGES.indexOf(c.stage) + 1];
+      if (!next) return;
+      state.lastMove = { id: c.id, from: c.stage };
+      c.stage = next;
+      renderAll();
+      if (STAGES.indexOf(next) === STAGES.length - 1) focusKey("undo");
+      $("live").textContent = c.name + " moved to " + c.stage;
+    } else if (e.target.closest("[data-undo]") && state.lastMove) {
+      c.stage = state.lastMove.from;
+      state.lastMove = null;
+      renderAll();
+      focusKey("move");
+      $("live").textContent = c.name + " is back in " + c.stage;
     }
   });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && state.open && !wide.matches) closeFolder();
-  });
-  wide.addEventListener("change", syncSheet);
 
-  render();
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && narrow.matches && state.sheetOpen) closeSheet();
+  });
+
+  window.addEventListener("popstate", function () {
+    var wasOpen = state.sheetOpen;
+    readURL();
+    renderAll();
+    if (narrow.matches && wasOpen && !state.sheetOpen) focusKey("r-" + state.selectedId);
+  });
+  narrow.addEventListener("change", applySheet);
+
+  readURL();
+  renderAll();
 })();
 </script>
 </body>

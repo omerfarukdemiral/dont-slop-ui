@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "A working example shelf shows stock falling, turning low, being ordered and scanned in."},
-  {"rule": 15, "change": "Green, dark green and ticket yellow sections replace the beige page background."},
-  {"rule": "D3", "change": "A shorter headline in much larger condensed type now dominates the first view."},
-  {"rule": "U7", "change": "The £19 price now sits beside the trial form in one section."},
-  {"rule": 1, "change": "Boxed feature panels became one supplier order form and one shelf with matching counts."},
-  {"rule": 4, "change": "The small uppercase labels above the headings are gone."},
-  {"rule": 7, "change": "Repeated feature lists and trial notes were cut, leaving each explanation shorter."},
-  {"rule": 28, "change": "The email error now takes the hint's place instead of adding a line below."}
+  {"rule": "D5", "change": "A shelf now fills the hero, with one drawn pack for each unit in stock."},
+  {"rule": "D4", "change": "Green, order-pad pink and dark ink now fill whole sections instead of cream."},
+  {"rule": 13, "change": "The fake phone screen is gone; visitors can try a barcode count instead."},
+  {"rule": "D10", "change": "Oat milk sells down until its label turns red, with a pause button."},
+  {"rule": 9, "change": "Three equal step cards became counting, ordering and sync sections with different layouts."},
+  {"rule": "U4", "change": "Selling one item in the Shopify or Square example lowers all three counts."},
+  {"rule": 14, "change": "Price and trial form now share one closing section, after four short questions."},
+  {"rule": 4, "change": "All small uppercase labels above headings were removed."}
 ]

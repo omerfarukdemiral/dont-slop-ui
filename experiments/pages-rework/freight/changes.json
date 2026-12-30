@@ -1,10 +1,10 @@
 [
-  {"rule": "D4", "change": "The open shipment fills a motorway-blue panel that joins its selected row."},
-  {"rule": "D5", "change": "Each route is a road showing the last reported place and any hold."},
-  {"rule": "D3", "change": "A large headline says how many shipments need action."},
-  {"rule": 6, "change": "Only the delayed and customs shipments carry a badge; other statuses are plain text."},
-  {"rule": 20, "change": "Coloured left stripes are gone from rows and alerts."},
-  {"rule": 21, "change": "\"Mark resolved\" became \"Mark new ETA as confirmed\" and \"Mark papers as received\"."},
-  {"rule": "U4", "change": "Results appear in the problem box and route timeline instead of a disappearing toast."},
-  {"rule": "U5", "change": "Marking a problem handled or logging driver contact can now be undone."}
+  {"rule": "D4", "change": "Shipment details now sit on one large blue panel styled like a motorway sign."},
+  {"rule": "D3", "change": "The dark header now says \"2 shipments need action\" in large road-sign lettering."},
+  {"rule": "D5", "change": "Each route is a road line, with a barrier where the truck is stopped."},
+  {"rule": 6, "change": "Only the two stuck shipments carry a badge; the others sit under status headings."},
+  {"rule": 20, "change": "Coloured left stripes are gone from the rows and the alert box."},
+  {"rule": 21, "change": "\"Mark resolved\" became \"Mark ETA as accepted\" and \"Mark papers as received\"."},
+  {"rule": "U5", "change": "Settling a shipment or logging driver contact can now be undone in place."},
+  {"rule": "U9", "change": "The chosen filter and open shipment are kept in the page address."}
 ]

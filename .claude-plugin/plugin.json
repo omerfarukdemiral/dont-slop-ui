@@ -1,6 +1,6 @@
 {
   "name": "dont-slop-ui",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Learns your identity, then removes from the interface what belongs neither to you nor to the task. UX steps, design steps and 40 rules.",
   "author": { "name": "Ömer Faruk Demiral", "url": "https://ofd.works" },
   "homepage": "https://dont-slop-ui.ofd.works",

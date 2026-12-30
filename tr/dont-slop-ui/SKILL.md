@@ -2,12 +2,12 @@
 name: dont-slop-ui
 description: Önce ekranın sahibinin kimliğini öğrenir, sonra o kimliğe de kullanıcının işine de ait olmayan her şeyi siler ya da değiştirir. Kimlik, UX ve tasarım adımları, 40 kural ve teslim öncesi denetim listesi içerir. Bir ekran, panel, grafik, form, liste, landing page ya da bileşen tasarlarken, yeniden düzenlerken, temizlerken veya gözden geçirirken MUTLAKA kullan. "slop", "AI gibi duruyor", "herkesinki gibi", "arayüzü sadeleştir", "UI'ı düzelt", "UX'i iyileştir", "bize benzesin", "unslop", "dont-slop-ui" geçtiğinde de tetiklenir.
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # dont-slop-ui
 
-Sürüm 3.0.0. Son sürüm https://dont-slop-ui.ofd.works/SKILL.tr.md adresinde.
+Sürüm 3.0.1. Son sürüm https://dont-slop-ui.ofd.works/SKILL.tr.md adresinde.
 
 Slop, modelin ekranın kime ait olduğunu bilmediğinde koyduğu şeydir. Bu skill önce ekranın sahibinin kimliğini öğrenir. Sonra ekranı gezer ve her öğeye sorar. Bu kimlikten mi geliyor, kullanıcının işine mi yarıyor? İkisi de değilse öğe silinir ya da yerine sahibine ait bir şey gelir.
 
@@ -141,13 +141,13 @@ Koddan önce dört satır yaz.
 - Renk: zemin, mürekkep, marka rengi ve bir destek tonu, canlı sayfada iki destek tonu. Hepsi bu dünyadan alınmış hex değerleri.
 - İmza: insanların hatırlayacağı tek öğe (D5).
 
-Değiştirme testi: sayfaya başka sektörden bir şirket koy. Hâlâ uyuyorsa yön fazla geneldir. Modellerin sığındığı görünümlerden uzak dur. Bunlar krem zeminle tırnaklı yazı ve kiremit rengi (kural 15), beyaz zeminle Inter ve mavi, siyaha yakın zeminle tek neon renktir. Yalnız konu gerektiriyorsa kullan.
+Değiştirme testi: sayfaya başka sektörden bir şirket koy. Hâlâ uyuyorsa yön fazla geneldir. Modellerin sığındığı görünümlerden uzak dur. Bunlar krem zeminle tırnaklı yazı ve kiremit rengi (kural 15), beyaz zeminle Inter ve mavi, siyaha yakın zeminle tek neon renk, bir de koyu yeşil, petrol ya da lacivert zeminle açık tonu ve altın sarısıdır. Sonuncusu bu skill'in kendi alışkanlığıdır. On deneme sayfamızın dokuzu böyle çıktı ve her birinin bir hikâyesi vardı. Hikâye gerekçe sayılmaz. Bu görünümleri yalnız sahibinin renklerinde ya da eski sayfada zaten varsa kullan. Sahibinin rengi yeşil ya da maviyse onu koru, ikinci rengi sarıdan başka bir yerden al.
 
 ### D2. Karakteri olanı koru
-Ekranı yeniden düzenlemeden önce ona yüzünü veren şeyleri listele. Yazı tipi, palet, biçim dili, bilgi taşıyan özel çizim. Bunları koru ve keskinleştir. Eski sürüm seninkinden daha akılda kalıcıysa yanlış şeyleri silmişsindir.
+Ekranı yeniden düzenlemeden önce ona yüzünü veren şeyleri listele. Yazı tipi, palet, biçim dili, bilgi taşıyan özel çizim. Bunları koru ve keskinleştir. Eski sürüm seninkinden daha akılda kalıcıysa yanlış şeyleri silmişsindir. Eski sayfanın kendi rengi de yüzünün parçasıdır. Değiştirmeyi düşünmeden önce ona daha çok yer ver.
 
 ### D3. Tek şeyi büyüt
-Her ekranda tek bir baskın öğe olur. Başlık, bakiye, sıradaki kalkış ya da toplam. Tanıtım sayfasında gövdenin en az üç katı, iş ekranında en az iki katı büyük olsun. Büyük yazıda satır aralığı sıkı, harf aralığı biraz negatif. Geri kalan her şey daha sakin durur. Sakin olması renksiz olması demek değildir.
+Her ekranda tek bir baskın öğe olur. Başlık, bakiye, sıradaki kalkış ya da toplam. Tanıtım sayfasında gövdenin en az üç katı, iş ekranında en az iki katı büyük olsun. Büyük yazıda satır aralığı sıkı, harf aralığı biraz negatif. Geri kalan her şey daha sakin durur. Sakin olması renksiz olması demek değildir. Telefonda büyük olan öğe masaüstünde de büyüktür.
 
 ### D4. Rengi yüzey olarak kullan
 Beyaz üstüne gri yazı ve tek renkli buton sonucuna varma. Zemini ve nötrleri marka rengine doğru tonla. Sakin ekranda marka rengine ya da koyu mürekkebe tek bir büyük alan ver, örneğin üst bölüm, yan panel ya da özet. Canlı sayfada sahibinin iki ya da üç renginin her biri büyük bir alan alır, örneğin her biri bir bölümü kaplar. Tek renkli canlı sayfa düz durur. Durum renklerini (kırmızı, sarı, yeşil) marka renginden ayrı tut.
@@ -341,6 +341,7 @@ Tasarım:
 
 - Yön yorumu dosyada var ve ekran görüntüsünde görünüyor.
 - Sayfa başka sektörden bir şirkete uymuyor.
+- Palet sahibinden, eski sayfadan ya da konudan geliyor ve D1'de sayılan görünümlerden biri değil.
 - Tek bir öğe baskın ve küçük resimde bile seçiliyor.
 - Sakin ekranda marka rengi ya da mürekkep tek bir büyük yüzeyi, canlı sayfada sahibinin iki ya da üç rengi büyük yüzeyleri kaplıyor.
 - Canlı sayfada tek büyük görsel var. Hareket varsa ürünü anlatıyor, duraklatılabiliyor ve dururken eksiksiz.

@@ -1,10 +1,10 @@
 [
-  {"rule": 15, "change": "Cobalt, tile yellow and Gill Sans replace the cream, serif and terracotta look."},
-  {"rule": "D5", "change": "The three start dates are now large painted wall tiles in the first view."},
-  {"rule": "D5", "change": "The teachers' names are spelled in painted letter tiles instead of cards with initials."},
-  {"rule": 19, "change": "A tiled street nameplate with the real address replaces the fake map."},
-  {"rule": 7, "change": "The facts strip, second schedule and repeated price and time boxes are gone."},
-  {"rule": 4, "change": "The small uppercase labels above the headings are gone."},
-  {"rule": 6, "change": "Only Beginner carries a badge, because the \"Open\" tags said nothing."},
-  {"rule": "U7", "change": "The price and the no-payment note now sit directly above the reserve button."}
+  {"rule": "D5", "change": "Three open doors with start dates as house numbers replace the schedule card."},
+  {"rule": 15, "change": "Cream ground and serif headlines gave way to terracotta, pink and green areas with Futura."},
+  {"rule": 9, "change": "Three equal level cards became full-width rows that select the level when clicked."},
+  {"rule": 14, "change": "The strip of five big numbers is gone; the first view states those facts."},
+  {"rule": 19, "change": "A house number tile showing 22 replaces the fake street map."},
+  {"rule": 4, "change": "All small uppercase labels above the headings were removed."},
+  {"rule": 6, "change": "Open badges are gone; only Beginner's 3 places left is marked."},
+  {"rule": "U5", "change": "The confirmation now has a button to change the reservation."}
 ]

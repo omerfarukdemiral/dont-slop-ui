@@ -1,10 +1,10 @@
 [
-  {"rule": "D4", "change": "The page is now a cobalt drawer, and the open candidate is a manila folder."},
-  {"rule": "D5", "change": "Each candidate has an index tab whose position shows their stage."},
-  {"rule": "D6", "change": "The open folder matches the list's height, with a calendar shading days since applying."},
-  {"rule": "D3", "change": "The open candidate's name is the largest text on desktop."},
-  {"rule": "U2", "change": "Today's interview and the 12-day wait now top the list, replacing the alert pills."},
-  {"rule": 18, "change": "Stage colours are gone; red means waiting too long, green means interview today."},
-  {"rule": "U4", "change": "Moving a candidate confirms beside the button instead of in a disappearing toast."},
-  {"rule": "U5", "change": "Stage moves and the new \"Mark as replied\" button can be undone."}
+  {"rule": "D4", "change": "The open candidate now fills a full-height blue panel instead of a small white card."},
+  {"rule": "D5", "change": "Stage filters became column heads, and every candidate sits in their stage lane below."},
+  {"rule": "D3", "change": "The open candidate's name is now 40 px, the largest text on the page."},
+  {"rule": "U2", "change": "Today's 15:00 interview and the 12-day wait now lead the list, replacing header pills."},
+  {"rule": 6, "change": "Coloured stage pills are gone; only the interview today and the long wait get badges."},
+  {"rule": 1, "change": "Boxes around the list and the summary gave way to spacing and thin dividers."},
+  {"rule": "U5", "change": "Moving a candidate now shows the result under the button, with an undo."},
+  {"rule": "U8", "change": "On phones, the move button stays pinned at the bottom of the candidate screen."}
 ]

@@ -1,90 +1,90 @@
 {
- "hero": "restaurant",
- "columns": [
-  [
-   "haiku",
-   "before",
-   "First page"
+  "hero": "restaurant",
+  "columns": [
+    [
+      "haiku",
+      "before",
+      "First page"
+    ],
+    [
+      "rework",
+      "after",
+      "Reworked with the skill"
+    ],
+    [
+      "plain",
+      "after",
+      "Reworked without it"
+    ]
   ],
-  [
-   "rework",
-   "after",
-   "Reworked with the skill"
+  "examplesNote": "Claude Haiku 5.5 built each page from a short brief. Claude Opus 5.6 then reworked that page with the skill. The companies are fictional.",
+  "resultsNote": "Averages per page over the ten examples. For comparison, Opus 5.6 also reworked the same pages without the skill.",
+  "factsLabel": "Brief facts found, total",
+  "rows": [
+    [
+      "smallTargets",
+      "Touch targets under 44 px, on a phone"
+    ],
+    [
+      "fontSizes",
+      "Font sizes"
+    ],
+    [
+      "oddCharacters",
+      "Arrows, dashes and dots in text"
+    ],
+    [
+      "lowContrast",
+      "Texts with low contrast, on a phone"
+    ],
+    [
+      "eyebrows",
+      "Small uppercase labels"
+    ],
+    [
+      "boxes",
+      "Bordered boxes"
+    ],
+    [
+      "words",
+      "Visible words"
+    ]
   ],
-  [
-   "plain",
-   "after",
-   "Reworked without it"
-  ]
- ],
- "examplesNote": "Claude Haiku 5.5 built each page from a short brief. Claude Opus 5.6 then reworked that page with the skill. The companies are fictional.",
- "resultsNote": "Averages per page over the ten examples. For comparison, Opus 5.6 also reworked the same pages without the skill.",
- "factsLabel": "Brief facts found, total",
- "rows": [
-  [
-   "smallTargets",
-   "Touch targets under 44 px, on a phone"
+  "pros": [
+    [
+      "Landing pages",
+      "The dental page keys every price to the part of a tooth it treats. The inventory page has a shelf that empties when you sell something."
+    ],
+    [
+      "Work screens",
+      "The restaurant screen now has a floor plan with 48 chairs, and the shipment list shows where each truck stopped on its route. In the version without the skill both stayed tables and boxes."
+    ],
+    [
+      "Use on a phone",
+      "The ten first pages had 32 buttons and links that were too small to tap comfortably. After the skill there were none, without it 24 remained."
+    ],
+    [
+      "Small models",
+      "Haiku 5.5 also reworked its own pages with the skill. Its 55 small uppercase labels disappeared, and small touch targets fell from 32 to 8."
+    ]
   ],
-  [
-   "fontSizes",
-   "Font sizes"
+  "cons": [
+    [
+      "Strong models",
+      "Opus 5.6 makes good landing pages without the skill too. We have not tested which version people prefer."
+    ],
+    [
+      "Pages without an identity file",
+      "They drift toward the same look. In our first run with version 3, nine of ten pages were dark green or blue with yellow. We named that habit in the skill and made all ten again. The yellow is gone, but five pages now share a pink."
+    ],
+    [
+      "Facts still need a check",
+      "The first hiring page said the job was remote-friendly, which the brief does not say. The line survived the rework."
+    ],
+    [
+      "Time",
+      "With the skill a page took about 3 minutes, plus 2 minutes for the review with screenshots. Without it a page took 3.5 minutes."
+    ]
   ],
-  [
-   "oddCharacters",
-   "Arrows, dashes and dots in text"
-  ],
-  [
-   "lowContrast",
-   "Texts with low contrast, on a phone"
-  ],
-  [
-   "eyebrows",
-   "Small uppercase labels"
-  ],
-  [
-   "boxes",
-   "Bordered boxes"
-  ],
-  [
-   "words",
-   "Visible words"
-  ]
- ],
- "pros": [
-  [
-   "Landing pages",
-   "Version 1 of the skill left them flat. With version 2 the dental page draws each treatment on a tooth, and the inventory page has a shelf that empties when you sell something."
-  ],
-  [
-   "Work screens",
-   "The restaurant screen now has a floor plan, and the shipment list shows each truck on its route. In the version without the skill both stayed tables and boxes."
-  ],
-  [
-   "Use on a phone",
-   "The ten first pages had 32 buttons and links that were too small to tap comfortably. After the skill there were none, without it 24 remained."
-  ],
-  [
-   "Small models",
-   "Haiku 5.5 also reworked its own pages with the skill. Its 55 small uppercase labels disappeared, and small touch targets fell from 32 to 8."
-  ]
- ],
- "cons": [
-  [
-   "Strong models",
-   "Opus 5.6 makes good landing pages without the skill too. We have not tested which version people prefer."
-  ],
-  [
-   "Pages without an identity file",
-   "They look alike. Several of our examples share a dark green or blue panel and a yellow accent."
-  ],
-  [
-   "Facts still need a check",
-   "The first hiring page said the job was remote-friendly, which the brief does not say. The line survived the rework."
-  ],
-  [
-   "Time",
-   "With the skill a page took about 4.5 minutes, plus 2 minutes for the review with screenshots. Without it a page took 3.5 minutes."
-  ]
- ],
- "method": "One run per brief and version. The version with the skill also got a review round with screenshots, the version without it did not, so part of the difference may come from that round. A script counted the desktop page at 1440 px and the phone page at 390 px. Font sizes and labels can be counted, but these numbers do not show which page people prefer. We did not test the pages with users. The model wrote the list of changes on each example page itself. The dental, inventory and Spanish course pages were made with version 2 of the skill, which has 50 rules. The other seven come from version 1, which had 30. We also ran version 2 on the restaurant, freight and banking screens. They came out about as good as before, so the old ones stayed."
+  "method": "One run per brief is shown for each version. The version with the skill also got a review round with screenshots, the version without it did not, so part of the difference may come from that round. A script counted the desktop page at 1440 px and the phone page at 390 px. Font sizes and labels can be counted, but these numbers do not show which page people prefer. We did not test the pages with users. The model wrote the list of changes on each example page itself. All ten pages were made with version 3.0.1 of the skill. An earlier set made with 3.0.0 was thrown away because nine pages shared one palette."
 }

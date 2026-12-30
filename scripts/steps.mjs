@@ -19,14 +19,14 @@ const W = 1440, H = 900, FPS = 60, WORKERS = 4;
 // the pointer clicks (act) and the part changes, the page rests.
 const T = { first: 1, step: 5, walk: 0.7, act: 2.8, rest: 4.85, hold: 3.4, back: 0.8 };
 // Where the pointer stops, in px of the 1440 x 900 page, and the side its tooltip opens to.
-const WALK = [[1226, 440, 'left'], [470, 400, 'right'], [1180, 330, 'left'], [1100, 74, 'left'], [250, 196, 'right'], [622, 340, 'right']];
+const WALK = [[1360, 58, 'left'], [470, 400, 'right'], [1180, 330, 'left'], [1100, 74, 'left'], [250, 196, 'right'], [722, 318, 'right']];
 const COUNT = 6, done = T.first + COUNT * T.step, end = done + T.hold + T.back;
 
-// 1 the floor gets its colour, 2 the boxes of the list go, 3 the squares become tables, 4 the counters go,
+// 1 the top gets its colour, 2 the boxes of the list go, 3 the squares become tables, 4 the counters go,
 // 5 the late party gets the largest type, 6 one filled button stays.
 const stage = `<!doctype html><meta charset=utf8><style>*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:#000}
 .l,iframe,img{position:absolute;inset:0;width:${W}px;height:${H}px;border:0}.l{overflow:hidden;isolation:isolate}.l>div{position:absolute}.k{outline:3px solid #00a19b;outline-offset:6px;border-radius:2px;opacity:0}</style>
-<div class=l id=ga></div><div class=l id=gb></div><div class=l id=sa></div><div class=l id=sb></div><div class=l id=room></div><iframe id=fa></iframe><iframe id=fb></iframe><div class=l id=marks></div><img id=pa><img id=pb>`;
+<div class=l id=ga></div><div class=l id=gb></div><div class=l id=band></div><div class=l id=sa></div><div class=l id=sb></div><div class=l id=room></div><iframe id=fa></iframe><iframe id=fb></iframe><div class=l id=marks></div><img id=pa><img id=pb>`;
 
 const setup = ({ a, b, shots, T, done, H }) => {
   const $ = id => document.getElementById(id), A = $('fa').contentDocument, B = $('fb').contentDocument;
@@ -58,58 +58,59 @@ const setup = ({ a, b, shots, T, done, H }) => {
   const q = (root, s) => root.querySelector(s);
 
   // Header and counters
-  all(A, '.stats *, .top *').forEach(e => out(e, 4)); all(B, '.top *, .room-top *, .slot *').forEach(e => into(e, 4, 0.35));
-  pair(q(A, '.brand h1'), q(B, '.top h1'), 4); pair(q(A, '.brand p'), q(B, '.top .date'), 4); pair(q(A, '.top .btn'), q(B, '#addBtn'), 4);
+  all(A, '.stats *, .top *').forEach(e => out(e, 4)); all(B, '.bar *, #seatsFree').forEach(e => into(e, 4, 0.35));
+  pair(q(A, '.brand h1'), q(B, '.bar h1'), 4); pair(q(A, '.brand p'), q(B, '.day span'), 4); pair(q(A, '.top .btn'), q(B, '.walkin'), 4);
   const stat = i => all(A, '.stat')[i];
-  pair(q(stat(5), 'b'), q(B, '.room-top h2'), 4); pair(q(stat(1), 'b'), q(B, '.slot span'), 4);
+  pair(q(stat(5), 'b'), q(B, '#seatsFree'), 4);
+  const add = O(q(A, '.top .btn')), added = N(q(B, '.walkin')); all(A, '.brand *').forEach(e => { if (O(e)) Object.assign(O(e), { tint: [255, 255, 255, 1], all: true }); });
 
   // Bookings. The late party first gets an ordinary row (step 2), then the largest type (step 5).
-  const rowOf = new Map(all(B, '.row').map(e => [text(q(e, '.name b')), e]));
-  const due = q(B, '.due'); all(due, '*').forEach(e => into(e, 5, 0.3));
+  const rowOf = new Map(all(B, '.row').map(e => [text(q(e, '.name')), e]));
+  const due = q(B, '#next'); all(due, '*').forEach(e => into(e, 5, 0.3));
   for (const bk of all(A, '.bk')) {
     const row = rowOf.get(text(q(bk, '.name b')));
     const get = s => q(bk, s), btn = all(bk, '.btn');
     if (!row) {
       const shift = (e, x, y) => { if (O(e)) Object.assign(O(e), { x: x - O(e).box[0], y: y - O(e).box[1] }); };
       all(bk, '*').forEach(e => out(e, 5)); out(get('.meta'), 2);
-      shift(get('.time b'), 32, 176); shift(get('.time span'), 32, 204); shift(get('.name b'), 128, 178); shift(get('.party'), 128 + O(get('.party')).box[0] - O(get('.name b')).box[0], 178); shift(btn[0], 580, 174); shift(btn[1], 660, 174);
+      shift(get('.time b'), 32, 176); shift(get('.time span'), 32, 204); shift(get('.name b'), 144, 178); shift(get('.party'), 144 + O(get('.party')).box[0] - O(get('.name b')).box[0], 178); shift(btn[0], 667, 174); shift(btn[1], 747, 174);
       const h = q(A, '.group.late h3'); out(h, 5); shift(h, 32, 140);
-      pair(get('.name b'), q(due, 'h2'), 5); pair(get('.party'), q(due, '.facts'), 5); pair(get('.time b'), q(due, '.when'), 5); pair(btn[0], q(due, '.btn.main'), 5); pair(btn[1], q(due, '.btn.line'), 5);
+      pair(get('.name b'), q(due, 'h2'), 5); pair(get('.party'), all(due, '.facts span')[1], 5); pair(get('.time b'), all(due, '.facts span')[0], 5); pair(get('.time span'), q(due, '.when'), 5); pair(btn[0], q(due, '.btn.main'), 5); pair(btn[1], q(due, '.btn.quiet'), 5);
       continue;
     }
-    [['.time b', '.time b'], ['.time span', '.time .sub'], ['.name b', '.name b'], ['.party', '.where b'], ['.chip', '.badge, .tag'], ['.note', '.note'], ['.meta', '.where .sub']].forEach(([x, y]) => { const m = get(x), n = q(row, y); if (m && n) pair(m, n, 2); });
+    [['.time b', '.time b'], ['.time span', '.time span'], ['.name b', '.name'], ['.party', '.facts span'], ['.note', '.note'], ['.meta', '.facts span + span']].forEach(([x, y]) => { const m = get(x), n = q(row, y); if (m && n) pair(m, n, 2); });
     const to = all(row, '.btn'); btn.forEach((e, i) => to[i] && pair(e, to[i], 2));
   }
   pair(q(A, '.group.upcoming h3'), all(B, '.group>h2')[0], 2); pair(q(A, '.group.seated h3'), all(B, '.group>h2')[1], 2);
 
   // The floor: one box per table travels from the square to the drawn table, its chairs slide out from under it.
-  const room = div('room', [0, 0, 0, 0], `${surface(B, b, q(B, '.room')).css};z-index:0`);
-  out(q(A, '.legend'), 1); all(A, 'aside .panel-h *').forEach(e => { out(e, 3); O(e).tint = [248, 233, 224, 1]; });
+  const band = div('band', [0, 0, 1440, 113], surface(B, b, q(B, '.band')).css);
+  out(q(A, '.legend'), 3); all(A, 'aside .panel-h *').forEach(e => out(e, 3));
   // The last row leaves first, so the tables do not cross.
   const lag = i => (2 - (i >> 2)) * 0.2 + (i % 4) * 0.04;
-  const sets = all(B, '.seatset');
+  const sets = all(B, '.tables li');
   const tables = all(A, '.tbl').map((e, i) => {
-    const t = q(sets[i], '.t'), s0 = css(e), s1 = css(t), x = surface(A, a, e), y = surface(B, b, t);
+    const t = q(sets[i], '.top'), s1 = css(t), x = surface(A, a, e), y = surface(B, b, t);
     const read = (page, k) => (page.css.split(';').find(v => v.startsWith(k + ':')) || '').slice(k.length + 1);
     const edge = p => rgb((read(p, 'border-top').match(/rgba?\([^)]*\)/) || ['rgba(0,0,0,0)'])[0]);
-    const names = [['.tno', '.no'], ['.tname', '.nm'], ['.tsub', '.t span:last-child']];
-    names.forEach(([m, n]) => { pair(q(e, m), q(sets[i], n), 3); const o = O(q(e, m)); o.lag = lag(i); o.tint = rgb(s1.color); o.all = true; });
+    const names = [['.tno', '.top span'], ['.tname', '.top b'], ['.tsub', '.top b ~ span']];
+    names.forEach(([m, n]) => { pair(q(e, m), q(sets[i], n), 3); const o = O(q(e, m)); o.lag = lag(i); o.tint = rgb(s1.color); o.tintAt = 3; o.all = true; });
     const chairs = all(sets[i], '.chairs i').map(c => { const s = surface(B, b, c); return { d: div('room', s.box, `${s.css};z-index:1`), up: s.box[1] < y.box[1] }; });
     const d = div('room', x.box, 'border:2px solid;z-index:2');
-    return { d, chairs, from: x.box, to: y.box, r: [parseFloat(read(x, 'border-radius')) || 0, i < 3 ? y.box[2] / 2 : 8], bg: [rgb(read(x, 'background-color')), rgb(read(y, 'background-color'))], line: [edge(x), edge(y)], dashed: /dashed/.test(read(x, 'border-top')), i };
+    return { d, chairs, from: x.box, to: y.box, r: [parseFloat(read(x, 'border-radius')) || 0, i < 3 ? y.box[2] / 2 : 8], bg: [rgb(read(x, 'background-color')), rgb(read(y, 'background-color'))], line: [edge(x), edge(y)], dashed: [x, y].map(k => /dashed/.test(read(k, 'border-top'))), i };
   });
 
   // Every other box
-  const skip = e => e.matches('.tbl, .t, .chairs i, .room');
-  const oldS = all(A, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(A, a, e), stat = e.matches('.stat'), aside = e.matches('aside'); return { box: s.box, d: div('sa', s.box, s.css), n: stat ? 4 : aside ? 1 : 2, aside }; });
-  const newS = all(B, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(B, b, e); return { box: s.box, d: div('sb', s.box, s.css), n: 2 }; });
+  const skip = e => e.matches('.tbl, .tables .top, .chairs i, .band');
+  const oldS = all(A, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(A, a, e), stat = e.matches('.stat'), aside = e.matches('aside'); return { box: s.box, d: div('sa', s.box, s.css), n: stat ? 4 : aside ? 3 : 2, aside }; });
+  const newS = all(B, '[data-surface]').filter(e => !skip(e)).map(e => { const s = surface(B, b, e); return { box: s.box, d: div('sb', s.box, s.css), n: e.matches('.floor') ? 3 : 2 }; });
 
   // Seat buttons keep their old fill until step 6.
   const soft = all(B, '.row .btn.soft').map(N).filter(Boolean), strong = O(q(A, '.bk .btn.primary'));
 
   const outline = box => { const x = Math.max(12, box[0]), y = Math.max(12, box[1]); const d = div('marks', [x, y, Math.min(1428, box[0] + box[2]) - x, Math.min(H - 12, box[1] + box[3]) - y]); d.className = 'k'; return d; };
   const boxes = (doc, s) => all(doc, s).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }).filter(r => r[1] < H - 40);
-  const marks = [boxes(A, 'aside.panel'), boxes(A, '.bk'), boxes(A, '.tbl'), boxes(A, '.stat'), [[32, 166, 736, 64]], boxes(B, '.row .btn.soft')].map(l => l.map(outline));
+  const marks = [boxes(A, '.top'), boxes(A, '.bk'), boxes(A, '.tbl'), boxes(A, '.stat'), [[32, 166, 843, 64]], boxes(B, '.row .btn.soft')].map(l => l.map(outline));
 
   const ratio = (l, m) => l.kind === 'text' && m.kind === 'text' ? m.size / l.size : m.box[3] / l.box[3];
   const put = (l, x, y, s, o) => { l.e.style.setProperty('transform', `translate(${x}px,${y}px) scale(${s}) ${l.base}`, 'important'); l.e.style.setProperty('opacity', o, 'important'); };
@@ -120,24 +121,23 @@ const setup = ({ a, b, shots, T, done, H }) => {
     $('gb').style.opacity = io(at(t, start(2), 0.8));
     marks.forEach((list, i) => list.forEach((d, j) => { const s = start(i + 1) - T.act + T.walk - 0.1 + Math.min(j * 0.05, 0.3); d.style.opacity = Math.min(at(t, s, 0.18), 1 - at(t, start(i + 1) - 0.02, 0.2)); }));
 
-    // The colour floods the panel, widens to the list with the tables and reaches the top when the counters are gone.
-    const f = io(at(t, start(1), 1)), wide = io(at(t, start(3), 1.1)), top = io(at(t, start(4) + 0.1, 0.9));
-    const x = mix(1036, 800, wide), y = mix(113, 0, top), full = mix(0, 1, f);
-    Object.assign(room.style, { left: x + 'px', top: y + 'px', width: 1440 - x + 'px', height: H - y + 'px', clipPath: `circle(${full * 900}px at ${1226 - x}px ${440 - y}px)`, opacity: f ? 1 : 0 });
+    // The colour floods the old header, shrinks with it when the counters go and opens up for the late party.
+    const f = io(at(t, start(1), 1)), thin = io(at(t, start(4) + 0.2, 0.9)), tall = io(at(t, start(5), 0.9));
+    Object.assign(band.style, { height: mix(mix(113, 64, thin), 220, tall) + 'px', clipPath: f < 1 ? `circle(${f * 1500}px at 1360px 56px)` : 'none', opacity: f ? 1 : 0 });
 
-    oldS.forEach(s => { const p = io(at(t, start(s.n) + (s.aside ? 0.55 : late(s.box)), 0.6)); s.d.style.opacity = 1 - p; });
-    newS.forEach(s => { s.d.style.opacity = at(t, start(2) + 0.6 + late(s.box), 0.4); });
+    oldS.forEach(s => { const p = io(at(t, start(s.n) + (s.aside ? 0 : late(s.box)), 0.6)); s.d.style.opacity = 1 - p; });
+    newS.forEach(s => { s.d.style.opacity = at(t, s.n === 3 ? start(3) : start(2) + 0.6 + late(s.box), 0.4); });
 
     tables.forEach(m => {
-      const c = io(at(t, start(1) + 0.3 + m.i * 0.03, 0.5)), p = io(at(t, start(3) + lag(m.i), 0.9));
+      const c = io(at(t, start(3) + lag(m.i), 0.6)), p = io(at(t, start(3) + lag(m.i), 0.9));
       ['left', 'top', 'width', 'height'].forEach((k, i) => { m.d.style[k] = mix(m.from[i], m.to[i], p) + 'px'; });
-      Object.assign(m.d.style, { borderRadius: mix(m.r[0], m.r[1], p) + 'px', backgroundColor: blend(m.bg[0], m.bg[1], c), borderColor: blend(m.line[0], m.line[1], c), borderStyle: m.dashed && c < 0.5 ? 'dashed' : 'solid' });
+      Object.assign(m.d.style, { borderRadius: mix(m.r[0], m.r[1], p) + 'px', backgroundColor: blend(m.bg[0], m.bg[1], c), borderColor: blend(m.line[0], m.line[1], c), borderStyle: m.dashed[c < 0.5 ? 0 : 1] ? 'dashed' : 'solid' });
       m.chairs.forEach((h, j) => { const k = quint(at(t, start(3) + 0.85 + lag(m.i) + j * 0.03, 0.45)); h.d.style.opacity = k ? 1 : 0; h.d.style.transform = `translateY(${(h.up ? 1 : -1) * 22 * (1 - k)}px)`; });
     });
 
     old.forEach(l => {
       const go = l.x || l.y ? io(at(t, start(2) + late(l.box) * 0.6, 1.1)) : 0, dx = l.x * go, dy = l.y * go;
-      if (l.tint) l.e.style.setProperty('color', blend(l.color, l.tint, io(at(t, start(1) + 0.35, 0.5))), 'important');
+      if (l.tint) l.e.style.setProperty('color', blend(l.color, l.tint, io(at(t, l.tintAt ? start(l.tintAt) + (l.lag || 0) : start(1) + 0.35, 0.5))), 'important');
       if (l.tint && l.all) l.e.querySelectorAll('*').forEach(e => e.style.setProperty('color', 'inherit', 'important'));
       if (!l.mate) { const p = io(at(t, start(l.out || 2) + (l.out === 3 ? 0 : late(l.box)), 0.4)); return put(l, dx, dy - 10 * p, 1, 1 - p); }
       const p = travel(t, l), s = mix(1, ratio(l, l.mate), p), m = l.mate.box;
@@ -150,6 +150,7 @@ const setup = ({ a, b, shots, T, done, H }) => {
       }
       const p = quint(at(t, start(l.n || 2) + (l.wait || 0.6) + late(l.box), 0.6)); put(l, 0, 14 * (1 - p), 1, p);
     });
+    const plus = io(at(t, start(1) + 0.1, 0.5)); add.e.style.setProperty('background-color', blend(add.fill, added.fill, plus), 'important'); add.e.style.setProperty('color', blend(add.color, added.color, plus), 'important');
     soft.forEach((l, i) => { const p = io(at(t, start(6) + i * 0.07, 0.5)); l.e.style.setProperty('background-color', blend(strong.fill, l.fill, p), 'important'); l.e.style.setProperty('color', blend([255, 255, 255, 1], l.color, p), 'important'); });
   };
   const travel = (t, l) => io(at(t, start(l.n) + (l.lag ?? late(l.box) * 0.6), l.n === 3 ? 0.9 : 1.1));

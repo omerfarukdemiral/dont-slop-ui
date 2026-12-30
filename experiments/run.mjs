@@ -1,7 +1,7 @@
 // Runs the experiment. Usage: node experiments/run.mjs before|after|audit|plain [id ...]
 // before: brief only, no skill. after: same model reworks that page with the skill.
 // plain: control, the same rework without the skill.
-// audit: steps 5 and 6 of the skill, looking at real screenshots.
+// audit: steps 6 to 8 of the skill, looking at real screenshots.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, copyFileSync, writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +19,7 @@ const prompts = {
   before: b => `Design and build this screen. ${b.brief}\n\n${common} Save it as page.html in the current directory.`,
   after: b => `Follow the skill in SKILL.md. Rework page.html with it. The original brief was: ${b.brief}\n\nKeep every fact from the brief and every working control the user needs. ${common} Save the result as after.html. Then write changes.json: an array of at most 8 objects {"rule": <rule number such as 17, or step such as "U4" or "D5">, "change": "<one plain English sentence, under 16 words, on what changed on this page>"}, most visible change first. List only changes you made.`,
   plain: b => `Improve the design and usability of page.html. The original brief was: ${b.brief}\n\nKeep every fact from the brief and every working control the user needs. ${common} Save the result as after.html.`,
-  audit: b => `after.html was made from page.html with the skill in SKILL.md. Do steps 5 and 6 of the skill now. Look at before.png too, which shows page.html: after.html must look better designed than it, not only emptier. Look at desktop.png and mobile.png, which show after.html at 1440 and 390 px. Read after.html, fix every violation and every visual defect you see (alignment, empty areas, cramped or clipped text, awkward wrapping, weak hierarchy, a generic look, a broken or dead control) and make sure no fact from the brief was lost. The brief: ${b.brief}\n\n${common} Edit after.html in place. Then update changes.json so that it is true for the final file: an array of at most 8 objects {"rule": <rule number such as 17, or step such as "U4" or "D5">, "change": "<one plain English sentence, under 16 words>"}, comparing page.html with after.html, most visible change first.`,
+  audit: b => `after.html was made from page.html with the skill in SKILL.md. Do steps 6, 7 and 8 of the skill now. Look at before.png too, which shows page.html: after.html must look better designed than it, not only emptier. Look at desktop.png and mobile.png, which show after.html at 1440 and 390 px. Read after.html, fix every violation and every visual defect you see (alignment, empty areas, cramped or clipped text, awkward wrapping, weak hierarchy, a generic look, a broken or dead control) and make sure no fact from the brief was lost. The brief: ${b.brief}\n\n${common} Edit after.html in place. Then update changes.json so that it is true for the final file: an array of at most 8 objects {"rule": <rule number such as 17, or step such as "U4" or "D5">, "change": "<one plain English sentence, under 16 words>"}, comparing page.html with after.html, most visible change first.`,
 };
 
 const run = b => new Promise(res => {

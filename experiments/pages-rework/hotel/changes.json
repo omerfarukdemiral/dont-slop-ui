@@ -1,10 +1,10 @@
 [
-  {"rule": "D4", "change": "The stay summary is now a full-height teal panel instead of a white card."},
-  {"rule": "D5", "change": "A calendar strip shows each night as a tile, plus the cancellation deadline."},
-  {"rule": "D3", "change": "The €396.00 total is now by far the largest text on the page."},
-  {"rule": 1, "change": "Bordered white cards around the form sections are gone; headings and space group fields."},
-  {"rule": "U3", "change": "Arrival times are visible one-tap choices, and the guest name fills the card name."},
-  {"rule": "U7", "change": "Total and free cancellation date now sit right next to the pay button."},
-  {"rule": 28, "change": "Every field reserves a line for its error, so messages never move the form."},
-  {"rule": "U6", "change": "Declined and offline payments now explain what happened and keep the entered details."}
+  {"rule": "D4", "change": "The hotel's river blue now fills the whole top of the page."},
+  {"rule": "D5", "change": "A river line shows cancellation deadline, check-in, nights and check-out, replacing the table."},
+  {"rule": "D3", "change": "The room name and the €396.00 total are now the largest text."},
+  {"rule": "D6", "change": "Card details, price and pay button share one panel beside the guest details."},
+  {"rule": "U3", "change": "Arrival times are visible one-tap buttons instead of a dropdown."},
+  {"rule": "U8", "change": "On phones, the total and pay button stay pinned within thumb reach."},
+  {"rule": 7, "change": "Removed the arrival hint, the repeated charge note and the second hotel name."},
+  {"rule": 23, "change": "Errors explain the fix, and the pay button shows how many remain."}
 ]

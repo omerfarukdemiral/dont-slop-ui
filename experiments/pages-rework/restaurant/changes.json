@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "The small table grid became a full-height floor plan with 48 chairs."},
-  {"rule": "D3", "change": "The next party to seat now appears in very large type with its Seat button."},
-  {"rule": "D4", "change": "The old rust button colour now covers the whole floor side of the screen."},
-  {"rule": 7, "change": "Six stat boxes are gone; the useful counts sit in the headings."},
+  {"rule": "D3", "change": "The late party, Kowalski, now leads the screen in very large type with its Seat button."},
+  {"rule": "D4", "change": "The old russet button colour now fills the whole top band."},
+  {"rule": "D5", "change": "The floor plan draws all 48 chairs, tinted when booked and green when seated."},
+  {"rule": 7, "change": "Six stat boxes are gone; the useful counts moved into the headings."},
   {"rule": 1, "change": "Bordered booking cards became plain rows separated by thin lines."},
-  {"rule": 6, "change": "Only lateness and the nut allergy keep a coloured badge."},
-  {"rule": "U1", "change": "Walk-ins and table choices now happen on the floor plan, not in a pop-up."},
-  {"rule": "U4", "change": "Results and Undo appear where you acted, replacing the disappearing toast."}
+  {"rule": 6, "change": "Coloured note pills became plain text; only the nut allergy keeps a badge."},
+  {"rule": 21, "change": "The Left button on seated parties is now called Free table."},
+  {"rule": "U3", "change": "Walk-in party size takes one tap, and the waitlist is always offered."}
 ]

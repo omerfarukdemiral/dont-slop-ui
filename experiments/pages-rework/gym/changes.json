@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "A barbell now shows each class as a plate at its start time."},
-  {"rule": "D3", "change": "The selected day is now the largest text on the page."},
-  {"rule": "D4", "change": "The black header now also holds the date, day picker and barbell."},
-  {"rule": "U2", "change": "Running and upcoming classes come first; finished classes moved to a group below."},
-  {"rule": 17, "change": "The solid orange booking buttons became a soft orange tint."},
-  {"rule": 20, "change": "Removed the green and blue stripes from the left of class rows."},
-  {"rule": "U4", "change": "Booking results now show in the class row instead of a pop-up message."},
-  {"rule": 6, "change": "Finished classes lost their badge; only running, full and booked classes keep one."}
+  {"rule": "D4", "change": "The gym's orange now fills the whole day panel instead of one word."},
+  {"rule": "D3", "change": "The selected weekday is now the largest thing on the screen."},
+  {"rule": "D5", "change": "Free places appear as plates on a peg, and booking takes one off."},
+  {"rule": 20, "change": "Coloured left stripes are gone; your booked class is a solid dark row."},
+  {"rule": 17, "change": "Repeated Book class buttons use a soft orange tint instead of solid burnt orange."},
+  {"rule": "U2", "change": "Finished classes moved below the running and upcoming ones."},
+  {"rule": 36, "change": "The pop-up message is gone; each row shows its own booking result."},
+  {"rule": "U9", "change": "The chosen day is kept in the address, so refresh and back work."}
 ]

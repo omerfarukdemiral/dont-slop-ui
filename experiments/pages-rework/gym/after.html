@@ -1,18 +1,12 @@
 <!doctype html>
 <!--
-  Purpose: a member picks a day and books a class.
-  Main task: a member, phone in hand, sees which classes still have places and books one.
-  Steps: 1. (optional) pick a day  2. press "Book class" in the row. The row confirms in place.
+  Task: a member finds a class that suits their day and books it.
+  Steps: pick the day (today is preselected), press "Book class" in the row. Done.
 
-  Direction
-  World: a loaded barbell, numbers printed on weight plates, black rubber gym floor.
-  Type: condensed heavy sans for day, times and plates ("Avenir Next Condensed", "Roboto Condensed",
-        "Arial Narrow"), system sans for text.
-  Colour: chalk grey #eceae6, rubber black #1b1d22, Northside orange #ff8a4c, steel #6b6f79.
-  Signature: the day as a barbell. Each class is a plate at its start time, sized by its length,
-        printed with the places left.
-  Order: running and bookable classes first, finished classes in a quiet group below them.
-  Kept from the old screen: black header, orange accent, warm neutrals, heavy wordmark.
+  World: plate storage pegs, black rubber flooring, painted gym walls.
+  Type: Avenir Next Condensed / Bahnschrift / Roboto Condensed for day and times, Avenir Next / Segoe UI for text.
+  Colour: orange #ff8a4c (wall), ink #1b1d22 (rubber), white ground, blue #1c4fa3 only for "running now".
+  Signature: free places are plates on a peg. Booking takes one off, a full class has a bare peg.
 -->
 <html lang="en">
 <head>
@@ -22,231 +16,205 @@
 <style>
 :root {
   --ink: #1b1d22;
-  --ink-2: #30333b;
-  --ground: #eceae6;
+  --muted: #5a5d65;
+  --line: #dfe0e3;
   --brand: #ff8a4c;
-  --brand-soft: #ffe2d2;
-  --brand-text: #8a2c05;
-  --steel: #6b6f79;
-  --chalk: #e9e6df;
-  --muted: #595d67;
-  --muted-dark: #bfc2ca;
-  --running: #8fb5ff;
-  --display: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", system-ui, sans-serif;
-  --small: 14px;
-  --body: 16px;
-  --heading: 20px;
-  --large: 64px;
-  --pad: 32px;
-  --row-pad: 24px;
+  --brand-hover: #f97b39;
+  --tint: #ffc7a3;
+  --tint-hover: #ffb185;
+  --live: #1c4fa3;
+  --live-tint: #e5eefc;
+  --display: "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --text: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body {
-  font: var(--body)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: var(--ground); color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-h1, h2, h3, p, ul { margin: 0; padding: 0; }
-button { font: inherit; color: inherit; border: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid #1c4fa3; outline-offset: 2px; }
-.band :focus-visible { outline-color: #fff; }
-.wrap { max-width: 1296px; margin: 0 auto; padding: 0 var(--pad); }
+html, body, h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+body { font: 16px/1.4 var(--text); color: var(--ink); background: #fff; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Black band: who, which day, the barbell */
-.band { background: var(--ink); color: #fff; padding-bottom: 24px; }
-.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 0; }
-.brand { font: 700 var(--heading)/1.2 var(--display); }
-.brand span { color: var(--brand); }
-h1 { font-size: var(--body); font-weight: 600; }
+/* Day panel */
+.panel { background: var(--brand); }
+.panel-inner { padding: 16px 16px 20px; }
+.brand { font-weight: 700; }
+h1 { margin-top: 16px; font-family: var(--display); font-weight: 700; }
+.weekday { display: block; font-size: clamp(48px, 15vw, 60px); line-height: 1; letter-spacing: -.02em; }
+.date { display: block; margin-top: 4px; font-size: 26px; line-height: 1.2; }
 
-.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
-.date { font: 800 var(--large)/1 var(--display); letter-spacing: -.02em; }
-.date span { display: block; white-space: nowrap; }
-
-.week { flex: 0 1 520px; min-width: 0; }
-.week-nav { display: flex; align-items: center; margin: 0 -12px 8px 0; } /* chevron lines up with the last day */
-.week-label { flex: 1; font-size: var(--small); color: var(--muted-dark); }
-.nav {
-  width: 44px; height: 44px; border-radius: 8px; background: transparent;
-  display: grid; place-items: center; transition: background .15s;
+.week-nav { display: flex; align-items: center; gap: 4px; margin: 12px -12px 8px 0; }
+.week-label { flex: 1; min-width: 0; text-wrap: balance; }
+.icon-btn {
+  flex: 0 0 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent;
+  display: flex; align-items: center; justify-content: center; transition: background-color .15s;
 }
-.nav:hover:not(:disabled) { background: var(--ink-2); }
-.nav:disabled { color: var(--steel); cursor: not-allowed; }
-.nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:hover:not(:disabled) { background: var(--brand-hover); }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .day {
-  height: 64px; padding: 6px 0 0; border-radius: 8px; background: var(--ink-2);
-  display: flex; flex-direction: column; align-items: center; transition: background .15s;
+  min-width: 0; padding: 8px 0 6px; border: 0; border-radius: 4px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; transition: background-color .15s;
 }
-.day:hover { background: #42464f; }
-.day-wd { font-size: var(--small); line-height: 18px; color: var(--muted-dark); }
-.day-num { font: 700 var(--heading)/24px var(--display); }
-.day-mark { width: 16px; height: 4px; margin-top: 3px; border-radius: 2px; }
-.day.has-booking .day-mark { background: var(--brand); }
-.day[aria-pressed="true"] { background: var(--brand); color: var(--ink); }
-.day[aria-pressed="true"] .day-wd { color: var(--ink); }
-.day.has-booking[aria-pressed="true"] .day-mark { background: var(--ink); }
-
-/* The barbell: 06:00 to 21:00 to scale on wide screens */
-.barbell { position: relative; height: 128px; margin-top: 28px; }
-.barbell::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 48px; height: 8px;
-  border-radius: 4px; background: var(--steel);
-}
-.barbell::after { /* end collars */
-  content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 32px; pointer-events: none;
-  border: solid var(--steel); border-width: 0 12px; border-radius: 4px;
-}
-.slot {
-  position: absolute; top: 0; left: calc(var(--s) * 1%); width: calc(var(--w) * 1%);
-  height: 128px; padding: 0; background: none; border-radius: 8px;
-  display: grid; grid-template-rows: 104px 24px; justify-items: start;
-}
-.plate {
-  position: relative; overflow: hidden; align-self: center;
-  width: calc(100% - 4px); height: 72px; border-radius: 8px;
-  display: grid; place-content: center; justify-items: center; gap: 4px;
-  background: var(--chalk); color: var(--ink);
-  font: 700 var(--heading)/1 var(--display); transition: background .15s;
-}
-.plate.is-long { height: 104px; }
-.plate b { position: relative; font-weight: inherit; }
-.plate small { font-size: var(--small); font-weight: 600; }
-.slot:hover .plate { background: #fff; }
-.plate.word { font-size: var(--small); }
-.slot .plate.booked { background: var(--brand); }
-.slot .plate.full { background: var(--ink); color: #fff; border: 2px solid var(--muted-dark); }
-.slot .plate.past { background: #3a3d45; color: var(--muted-dark); }
-.slot .plate.running { background: #c9dbff; }
-.elapsed { position: absolute; inset: 0 auto 0 0; background: var(--running); }
-.slot-time { font: 600 var(--small)/24px var(--display); color: #fff; }
-.caption { display: flex; justify-content: space-between; gap: 4px 24px; margin-top: 12px; font-size: var(--small); color: var(--muted-dark); }
-.caption strong { color: #fff; font-weight: 600; }
+.day:hover { background: var(--brand-hover); }
+.day[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.day-name { font-size: 14px; }
+.day-num { font: 700 26px/1.2 var(--display); }
+.day-mark { height: 16px; display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.day-long, .day-mark span { display: none; }
 
 /* Class list */
-main.wrap { padding-top: 24px; padding-bottom: 40px; }
-.classes { list-style: none; background: #fff; border-radius: 8px; overflow: hidden; }
-.done { margin-top: 32px; }
-.done h3 { padding: 0 var(--row-pad) 8px; font: 700 var(--heading)/1.2 var(--display); }
-.done .classes { background: none; }
-.done .class { min-height: 64px; }
-.done .class + .class { border-color: #d3d0c8; }
+main { min-width: 0; padding: 24px 16px 48px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; margin-bottom: 16px; }
+h2 { font: 700 26px/1.2 var(--display); }
+h3 { font-size: 16px; font-weight: 700; margin: 32px 0 4px; }
+.head p { color: var(--muted); }
+
 .class {
-  display: grid; grid-template-columns: 112px minmax(0, 1.3fr) 88px minmax(0, 1fr) 168px;
-  gap: 24px; align-items: center; min-height: 72px; padding: 10px var(--row-pad);
-  scroll-margin: 16px; transition: background .15s;
+  position: relative; display: grid; align-items: center;
+  grid-template-columns: 64px minmax(0, 1fr) 160px;
+  grid-template-areas: "time main main" ". places action";
+  gap: 8px;
+  margin: 0 -16px; padding: 14px 16px;
 }
-.class + .class { border-top: 1px solid #e4e1db; }
-.class.is-target { background: #fff3ec; }
-.class:focus-visible { outline-offset: -3px; }
-.start { font: 700 var(--heading)/24px var(--display); }
-.end, .coach, .status { font-size: var(--small); line-height: 20px; color: var(--muted); }
-.name { font-weight: 650; line-height: 24px; overflow-wrap: anywhere; }
-.foot { display: contents; }
-.status b { display: block; font-size: var(--body); line-height: 24px; font-weight: 400; color: var(--ink); }
-.past .start, .past .name, .past .len { color: var(--muted); }
-.past .name { font-weight: 400; }
-.badge {
-  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
-  border-radius: 8px; font-size: var(--small); font-weight: 650;
+.class + .class { border-top: 1px solid var(--line); }
+.time { grid-area: time; align-self: start; font-variant-numeric: tabular-nums; }
+.start { font: 700 26px/1 var(--display); }
+.small { font-size: 14px; color: var(--muted); }
+.main { grid-area: main; min-width: 0; overflow-wrap: break-word; }
+.name { font-weight: 700; }
+.places { grid-area: places; min-width: 0; }
+.places-text { font-variant-numeric: tabular-nums; }
+.action { grid-area: action; }
+.closed { text-align: right; }
+
+.is-running { background: var(--live-tint); }
+.running-badge {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px;
+  color: var(--live); font-size: 14px; font-weight: 600;
 }
-.badge-booked { background: var(--brand); color: var(--ink); }
-.badge-full { background: var(--ink); color: #fff; }
-.badge-running { background: #dfe9ff; color: #1c4fa3; }
-.live { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.line { display: block; }
-
-.btn {
-  width: 168px; min-height: 44px; padding: 0 8px; border-radius: 8px;
-  font-size: var(--body); font-weight: 650; white-space: nowrap; transition: background .15s;
-}
-.btn-book { background: var(--brand-soft); color: var(--brand-text); }
-.btn-book:hover { background: #ffd0b6; }
-.btn-book:active { background: var(--brand); color: var(--ink); }
-.btn-quiet { background: var(--ground); color: var(--ink); }
-.btn-quiet:hover { background: #dedbd5; }
-.btn-quiet:active { background: #cfccc5; }
-
-.clock { margin-top: 24px; padding: 0 var(--row-pad); font-size: var(--small); color: var(--muted); }
-
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
-  .live { animation: pulse 1.6s ease-in-out infinite; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  .live-dot { animation: pulse 1.6s ease-in-out infinite; }
 }
 @keyframes pulse { 50% { opacity: .3; } }
 
-/* Below 960 px plates share the width equally, so each one stays big enough to tap */
-@media (max-width: 959px) {
-  :root { --large: 40px; --pad: 16px; --row-pad: 16px; }
-  .barbell::after { display: none; }
-  .top { padding: 16px 0; }
-  .head { flex-direction: column; align-items: stretch; gap: 8px; }
-  .week { flex: none; }
-  .barbell { display: flex; margin-top: 20px; }
-  .slot { position: relative; left: auto; width: auto; flex: 1 1 0; min-width: 0; justify-items: center; }
-  .class { grid-template-columns: 88px minmax(0, 1fr) 64px 150px 168px; gap: 16px; }
+/* Peg: one plate per free place */
+.peg { position: relative; width: 104px; height: 20px; padding-left: 9px; display: flex; gap: 3px; }
+.peg::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 2px); height: 4px; border-radius: 2px; background: var(--ink); }
+.peg::after { content: ""; position: absolute; left: 0; top: 15%; bottom: 15%; width: 5px; border-radius: 2px; background: var(--ink); }
+.peg i { position: relative; width: 7px; border-radius: 2px; background: var(--brand); }
+.is-running .peg { opacity: .45; }
+
+.btn {
+  width: 100%; min-height: 44px; padding: 8px; border: 1px solid transparent; border-radius: 4px;
+  font-weight: 600; transition: background-color .15s, border-color .15s;
 }
-@media (max-width: 859px) {
-  .band { padding-bottom: 16px; }
-  .caption { flex-direction: column; }
-  main.wrap { padding-top: 16px; padding-bottom: 32px; }
+.btn-book { background: var(--tint); }
+.btn-book:hover { background: var(--tint-hover); }
+.btn-book:active { background: var(--brand); }
+.btn-other { background: transparent; border-color: #85888f; }
+.btn-other:hover { background: #f0f0f2; border-color: var(--ink); }
+
+/* The member's own class */
+.class.is-booked { background: var(--ink); color: #fff; border-color: var(--ink); }
+.is-booked + .class { border-color: transparent; }
+.is-booked .small { color: #cfd1d6; }
+.is-booked .mine { display: flex; align-items: center; gap: 6px; color: var(--brand); font-weight: 600; white-space: nowrap; }
+.is-booked .peg::before, .is-booked .peg::after { background: #fff; }
+.is-booked .btn-other { border-color: #9a9da5; }
+.is-booked .btn-other:hover { background: #34373e; border-color: #fff; }
+.is-booked :focus-visible { outline-color: var(--brand); }
+
+.is-past { color: var(--muted); }
+.is-past .places { grid-column: 2 / -1; }
+.is-past .start { font-weight: 600; }
+.empty { padding: 24px 0; }
+
+/* Small screens: the note sits beside the name, so the peg stays and the row keeps its height */
+@media (max-width: 899px) {
+  .note { position: absolute; top: 15px; right: 16px; }
+  .has-note .name { padding-right: 84px; }
+  .by-you { display: none; }
+}
+@media (max-width: 374px) {
+  .class { grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "time main" ". places" ". action"; }
+}
+@media (max-width: 340px) {
+  .has-note .name { padding-right: 120px; }
+}
+
+@media (min-width: 900px) {
+  .panel-inner { padding: 24px 40px; }
+  main { padding: 32px 40px 48px; }
   .class {
-    grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 12px;
-    align-items: start; min-height: 0; padding: 12px 16px;
+    grid-template-columns: 88px minmax(0, 1fr) 260px 168px;
+    grid-template-areas: "time main places action";
+    gap: 20px; margin: 0 -20px; padding: 12px 20px; min-height: 88px;
   }
-  .len { font-size: var(--small); line-height: 24px; text-align: right; }
-  .foot { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; }
-  .status { min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-  .btn { width: 164px; flex: none; }
-  /* Finished classes have no button, so their places sit under the coach */
-  .past { row-gap: 0; }
-  .past .time { grid-row: 1 / 3; }
-  .past .foot { grid-column: 2 / -1; }
-  .past .status { min-height: 0; }
+  .time { align-self: center; }
+  .places { display: grid; grid-template-columns: 136px 104px; gap: 20px; align-items: center; }
+  .peg { height: 32px; }
+  .class.is-past { min-height: 64px; padding-block: 8px; }
+  .is-past .places { grid-column: auto; }
 }
+
+@media (min-width: 1280px) {
+  body { display: grid; grid-template-columns: 400px minmax(0, 1fr); min-height: 100vh; }
+  main { max-width: 1280px; }
+  .panel-inner { padding: 32px; }
+  h1 { margin-top: 48px; }
+  .weekday { font-size: 76px; }
+  .week-nav { margin: 40px -12px 8px 0; }
+  .days { display: block; margin: 0 -12px; }
+  .day { width: 100%; min-height: 48px; padding: 4px 12px; flex-direction: row; gap: 12px; text-align: left; }
+  .day-num { width: 32px; order: -1; font-variant-numeric: tabular-nums; }
+  .day-name { font-size: 16px; }
+  .day-short { display: none; }
+  .day-long, .day-mark span { display: inline; }
+  .day-mark { margin-left: auto; }
+}
+@media (min-width: 1280px) and (min-height: 720px) {
+  .panel-inner { position: sticky; top: 0; }
+  .day { min-height: clamp(48px, calc((100vh - 340px) / 7), 80px); } /* the week fills the panel */
+}
+@media (min-width: 1400px) {
+  .class { grid-template-columns: 88px minmax(0, 1fr) 292px 168px; min-height: 92px; }
+  .places { grid-template-columns: 136px 136px; }
+  .peg { width: 136px; height: 36px; }
+  .peg i { width: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
-<header class="band">
-  <div class="wrap">
-    <div class="top">
-      <div class="brand">Northside <span>Strength</span></div>
-      <h1>Book a class</h1>
-    </div>
-    <div class="head">
-      <h2 class="date" id="day-title"></h2>
-      <section class="week" aria-label="Choose a day">
-        <div class="week-nav">
-          <div class="week-label" id="week-label" aria-live="polite"></div>
-          <button type="button" class="nav" id="prev-week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button type="button" class="nav" id="next-week" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="days" id="days"></div>
-      </section>
-    </div>
-    <div class="barbell" id="barbell" role="group" aria-label="Classes by start time"></div>
-    <div class="caption">
-      <p id="day-count"></p>
-      <p><strong id="day-mine"></strong></p>
-    </div>
+<header class="panel">
+  <div class="panel-inner">
+    <p class="brand">Northside Strength</p>
+    <h1><span class="weekday" id="weekday"></span> <span class="date" id="date"></span></h1>
+    <section aria-label="Choose a day">
+      <div class="week-nav">
+        <p class="week-label" id="week-label"></p>
+        <button type="button" class="icon-btn" id="prev-week"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="icon-btn" id="next-week" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="days" id="days"></div>
+    </section>
   </div>
 </header>
 
-<main class="wrap">
-  <ul class="classes" id="classes" aria-labelledby="day-title"></ul>
-  <section class="done" id="done" aria-labelledby="done-title">
-    <h3 id="done-title">Finished</h3>
-    <ul class="classes" id="done-classes" aria-labelledby="done-title"></ul>
-  </section>
-  <p class="clock">Demo clock: <span id="clock-text"></span></p>
+<main>
+  <div class="head">
+    <h2>Book a class</h2>
+    <p id="day-meta"></p>
+  </div>
+  <div id="classes"></div>
 </main>
 
-<div class="sr" id="live" role="status" aria-live="polite"></div>
+<div class="sr" id="status" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -255,7 +223,6 @@ main.wrap { padding-top: 24px; padding-bottom: 40px; }
   // Pinned demo clock so the "running now" state is visible on the sample date.
   var NOW = { date: '2027-01-05', time: '09:40' };
   var BASE = '2027-01-05'; // first day of the picker (a Tuesday)
-  var AXIS_START = 6 * 60, AXIS_END = 21 * 60; // barbell range on wide screens
 
   var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -286,35 +253,41 @@ main.wrap { padding-top: 24px; padding-bottom: 40px; }
     { start: '19:30', len: 45, name: 'Power Lifting Basics', coach: 2 }
   ];
 
+  var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>';
+
   function $(id) { return document.getElementById(id); }
 
-  // ---------- dates and text (UTC, so no timezone drift) ----------
+  // ---------- date helpers (UTC, so no timezone drift) ----------
   function parseKey(key) {
     var p = key.split('-').map(Number);
     return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
   }
+  function toKey(d) { return d.toISOString().slice(0, 10); }
   function addDays(key, n) {
     var d = parseKey(key);
     d.setUTCDate(d.getUTCDate() + n);
-    return d.toISOString().slice(0, 10);
+    return toKey(d);
   }
   function weekday(key) { return WEEKDAYS[parseKey(key).getUTCDay()]; }
   function dayMonth(key) {
     var d = parseKey(key);
     return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
   }
-  function fullDate(key) { return dayMonth(key) + ' ' + parseKey(key).getUTCFullYear(); }
-  function longDate(key) { return weekday(key) + ' ' + fullDate(key); }
-  function mins(hhmm) {
-    var p = hhmm.split(':').map(Number);
-    return p[0] * 60 + p[1];
+  function year(key) { return parseKey(key).getUTCFullYear(); }
+  function longDate(key) { return weekday(key) + ' ' + dayMonth(key) + ' ' + year(key); }
+  function weekRange(start, end) {
+    var from = dayMonth(start);
+    if (year(start) !== year(end)) from += ' ' + year(start);
+    else if (start.slice(0, 7) === end.slice(0, 7)) from = parseKey(start).getUTCDate();
+    return from + ' to ' + dayMonth(end) + ' ' + year(end);
   }
   function pad(n) { return String(n).padStart(2, '0'); }
   function addMins(hhmm, m) {
-    var t = mins(hhmm) + m;
+    var p = hhmm.split(':').map(Number);
+    var t = p[0] * 60 + p[1] + m;
     return pad(Math.floor(t / 60)) + ':' + pad(t % 60);
   }
-  function placesText(n) { return n === 0 ? 'No places left' : n === 1 ? '1 place left' : n + ' places left'; }
+  function placesText(n) { return n === 1 ? '1 place left' : n + ' places left'; }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -322,215 +295,228 @@ main.wrap { padding-top: 24px; padding-bottom: 40px; }
   }
 
   // ---------- data ----------
-  var days = {}; // key -> array of class objects (changed by booking actions)
+  var days = {}; // key -> array of class objects (mutated by booking actions)
 
   function makeClass(c) {
     return {
-      start: c.start, end: addMins(c.start, c.len), len: c.len, name: c.name, coach: c.coach,
+      start: c.start,
+      end: addMins(c.start, c.len),
+      len: c.len,
+      name: c.name,
+      coach: c.coach,
       left: c.left,
-      waitlist: c.waitlist || 0, // people already waiting (not counting you)
+      waitlist: c.waitlist || 0,   // people already waiting (not counting you)
       onWaitlist: false,
       booked: !!c.booked,
-      note: ''                   // result of the last action, shown in the row
+      cancelled: false             // just cancelled: says so in the row
     };
   }
-  function getDay(key) {
-    if (!days[key]) {
-      var dom = parseKey(key).getUTCDate();
-      days[key] = key === BASE ? TUESDAY.map(makeClass) : TEMPLATE.map(function (t, i) {
-        return makeClass({
-          start: t.start, len: t.len, name: t.name, coach: COACHES[t.coach],
-          left: t.full ? 0 : 1 + ((dom * 7 + i * 4) % 9),
-          waitlist: t.full ? 2 : 0
-        });
+
+  function buildDay(key) {
+    if (key === BASE) return TUESDAY.map(makeClass);
+    var dom = parseKey(key).getUTCDate();
+    return TEMPLATE.map(function (t, i) {
+      return makeClass({
+        start: t.start, len: t.len, name: t.name, coach: COACHES[t.coach],
+        left: t.full ? 0 : 1 + ((dom * 7 + i * 4) % 9), waitlist: t.full ? 2 : 0
       });
-    }
-    return days[key];
-  }
-  function clearNotes() {
-    Object.keys(days).forEach(function (k) {
-      days[k].forEach(function (c) { c.note = ''; });
     });
   }
+
+  function getDay(key) {
+    if (!days[key]) days[key] = buildDay(key);
+    return days[key];
+  }
+
   function statusOf(c, key) {
     if (key < NOW.date || (key === NOW.date && c.end <= NOW.time)) return 'past';
     if (key === NOW.date && c.start <= NOW.time) return 'running';
-    if (c.booked) return 'booked';
-    return c.left > 0 ? 'open' : 'full';
+    return 'upcoming';
   }
 
-  // ---------- state ----------
-  var state = { offset: 0, selected: BASE, target: -1 };
+  // ---------- state: the selected day lives in the address ----------
+  var selected = BASE;
+
+  function readAddress() {
+    var m = /^#day=(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+    var key = m && m[1];
+    var ok = key && key >= BASE && !isNaN(parseKey(key)) && toKey(parseKey(key)) === key;
+    selected = ok ? key : BASE;
+  }
+  function selectDay(key) {
+    getDay(selected).forEach(function (c) { c.cancelled = false; });
+    if (key !== selected) {
+      selected = key;
+      try { history.pushState(null, '', '#day=' + key); } catch (err) { /* preview without history */ }
+    }
+    render();
+  }
+  function weekStart() {
+    var diff = Math.round((parseKey(selected) - parseKey(BASE)) / 864e5);
+    return addDays(BASE, Math.floor(diff / 7) * 7);
+  }
 
   // ---------- rendering ----------
-  function plateHtml(c, idx, key) {
-    var st = statusOf(c, key);
-    var word = { past: 'Done', running: 'Now', full: 'Full', booked: 'Yours' }[st];
-    var says = { past: 'finished', running: 'running now', full: 'full',
-                 booked: 'booked by you, ' + placesText(c.left) }[st] || placesText(c.left);
-    var span = AXIS_END - AXIS_START;
-    var elapsed = st === 'running'
-      ? '<span class="elapsed" style="width:' + Math.round((mins(NOW.time) - mins(c.start)) / c.len * 100) + '%"></span>' : '';
-    var label = esc(c.start + ' ' + c.name + ', ' + says);
-    return '<button type="button" class="slot" data-plate="' + idx + '" title="' + label + '" aria-label="' + label +
-      '. Go to class" style="--s:' + ((mins(c.start) - AXIS_START) / span * 100).toFixed(3) +
-      ';--w:' + (c.len / span * 100).toFixed(3) + '">' +
-      '<span class="plate ' + st + (c.len >= 60 ? ' is-long' : '') + (word ? ' word' : '') + '">' +
-      elapsed + (word ? '<b>' + word + '</b>' : '<b>' + c.left + '</b><small>left</small>') + '</span>' +
-      '<span class="slot-time">' + c.start + '</span></button>';
-  }
-
   function button(action, idx, text, kind, c) {
     return '<button type="button" class="btn ' + kind + '" data-action="' + action + '" data-idx="' + idx +
       '" aria-label="' + esc(text + ': ' + c.name + ', ' + c.start + ' with ' + c.coach) + '">' + text + '</button>';
   }
 
-  function rowHtml(c, idx, key) {
-    var st = statusOf(c, key);
-    var first, second = '', action = '';
-
-    if (st === 'past') {
-      first = c.left + (c.left === 1 ? ' place was left' : ' places were left');
-    } else if (st === 'running') {
-      first = '<span class="badge badge-running"><span class="live" aria-hidden="true"></span>Running now</span>';
-      second = placesText(c.left) + ', booking closed';
-    } else if (st === 'booked') {
-      first = '<span class="badge badge-booked">Booked by you</span>';
-      second = placesText(c.left);
-      action = button('cancel', idx, 'Cancel booking', 'btn-quiet', c);
-    } else if (st === 'open') {
-      first = '<b>' + placesText(c.left) + '</b>';
-      second = c.note;
-      action = button('book', idx, c.note ? 'Book again' : 'Book class', 'btn-book', c);
-    } else {
-      first = '<span class="badge badge-full">Full</span>';
-      second = c.onWaitlist ? 'You are number ' + (c.waitlist + 1)
-        : (c.note ? c.note + ', ' : '') + c.waitlist + ' waiting';
-      action = c.onWaitlist
-        ? button('unwait', idx, 'Leave waiting list', 'btn-quiet', c)
-        : button('wait', idx, 'Join waiting list', 'btn-quiet', c);
-    }
-
-    return '<li class="class ' + st + (idx === state.target ? ' is-target' : '') + '" id="class-' + idx + '" tabindex="-1">' +
-      '<div class="time"><div class="start">' + c.start + '</div><div class="end">to ' + c.end + '</div></div>' +
-      '<div class="main"><div class="name">' + esc(c.name) + '</div><div class="coach">Coach ' + esc(c.coach) + '</div></div>' +
-      '<div class="len">' + c.len + ' min</div>' +
-      '<div class="foot"><div class="status">' + first + (second ? '<span class="line">' + second + '</span>' : '') + '</div>' +
-      action + '</div></li>';
+  function peg(n) {
+    return '<div class="peg" aria-hidden="true">' + new Array(Math.min(n, 9) + 1).join('<i></i>') + '</div>';
   }
 
-  function render() {
-    var start = addDays(BASE, state.offset * 7);
-    var key = state.selected;
-    var classes = getDay(key);
-    var mine = classes.filter(function (c) { return c.booked; }).map(function (c) { return c.start + ' ' + c.name; });
-    var prev = $('prev-week');
+  function rowHtml(c, idx, st) {
+    var cls = 'class';
+    var badge = '';
+    var places = placesText(c.left);
+    var note = '';
+    var action = '';
 
-    $('week-label').textContent = (state.offset === 0 ? 'This week, ' : '') +
-      dayMonth(start) + ' to ' + fullDate(addDays(start, 6));
-    prev.disabled = state.offset === 0;
-    prev.setAttribute('aria-label', state.offset === 0 ? 'Previous week, unavailable: this is the current week' : 'Previous week');
-    prev.title = state.offset === 0 ? 'This is the current week' : '';
+    if (st === 'past') {
+      cls += ' is-past';
+    } else if (st === 'running') {
+      cls += ' is-running';
+      badge = '<div class="running-badge"><span class="live-dot" aria-hidden="true"></span>Running now, ends ' + c.end + '</div>';
+      action = '<p class="small closed">Booking closed</p>';
+    } else if (c.booked) {
+      cls += ' is-booked';
+      note = '<span class="mine">' + CHECK + '<span>Booked<span class="by-you"> by you</span></span></span>';
+      action = button('cancel', idx, 'Cancel booking', 'btn-other', c);
+    } else if (c.left > 0) {
+      note = c.cancelled ? 'Cancelled' : '';
+      action = button('book', idx, 'Book class', 'btn-book', c);
+    } else {
+      places = 'Full';
+      note = c.onWaitlist ? 'You are number ' + (c.waitlist + 1) : c.waitlist + ' waiting';
+      action = c.onWaitlist
+        ? button('unwait', idx, 'Leave waiting list', 'btn-other', c)
+        : button('wait', idx, 'Join waiting list', 'btn-other', c);
+    }
+
+    return '<li class="' + cls + (note ? ' has-note' : '') + '">' +
+      '<div class="time"><div class="start">' + c.start + '</div><div class="small">to ' + c.end + '</div></div>' +
+      '<div class="main"><div class="name">' + esc(c.name) + '</div>' +
+        '<div class="small">' + c.len + ' min with coach ' + esc(c.coach) + '</div>' + badge + '</div>' +
+      '<div class="places"><div><div class="places-text">' + places + '</div>' +
+        (note ? '<div class="small note">' + note + '</div>' : '') + '</div>' +
+        (st === 'past' ? '' : peg(c.left)) + '</div>' +
+      (action ? '<div class="action">' + action + '</div>' : '') +
+    '</li>';
+  }
+
+  function renderWeek() {
+    var start = weekStart();
+    var prev = $('prev-week');
+    $('week-label').textContent = weekRange(start, addDays(start, 6));
+    prev.disabled = start === BASE;
+    prev.setAttribute('aria-label', prev.disabled ? 'Previous week, no earlier classes to book' : 'Previous week');
 
     var html = '';
     for (var i = 0; i < 7; i++) {
-      var k = addDays(start, i);
-      var booked = getDay(k).some(function (c) { return c.booked; });
-      html += '<button type="button" class="day' + (booked ? ' has-booking' : '') + '" data-day="' + k +
-        '" aria-pressed="' + (k === key) + '" aria-label="' + longDate(k) + (booked ? ', you have a booking' : '') + '">' +
-        '<span class="day-wd">' + weekday(k).slice(0, 3) + '</span>' +
-        '<span class="day-num">' + parseKey(k).getUTCDate() + '</span>' +
-        '<span class="day-mark"></span></button>';
+      var key = addDays(start, i);
+      var mine = getDay(key).filter(function (c) { return c.booked; });
+      var mark = mine.length > 1 ? mine.length + ' booked' : mine.length ? 'Booked ' + mine[0].start : '';
+      html += '<button type="button" class="day" data-day="' + key + '" aria-pressed="' + (key === selected) +
+        '" aria-label="' + longDate(key) + (mark ? ', ' + mark : '') + '">' +
+        '<span class="day-name"><span class="day-short">' + weekday(key).slice(0, 3) + '</span><span class="day-long">' + weekday(key) + '</span></span>' +
+        '<span class="day-num">' + parseKey(key).getUTCDate() + '</span>' +
+        '<span class="day-mark">' + (mark ? CHECK + '<span>' + mark + '</span>' : '') + '</span></button>';
     }
     $('days').innerHTML = html;
+  }
 
-    $('day-title').innerHTML = '<span>' + weekday(key) + ' </span><span>' + fullDate(key) + '</span>';
-    $('barbell').innerHTML = classes.map(function (c, i) { return plateHtml(c, i, key); }).join('');
-    $('day-count').textContent = classes.length + ' classes';
-    $('day-mine').textContent = mine.length ? 'Booked by you: ' + mine.join(', ') : 'No bookings on this day';
+  // A wider fallback font must not push "Wednesday" out of the panel.
+  function fitWeekday() {
+    var el = $('weekday');
+    el.style.fontSize = '';
+    if (el.scrollWidth > el.clientWidth) {
+      el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth) + 'px';
+    }
+  }
 
-    var current = '', done = '';
+  function renderDay() {
+    var classes = getDay(selected);
+    var mine = classes.filter(function (c) { return c.booked; }).length;
+    var open = '', past = '';
+
     classes.forEach(function (c, i) {
-      if (statusOf(c, key) === 'past') done += rowHtml(c, i, key);
-      else current += rowHtml(c, i, key);
+      var st = statusOf(c, selected);
+      if (st === 'past') past += rowHtml(c, i, st);
+      else open += rowHtml(c, i, st);
     });
-    $('classes').innerHTML = current;
-    $('classes').hidden = !current;
-    $('done-classes').innerHTML = done;
-    $('done').hidden = !done;
+
+    $('weekday').textContent = weekday(selected);
+    fitWeekday();
+    $('date').textContent = dayMonth(selected) + ' ' + year(selected);
+    $('day-meta').textContent = classes.length + (classes.length === 1 ? ' class' : ' classes') +
+      (mine ? ', ' + mine + ' booked by you' : '');
+    $('classes').innerHTML =
+      (open ? '<ul role="list" aria-label="Classes to come">' + open + '</ul>' : '') +
+      (past ? '<h3 id="past-title">Finished</h3><ul role="list" aria-labelledby="past-title">' + past + '</ul>' : '') +
+      (classes.length ? '' : '<p class="empty">No classes on this day. Pick another day.</p>');
   }
 
-  function say(msg) { $('live').textContent = msg; }
-
-  function selectDay(key) {
-    state.selected = key;
-    state.target = -1;
-    clearNotes();
-    render();
-    say(longDate(key) + ', ' + getDay(key).length + ' classes');
+  function render() {
+    renderWeek();
+    renderDay();
   }
+
+  function focusDay() { document.querySelector('[data-day="' + selected + '"]').focus({ preventScroll: true }); }
 
   // ---------- events ----------
-  function moveWeek(step) {
-    if (state.offset + step < 0) return;
-    state.offset += step;
-    selectDay(addDays(BASE, state.offset * 7));
-    // The previous button switches off on the first week: keep the keyboard position nearby.
-    if (step < 0 && state.offset === 0) document.querySelector('.day').focus();
-  }
-  $('prev-week').addEventListener('click', function () { moveWeek(-1); });
-  $('next-week').addEventListener('click', function () { moveWeek(1); });
-
-  $('days').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-day]');
-    if (!b) return;
-    selectDay(b.getAttribute('data-day'));
-    document.querySelector('[data-day="' + state.selected + '"]').focus();
+  $('prev-week').addEventListener('click', function () {
+    selectDay(addDays(weekStart(), -7));
+    if (this.disabled) focusDay();
+  });
+  $('next-week').addEventListener('click', function () {
+    selectDay(addDays(weekStart(), 7));
   });
 
-  $('barbell').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-plate]');
-    if (!b) return;
-    state.target = Number(b.getAttribute('data-plate'));
-    document.querySelectorAll('.class').forEach(function (row) {
-      row.classList.toggle('is-target', row.id === 'class-' + state.target);
-    });
-    var row = $('class-' + state.target);
-    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (row.querySelector('.btn') || row).focus({ preventScroll: true });
-    row.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  $('days').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-day]');
+    if (!btn) return;
+    selectDay(btn.getAttribute('data-day'));
+    focusDay();
   });
 
   $('classes').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-action]');
-    if (!b) return;
-    var idx = Number(b.getAttribute('data-idx'));
-    var action = b.getAttribute('data-action');
-    var c = getDay(state.selected)[idx];
-    var what = c.name + ', ' + longDate(state.selected) + ', ' + c.start;
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
 
-    clearNotes();
-    state.target = -1;
+    var idx = btn.getAttribute('data-idx');
+    var action = btn.getAttribute('data-action');
+    var c = getDay(selected)[Number(idx)];
+    var said = '';
+
+    getDay(selected).forEach(function (other) { other.cancelled = false; });
+
     if (action === 'book' && c.left > 0 && !c.booked) {
-      c.booked = true; c.left--;
-      say('Booked: ' + what);
+      c.booked = true;
+      c.left--;
+      said = 'Booked: ' + c.name + ', ' + longDate(selected) + ', ' + c.start + '.';
     } else if (action === 'cancel' && c.booked) {
-      c.booked = false; c.left++;
-      c.note = 'Booking cancelled';
-      say('Booking cancelled: ' + what);
+      c.booked = false;
+      c.cancelled = true;
+      c.left++;
+      said = 'Booking cancelled: ' + c.name + '.';
     } else if (action === 'wait' && c.left === 0 && !c.onWaitlist) {
       c.onWaitlist = true;
-      say('You are number ' + (c.waitlist + 1) + ' in line for ' + what);
+      said = 'You are number ' + (c.waitlist + 1) + ' on the waiting list for ' + c.name + '.';
     } else if (action === 'unwait' && c.onWaitlist) {
       c.onWaitlist = false;
-      c.note = 'You left';
-      say('You left the waiting list for ' + what);
+      said = 'You left the waiting list for ' + c.name + '.';
     }
+
     render();
-    $('class-' + idx).querySelector('.btn').focus({ preventScroll: true });
+    $('status').textContent = said; // spoken only, the row itself shows the result
+    document.querySelector('[data-action][data-idx="' + idx + '"]').focus({ preventScroll: true });
   });
 
-  $('clock-text').textContent = longDate(NOW.date) + ', ' + NOW.time;
+  window.addEventListener('resize', fitWeekday);
+  window.addEventListener('popstate',function () { readAddress(); render(); });
+
+  readAddress();
   render();
 })();
 </script>

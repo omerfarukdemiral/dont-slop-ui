@@ -17,6 +17,8 @@ const results = json('experiments/results.json');
 const enFindings = json('site/findings.json');
 const sizes = json('site/media/sizes.json');
 const tr = json('site/tr.json');
+// Media stay in the browser cache for a day. The hash makes a changed film or picture a new address.
+const hashes = {}, stamp = html => html.replace(/\/media\/[\w./-]+\.(?:mp4|webp|png|jpg)/g, m => `${m}?v=${hashes[m] ??= createHash('sha1').update(readFileSync(join(root, 'site', m))).digest('hex').slice(0, 8)}`);
 // Reads the steps (I1, U1, D1...) and the 40 rules out of the skill, so the site cannot drift from it.
 const partsOf = file => {
   const md = read(file), steps = [...md.matchAll(/^### ([IUD]?\d+)\. (.+)$/gm)].map(m => ({ n: m[1], name: m[2] }));
@@ -94,8 +96,7 @@ const hero = briefs.find(b => b.id === findings.hero);
 // The page named in site/steps.json has a longer film (scripts/steps.mjs) with a caption bar. The other pages show the short one.
 const steps = json('site/steps.json');
 // The pointer follows the seconds of this exact file, so a cached older film must not be used.
-const stepsVersion = createHash('sha1').update(readFileSync(join(root, 'site/media', steps.hero, 'steps.mp4'))).digest('hex').slice(0, 8);
-const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', `steps.mp4?v=${stepsVersion}`)}<div class="pointer" data-points='${JSON.stringify(steps.points)}' data-walk="${steps.walk}" data-act="${steps.act}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p class="tip"></p></div></div>
+const film = b => b.id !== steps.hero ? `<div class="frame">${video(b, { film: true, eager: true })}</div>\n<ol>${t.film.map(s => `<li>${s}</li>`).join('')}</ol>` : `<div class="frame">${video(b, { film: true, eager: true }).replace('morph.mp4', `steps.mp4`)}<div class="pointer" data-points='${JSON.stringify(steps.points)}' data-walk="${steps.walk}" data-act="${steps.act}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.500v17l4.600-4.300 2.900 6.600 3.100-1.400-2.900-6.400h6.300z"/></svg><p class="tip"></p></div></div>
 <div class="now" data-done="${steps.done}" data-before="${esc(t.stepsFilm.before)}" data-after="${esc(t.stepsFilm.after)}"><button class="toggle" type="button" data-play="${t.stepsFilm.play}" data-pause="${t.stepsFilm.pause}" aria-label="${t.stepsFilm.play}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 4l10 6-10 6z"/><path class="wait" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button>
 <p><b></b><span>${t.stepsFilm.before}</span><small></small></p><ol aria-label="${t.stepsFilm.label}">${t.stepsFilm.list.map(([rule, s], i) => `<li><button type="button" data-t="${steps.starts[i]}" data-rule="${t.step(String(rule))}" data-text="${esc(s)}" data-why="${esc(t.stepsFilm.why[i])}" aria-label="${t.step(String(rule))}. ${esc(t.stepsFilm.why[i])} ${esc(s)}"></button></li>`).join('')}</ol></div>`;
 
@@ -157,8 +158,8 @@ ${rail('', t.brief, `<p style="margin:0">${esc(b.brief)}</p>${t.briefNote && `<p
 
 const out = join(dist, t.base);
 mkdirSync(join(out, 'examples'), { recursive: true });
-writeFileSync(join(out, 'index.html'), page({ title: t.title, description: t.description, path: '', body: home }));
-briefs.forEach((b, i) => writeFileSync(join(out, 'examples', b.id + '.html'), page({ title: t.exampleTitle(b.screen), description: t.exampleDescription(b.screen), path: `/examples/${b.id}`, body: example(b, i) })));
+writeFileSync(join(out, 'index.html'), stamp(page({ title: t.title, description: t.description, path: '', body: home })));
+briefs.forEach((b, i) => writeFileSync(join(out, 'examples', b.id + '.html'), stamp(page({ title: t.exampleTitle(b.screen), description: t.exampleDescription(b.screen), path: `/examples/${b.id}`, body: example(b, i) }))));
 return [homePath, ...briefs.map(b => `${t.base}/examples/${b.id}`)];
 };
 

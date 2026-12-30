@@ -1,10 +1,10 @@
 [
-  {"rule": "D5", "change": "Six treatment cards became a tooth chart showing what each treatment does."},
-  {"rule": 15, "change": "The beige background gave way to large teal, coral and yellow areas."},
-  {"rule": 8, "change": "The headline now names the street and opening days instead of promising calm care."},
-  {"rule": "U7", "change": "A booking summary shows treatment, price, day and time above the request button."},
-  {"rule": "U3", "change": "Treatments, dentists and the next six open days are now visible buttons."},
-  {"rule": 22, "change": "Dentist cards became large name rows that open the booking form when clicked."},
-  {"rule": "D9", "change": "Opening hours are drawn as bars, with today highlighted."},
+  {"rule": "D5", "change": "The price list is now a labelled tooth, each price keyed to what it treats."},
+  {"rule": "D4", "change": "Gum pink and the clinic's teal fill whole sections instead of a sand background."},
+  {"rule": 8, "change": "The headline now says new patients are welcome on Welsh Back."},
+  {"rule": 9, "change": "Three dentist cards with initials became large, fully clickable name rows."},
+  {"rule": "D6", "change": "The booking form now spans the page in two columns, without an empty side."},
+  {"rule": "U3", "change": "Treatment and dentist dropdowns became visible options, with prices beside treatments."},
+  {"rule": "U7", "change": "Treatment, price, date and time now appear beside the request button."},
   {"rule": 4, "change": "The small uppercase labels above the headings are gone."}
 ]
