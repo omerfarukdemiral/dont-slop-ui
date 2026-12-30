@@ -3,8 +3,8 @@
   {"rule": "D5", "change": "Each class is now a barbell: plates are people, bare sleeve is places left."},
   {"rule": "D3", "change": "The weekday is now the one very large element, in heavy condensed type."},
   {"rule": "D8", "change": "Booked classes are solid pine rows, so they stand out from the rest."},
-  {"rule": 26, "change": "The repeated solid green Book buttons are now a soft green tint."},
+  {"rule": 17, "change": "The repeated solid green Book buttons are now a soft green tint."},
   {"rule": "U2", "change": "On wide screens, the week is a list showing how many classes are open daily."},
   {"rule": "U4", "change": "Booking results and Undo now appear in the class row, replacing the pop-up message."},
-  {"rule": 17, "change": "Nine close text sizes became three, plus one large size for the weekday."}
+  {"rule": 2, "change": "Nine close text sizes became three, plus one large size for the weekday."}
 ]

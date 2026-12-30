@@ -6,5 +6,5 @@
   {"rule": "U8", "change": "On phones, Make a payment stays pinned at the bottom within thumb reach."},
   {"rule": "U1", "change": "Paying the invoice skips the review step, with the due date already selected."},
   {"rule": "U5", "change": "Cancelling a scheduled payment now offers an undo button in the same panel."},
-  {"rule": 17, "change": "Text now uses three sizes, plus one very large size for the balance."}
+  {"rule": 2, "change": "Text now uses three sizes, plus one very large size for the balance."}
 ]

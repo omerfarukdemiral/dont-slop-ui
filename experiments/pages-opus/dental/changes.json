@@ -3,8 +3,8 @@
   {"rule": "U1", "change": "The three-step booking panel became one visible flow with check-up already selected."},
   {"rule": "D3", "change": "The chosen day and time now appear in display-size type beside the form."},
   {"rule": "D4", "change": "Emergency help moved to a yellow band, and the address sits on dark navy."},
-  {"rule": 8, "change": "Whole price rows and whole dentist doors now start a booking, replacing small buttons."},
-  {"rule": 21, "change": "The ferry now carries the live opening status instead of being only a drawing."},
-  {"rule": 17, "change": "Many close text sizes were cut to four: display, heading, body and small."},
-  {"rule": 5, "change": "The repeated footer merged with the address, and seven opening-hours rows became three."}
+  {"rule": 22, "change": "Whole price rows and whole dentist doors now start a booking, replacing small buttons."},
+  {"rule": 19, "change": "The ferry now carries the live opening status instead of being only a drawing."},
+  {"rule": 2, "change": "Many close text sizes were cut to four: display, heading, body and small."},
+  {"rule": 7, "change": "The repeated footer merged with the address, and seven opening-hours rows became three."}
 ]

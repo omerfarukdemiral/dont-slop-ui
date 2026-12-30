@@ -4,7 +4,7 @@
   {"rule": "D4", "change": "Motorway blue now fills the whole top section, and the list sits on pale blue."},
   {"rule": "D3", "change": "A large headline now says how many shipments need action."},
   {"rule": 6, "change": "Only the delayed and customs shipments have badges; on-time rows lost their status icons."},
-  {"rule": 28, "change": "In the opened shipment, a vertical route replaces the lined facts table and updates list."},
+  {"rule": 1, "change": "In the opened shipment, a vertical route replaces the lined facts table and updates list."},
   {"rule": "U4", "change": "The copy button itself now changes to \"Message copied\" after a click."},
-  {"rule": 18, "change": "Arrow characters and curly quotes are gone from the interface text."}
+  {"rule": 5, "change": "Arrow characters and curly quotes are gone from the interface text."}
 ]

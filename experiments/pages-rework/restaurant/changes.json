@@ -2,8 +2,8 @@
   {"rule": "D5", "change": "The small table grid became a full-height floor plan with 48 chairs."},
   {"rule": "D3", "change": "The next party to seat now appears in very large type with its Seat button."},
   {"rule": "D4", "change": "The old rust button colour now covers the whole floor side of the screen."},
-  {"rule": 5, "change": "Six stat boxes are gone; the useful counts sit in the headings."},
-  {"rule": 28, "change": "Bordered booking cards became plain rows separated by thin lines."},
+  {"rule": 7, "change": "Six stat boxes are gone; the useful counts sit in the headings."},
+  {"rule": 1, "change": "Bordered booking cards became plain rows separated by thin lines."},
   {"rule": 6, "change": "Only lateness and the nut allergy keep a coloured badge."},
   {"rule": "U1", "change": "Walk-ins and table choices now happen on the floor plan, not in a pop-up."},
   {"rule": "U4", "change": "Results and Undo appear where you acted, replacing the disappearing toast."}

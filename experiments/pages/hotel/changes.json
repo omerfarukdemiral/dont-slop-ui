@@ -3,8 +3,8 @@
   {"rule": "D3", "change": "The total is one 32 px figure, the largest thing on the page."},
   {"rule": "D5", "change": "Stay dates now show as a three-night bar in the summary band."},
   {"rule": "D4", "change": "Azulejo blue header and a pale river tint replace white and grey."},
-  {"rule": 28, "change": "Bordered cards are gone; sections are separated by space alone."},
-  {"rule": 17, "change": "Text uses four font sizes: 32, 20, 16 and 14 pixels."},
-  {"rule": 7, "change": "Error lines sit in reserved space, so messages no longer move fields."},
+  {"rule": 1, "change": "Bordered cards are gone; sections are separated by space alone."},
+  {"rule": 2, "change": "Text uses four font sizes: 32, 20, 16 and 14 pixels."},
+  {"rule": 28, "change": "Error lines sit in reserved space, so messages no longer move fields."},
   {"rule": "U4", "change": "Removed the breadcrumb link, which did nothing when clicked."}
 ]

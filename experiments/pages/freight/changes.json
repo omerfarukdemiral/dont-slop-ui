@@ -3,8 +3,8 @@
   {"rule": "D5", "change": "ETA column is now a shared 06:00 to 21:00 time axis with dots."},
   {"rule": "D3", "change": "Shipments needing action now shown as a large condensed uppercase count."},
   {"rule": 6, "change": "Status badges now only on delayed and customs shipments; others are plain text."},
-  {"rule": 26, "change": "Selected filter is now a blue tint, so only the main button is filled."},
-  {"rule": 1, "change": "Removed coloured left stripes from rows and alerts."},
+  {"rule": 17, "change": "Selected filter is now a blue tint, so only the main button is filled."},
+  {"rule": 20, "change": "Removed coloured left stripes from rows and alerts."},
   {"rule": "D6", "change": "Cards now show the ETA and its axis on the right, beside route and driver."},
-  {"rule": 16, "change": "Resolve button now names the fix: Accept revised ETA or Mark papers received."}
+  {"rule": 21, "change": "Resolve button now names the fix: Accept revised ETA or Mark papers received."}
 ]

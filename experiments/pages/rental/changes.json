@@ -1,10 +1,10 @@
 [
   {"rule": "D6", "change": "Price band spans the top; booking sits left, particulars right."},
   {"rule": "D3", "change": "Monthly rent is now set at 40 pixels on the green band."},
-  {"rule": 21, "change": "Removed the grey striped photo placeholder; the no-photos fact is now plain text."},
+  {"rule": 19, "change": "Removed the grey striped photo placeholder; the no-photos fact is now plain text."},
   {"rule": "D5", "change": "Added a twelve-bar tenancy strip for the minimum let from 1 February 2027."},
-  {"rule": 5, "change": "Removed the four fact boxes; floor area, floor and furnishing stay in details."},
-  {"rule": 2, "change": "Deleted the booking intro, footer, payment note and duplicate agent card."},
-  {"rule": 28, "change": "Removed the ruled details table; facts are stacked without lines."},
-  {"rule": 17, "change": "Cut font sizes to four: 40, 24, 16 and 14 pixels."}
+  {"rule": 7, "change": "Removed the four fact boxes; floor area, floor and furnishing stay in details."},
+  {"rule": 7, "change": "Deleted the booking intro, footer, payment note and duplicate agent card."},
+  {"rule": 1, "change": "Removed the ruled details table; facts are stacked without lines."},
+  {"rule": 2, "change": "Cut font sizes to four: 40, 24, 16 and 14 pixels."}
 ]

@@ -2,7 +2,7 @@
 
 A skill for AI agents that build or clean up interfaces. The agent learns your identity first. Then it asks of every element on the screen: does it come from this identity, or does it help the user with the task? What does neither is slop. It is deleted, or replaced with something of yours.
 
-The same element can be slop on one screen and right on another, so the 50 rules in the skill tell the agent where to look, and the identity tells it what to do.
+The same element can be slop on one screen and right on another, so the 40 rules in the skill tell the agent where to look, and the identity tells it what to do.
 
 Films and before/after examples from ten sectors: https://dont-slop-ui.ofd.works (Turkish: https://dont-slop-ui.ofd.works/tr)
 
@@ -64,8 +64,10 @@ Then ask for it by name. The words you use pick the mode:
 | Design, D1 to D10 | Type, colour, layout, charts, one element made from the real data of the subject, one movement that explains the product |
 | Put back | After deleting, lists what gave the old page its face and what does that job now. The owner decides if the result is too flat or too much |
 | Existing code | Handlers, permissions, analytics, links, accessible names and translations keep working |
-| 50 rules | What models do on autopilot. The final check, done on a screenshot |
+| 40 rules | What models do on autopilot, ordered by weight. The final check, done on a screenshot |
 | Report | The identity used, every rewritten text, changed interactions, open questions |
+
+Version 3 merged 14 of the earlier 50 rules into others or into the working steps and added four: rows of equal cards, invented people, fake product screens and the stock page order. In a trial on the same three landing pages, version 3 came out about as lively as version 2, before any review round. The pages on the site are still the earlier ones. The order rests on a count over 20 first pages without the skill (18 had more than five font sizes, 12 a default typeface, 8 separator characters, 7 uppercase labels) and on what the reworks fixed most, which was borders. Where we had no count, it is a judgement. An `IDENTITY.md` that switches off rules by number needs a look, because the numbers changed.
 
 Without an identity file, pages from the same model look alike. `experiments/identity` has three example files, and `experiments/pages-identity` has the pages they led to.
 
@@ -83,7 +85,7 @@ Ten briefs, one per sector, in `experiments/briefs.json`. Haiku 5.5 wrote each f
 | Bordered boxes | 7.5 | 1.3 | 0.5 |
 | Visible words | 319.9 | 242.8 | 224.0 |
 
-The dental, inventory and Spanish course pages were made with version 2 of the skill (50 rules, energy, put-back step). The other seven come from version 1 (30 rules), which left landing pages flat. Version 2 was also run on the restaurant, freight and banking screens. They came out about as good as before, so the old pages stayed. Opus 5.6 also designs good landing pages without the skill. Limits:
+The dental, inventory and Spanish course pages were made with version 2 of the skill (50 rules, energy, put-back step). The other seven come from version 1 (30 rules), which left landing pages flat. Version 2 was also run on the restaurant, freight and banking screens. They came out about as good as before, so the old pages stayed. Opus 5.6 also designs good landing pages without the skill. The rule numbers in every `changes.json` were translated to version 3. Limits:
 
 - One run per brief and version, no reruns.
 - The version with the skill got a review round with screenshots. The version without it did not.
@@ -115,4 +117,4 @@ node scripts/build.mjs               # writes dist/
 
 ## Credit
 
-The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 50 rules are the final set Ömer Faruk Demiral decided on. They combine notes from "How to unslop your UI", a video series by Gökhan Kurt (@gkurttech), with Ömer's own notes, including corrections made after using the skill in a real project. The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.
+The work modes, the rules for existing code and several exceptions in the rules were written after studying [unslop-ui](https://github.com/felipebasurto/unslop-ui) by Felipe Basurto (MIT). The 40 rules are the final set Ömer Faruk Demiral decided on. They combine notes from "How to unslop your UI", a video series by Gökhan Kurt (@gkurttech), with Ömer's own notes, including corrections made after using the skill in a real project. The MIT license covers the text and code in this repository. The font in `site/fonts` is Plus Jakarta Sans, under the SIL Open Font License.

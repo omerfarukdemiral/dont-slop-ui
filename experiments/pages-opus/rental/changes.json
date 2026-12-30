@@ -3,8 +3,8 @@
   {"rule": "D3", "change": "The £1,450 rent is now by far the largest thing on the page."},
   {"rule": "D6", "change": "The booking panel now fills its column beside the rent and floor area on desktop."},
   {"rule": "D5", "change": "The floor area is now 71 separate squares with solid furniture shapes for scale."},
-  {"rule": 28, "change": "Two lined fact tables became short lists and one rent and deposit sum."},
+  {"rule": 1, "change": "Two lined fact tables became short lists and one rent and deposit sum."},
   {"rule": "U4", "change": "After booking, the panel turns dark and shows the viewing time very large."},
   {"rule": "U5", "change": "A booked viewing can now be cancelled, with undo, or kept while changing time."},
-  {"rule": 7, "change": "Form error messages now have reserved space, so fields do not jump."}
+  {"rule": 28, "change": "Form error messages now have reserved space, so fields do not jump."}
 ]

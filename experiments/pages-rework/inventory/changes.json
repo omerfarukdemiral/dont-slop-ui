@@ -1,10 +1,10 @@
 [
   {"rule": "D5", "change": "A working example shelf shows stock falling, turning low, being ordered and scanned in."},
-  {"rule": 42, "change": "Green, dark green and ticket yellow sections replace the beige page background."},
+  {"rule": 15, "change": "Green, dark green and ticket yellow sections replace the beige page background."},
   {"rule": "D3", "change": "A shorter headline in much larger condensed type now dominates the first view."},
   {"rule": "U7", "change": "The £19 price now sits beside the trial form in one section."},
-  {"rule": 28, "change": "Boxed feature panels became one supplier order form and one shelf with matching counts."},
-  {"rule": 14, "change": "The small uppercase labels above the headings are gone."},
-  {"rule": 2, "change": "Repeated feature lists and trial notes were cut, leaving each explanation shorter."},
-  {"rule": 7, "change": "The email error now takes the hint's place instead of adding a line below."}
+  {"rule": 1, "change": "Boxed feature panels became one supplier order form and one shelf with matching counts."},
+  {"rule": 4, "change": "The small uppercase labels above the headings are gone."},
+  {"rule": 7, "change": "Repeated feature lists and trial notes were cut, leaving each explanation shorter."},
+  {"rule": 28, "change": "The email error now takes the hint's place instead of adding a line below."}
 ]

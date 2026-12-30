@@ -1,10 +1,10 @@
 [
   {"rule": "U1", "change": "The reservation form moved from near the page bottom into the opening section."},
-  {"rule": 20, "change": "The tiled weekday signs now select the course, replacing a second course list."},
+  {"rule": 24, "change": "The tiled weekday signs now select the course, replacing a second course list."},
   {"rule": "D5", "change": "The footer shows 22 Tib Street as a tiled street sign."},
   {"rule": "D3", "change": "The reading test heading is now much larger than its Spanish sentences."},
-  {"rule": 28, "change": "The ruled table of course facts became three short lines beside the headline."},
+  {"rule": 1, "change": "The ruled table of course facts became three short lines beside the headline."},
   {"rule": "U7", "change": "The £240 price and included book now sit directly above the reserve button."},
-  {"rule": 17, "change": "Text sizes were cut to three: display, heading and body."},
+  {"rule": 2, "change": "Text sizes were cut to three: display, heading and body."},
   {"rule": "U5", "change": "The confirmation now has a button to go back and change details."}
 ]

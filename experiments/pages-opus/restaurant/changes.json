@@ -4,7 +4,7 @@
   {"rule": "D6", "change": "Bookings and floor plan now fill two full-height halves, with seating buttons above the plan."},
   {"rule": "U2", "change": "On phones, the next party leads the list with a large name and full-width button."},
   {"rule": "D5", "change": "Chairs on the floor plan now fill to show party size for upcoming bookings too."},
-  {"rule": 26, "change": "Row Seat buttons and desktop Add walk-in are now tinted, leaving one main filled button."},
-  {"rule": 17, "change": "About a dozen text sizes became four: small, body, heading and one large size."},
+  {"rule": 17, "change": "Row Seat buttons and desktop Add walk-in are now tinted, leaving one main filled button."},
+  {"rule": 2, "change": "About a dozen text sizes became four: small, body, heading and one large size."},
   {"rule": "U5", "change": "On desktop, Undo moved from a timed pop-up to the party's own buttons."}
 ]

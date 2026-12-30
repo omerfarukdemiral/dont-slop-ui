@@ -2,9 +2,9 @@
   {"rule": "D3", "change": "One large seats-free number replaces the six stat boxes."},
   {"rule": "D5", "change": "Floor tables show seat pips, filled by the guests seated there."},
   {"rule": "D6", "change": "Floor column stretches to the list height, so both columns end together."},
-  {"rule": 28, "change": "Booking rows lost their boxes; thin dividers separate them now."},
-  {"rule": 26, "change": "Row Seat buttons are soft tint; only Add walk-in is filled."},
-  {"rule": 16, "change": "Buttons say Add walk-in and Mark left instead of plus Walk-in and Left."},
-  {"rule": 14, "change": "Group headings are sentence case and larger, with no uppercase labels."},
-  {"rule": 17, "change": "Text now uses four sizes: 40, 20, 16 and 14 pixels."}
+  {"rule": 1, "change": "Booking rows lost their boxes; thin dividers separate them now."},
+  {"rule": 17, "change": "Row Seat buttons are soft tint; only Add walk-in is filled."},
+  {"rule": 21, "change": "Buttons say Add walk-in and Mark left instead of plus Walk-in and Left."},
+  {"rule": 4, "change": "Group headings are sentence case and larger, with no uppercase labels."},
+  {"rule": 2, "change": "Text now uses four sizes: 40, 20, 16 and 14 pixels."}
 ]

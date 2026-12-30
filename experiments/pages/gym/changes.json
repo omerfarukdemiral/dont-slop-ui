@@ -2,9 +2,9 @@
   {"rule": "D4", "change": "Dark header band now holds the brand, title and day picker."},
   {"rule": "D5", "change": "Each class is a bar on a labelled 06 to 21 time axis, with a now tick."},
   {"rule": "D3", "change": "Selected day now shows as a large title above the list."},
-  {"rule": 26, "change": "Book buttons use a soft orange tint instead of filled orange."},
-  {"rule": 1, "change": "Removed coloured stripes on the left of class rows."},
+  {"rule": 17, "change": "Book buttons use a soft orange tint instead of filled orange."},
+  {"rule": 20, "change": "Removed coloured stripes on the left of class rows."},
   {"rule": "U4", "change": "Booking messages now appear in a status line, not a floating toast."},
   {"rule": "U2", "change": "Places left now show for every class, including running and finished ones."},
-  {"rule": 18, "change": "Arrow characters became chevron icons; dashes and middle dots became commas or words."}
+  {"rule": 5, "change": "Arrow characters became chevron icons; dashes and middle dots became commas or words."}
 ]

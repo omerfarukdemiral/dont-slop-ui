@@ -2,9 +2,9 @@
   {"rule": "D4", "change": "The stay summary is now a full-height teal panel instead of a white card."},
   {"rule": "D5", "change": "A calendar strip shows each night as a tile, plus the cancellation deadline."},
   {"rule": "D3", "change": "The €396.00 total is now by far the largest text on the page."},
-  {"rule": 28, "change": "Bordered white cards around the form sections are gone; headings and space group fields."},
+  {"rule": 1, "change": "Bordered white cards around the form sections are gone; headings and space group fields."},
   {"rule": "U3", "change": "Arrival times are visible one-tap choices, and the guest name fills the card name."},
   {"rule": "U7", "change": "Total and free cancellation date now sit right next to the pay button."},
-  {"rule": 7, "change": "Every field reserves a line for its error, so messages never move the form."},
+  {"rule": 28, "change": "Every field reserves a line for its error, so messages never move the form."},
   {"rule": "U6", "change": "Declined and offline payments now explain what happened and keep the entered details."}
 ]

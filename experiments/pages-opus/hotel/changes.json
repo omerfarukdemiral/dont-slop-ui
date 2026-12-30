@@ -1,10 +1,10 @@
 [
   {"rule": "D5", "change": "The tiled nights became a 10 to 15 March calendar marking cancellation, check-in and check-out."},
-  {"rule": 9, "change": "The pay button moved into the blue panel, directly below the total on desktop."},
+  {"rule": "D1", "change": "The pay button moved into the blue panel, directly below the total on desktop."},
   {"rule": "U3", "change": "Arrival times are visible buttons instead of a dropdown."},
   {"rule": "D6", "change": "Taller tiles and the pay button fill the blue panel's empty lower part."},
   {"rule": "D4", "change": "The form background is now pale blue instead of plain white."},
   {"rule": "D3", "change": "The total is larger and now matches the hotel name in size."},
   {"rule": "U8", "change": "On phones, the total and pay button stay pinned within thumb reach."},
-  {"rule": 7, "change": "Hints and errors share a reserved line, so fields stay still when errors appear."}
+  {"rule": 28, "change": "Hints and errors share a reserved line, so fields stay still when errors appear."}
 ]

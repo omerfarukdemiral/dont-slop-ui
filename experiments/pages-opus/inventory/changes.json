@@ -3,8 +3,8 @@
   {"rule": "D4", "change": "The £19 price now fills an orange half of the page instead of a white card."},
   {"rule": "D6", "change": "Larger counted stock now stands beside the sync heading, filling the empty right side."},
   {"rule": "U6", "change": "The example order now shows the coffee as uncounted before the visitor counts it."},
-  {"rule": 28, "change": "The price list lost its dividing lines and the purchase order lost its frame."},
+  {"rule": 1, "change": "The price list lost its dividing lines and the purchase order lost its frame."},
   {"rule": "U8", "change": "The top bar stays visible, keeping the price and trial links within reach."},
   {"rule": "U5", "change": "Visitors can now take the counted coffee back off the example order."},
-  {"rule": 17, "change": "Text now uses four sizes, plus larger exceptions for the logo and price."}
+  {"rule": 2, "change": "Text now uses four sizes, plus larger exceptions for the logo and price."}
 ]

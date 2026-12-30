@@ -1,10 +1,10 @@
 [
   {"rule": "D3", "change": "The headline is now the largest element, with course terms in a panel beside it."},
   {"rule": "D5", "change": "Each level row now shows its ten weekly evenings as a strip of boxes."},
-  {"rule": 28, "change": "Dashed fact boxes and cards inside cards are gone; plain rows and dividers group content."},
-  {"rule": 21, "change": "Removed the drawn street map; the address is now plain text."},
-  {"rule": 14, "change": "Removed the small uppercase labels above each heading."},
-  {"rule": 26, "change": "The header button is now a ghost; the hero keeps the filled button."},
+  {"rule": 1, "change": "Dashed fact boxes and cards inside cards are gone; plain rows and dividers group content."},
+  {"rule": 19, "change": "Removed the drawn street map; the address is now plain text."},
+  {"rule": 4, "change": "Removed the small uppercase labels above each heading."},
+  {"rule": 17, "change": "The header button is now a ghost; the hero keeps the filled button."},
   {"rule": 6, "change": "Only the Beginner group keeps a badge; the Open tags are gone."},
-  {"rule": 8, "change": "Each level row is one link that reserves that level."}
+  {"rule": 22, "change": "Each level row is one link that reserves that level."}
 ]

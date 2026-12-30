@@ -2,9 +2,9 @@
   {"rule": "D4", "change": "The open candidate now sits on a full-height dark green panel."},
   {"rule": "D5", "change": "Each row shows a strip with one block per day, coloured by stage."},
   {"rule": "D3", "change": "The open candidate's name grew from 26 to 44 pixels on desktop."},
-  {"rule": 2, "change": "The \"AI summary:\" label repeated in every row is now stated once above the list."},
-  {"rule": 24, "change": "Today's interview is now amber instead of the green used for the brand."},
-  {"rule": 28, "change": "The lines between experience and activity entries are gone; spacing separates them."},
+  {"rule": 7, "change": "The \"AI summary:\" label repeated in every row is now stated once above the list."},
+  {"rule": 18, "change": "Today's interview is now amber instead of the green used for the brand."},
+  {"rule": 1, "change": "The lines between experience and activity entries are gone; spacing separates them."},
   {"rule": "U5", "change": "Moves stay undoable after leaving a candidate, and \"Mark as replied\" gained an undo."},
-  {"rule": 7, "change": "The move button keeps its place and size after a candidate moves."}
+  {"rule": 28, "change": "The move button keeps its place and size after a candidate moves."}
 ]

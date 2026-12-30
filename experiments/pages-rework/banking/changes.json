@@ -4,7 +4,7 @@
   {"rule": "D4", "change": "Navy now fills the whole balance area, with boxwood yellow as the supporting colour."},
   {"rule": "U1", "change": "The payment form is on the page, with the Travis Timber invoice already filled in."},
   {"rule": "D6", "change": "Pots became measured boards that fill the space beside the transactions."},
-  {"rule": 28, "change": "Bordered white cards are gone, leaving one raised payment panel and plain rows."},
+  {"rule": 1, "change": "Bordered white cards are gone, leaving one raised payment panel and plain rows."},
   {"rule": "U5", "change": "A check step shows payee, amount and remaining balance before the money is sent."},
-  {"rule": 26, "change": "Three competing payment buttons became one filled button per payment step."}
+  {"rule": 17, "change": "Three competing payment buttons became one filled button per payment step."}
 ]

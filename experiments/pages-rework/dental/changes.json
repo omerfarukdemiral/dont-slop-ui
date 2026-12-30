@@ -1,10 +1,10 @@
 [
   {"rule": "D5", "change": "Six treatment cards became a tooth chart showing what each treatment does."},
-  {"rule": 42, "change": "The beige background gave way to large teal, coral and yellow areas."},
-  {"rule": 4, "change": "The headline now names the street and opening days instead of promising calm care."},
+  {"rule": 15, "change": "The beige background gave way to large teal, coral and yellow areas."},
+  {"rule": 8, "change": "The headline now names the street and opening days instead of promising calm care."},
   {"rule": "U7", "change": "A booking summary shows treatment, price, day and time above the request button."},
   {"rule": "U3", "change": "Treatments, dentists and the next six open days are now visible buttons."},
-  {"rule": 8, "change": "Dentist cards became large name rows that open the booking form when clicked."},
+  {"rule": 22, "change": "Dentist cards became large name rows that open the booking form when clicked."},
   {"rule": "D9", "change": "Opening hours are drawn as bars, with today highlighted."},
-  {"rule": 14, "change": "The small uppercase labels above the headings are gone."}
+  {"rule": 4, "change": "The small uppercase labels above the headings are gone."}
 ]

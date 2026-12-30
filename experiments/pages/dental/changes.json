@@ -1,10 +1,10 @@
 [
   {"rule": "D5", "change": "Opening hours now sit in a tide-table chart on a time axis, with today marked."},
   {"rule": "D4", "change": "A deep harbour-blue hero and a red-tinted emergency band replace the sand page."},
-  {"rule": 28, "change": "Service and dentist cards become plain rows with dividers, not boxed cards."},
-  {"rule": 14, "change": "Eyebrow labels above headings are removed; each heading stands alone."},
-  {"rule": 27, "change": "Headline now names the services and street plainly instead of a generic slogan."},
+  {"rule": 1, "change": "Service and dentist cards become plain rows with dividers, not boxed cards."},
+  {"rule": 4, "change": "Eyebrow labels above headings are removed; each heading stands alone."},
+  {"rule": 8, "change": "Headline now names the services and street plainly instead of a generic slogan."},
   {"rule": "U7", "change": "A live booking summary beside the form shows treatment, price, dentist and time."},
-  {"rule": 2, "change": "Intro paragraphs above the section headings and the form are removed."},
-  {"rule": 23, "change": "Times use one format, such as 8:00, in the hours chart, axis and slots."}
+  {"rule": 7, "change": "Intro paragraphs above the section headings and the form are removed."},
+  {"rule": 25, "change": "Times use one format, such as 8:00, in the hours chart, axis and slots."}
 ]
